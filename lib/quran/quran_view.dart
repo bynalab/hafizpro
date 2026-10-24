@@ -10,6 +10,9 @@ import 'package:hafiz_test/quran/focus_read/quran_verse_focus_panel.dart';
 import 'package:hafiz_test/quran/focus_read/mushaf_surah_layout.dart';
 import 'package:hafiz_test/quran/focus_read/verse_focus_item.dart';
 import 'package:hafiz_test/quran/widgets/bottom_audio_controls.dart';
+import 'package:hafiz_test/quran/widgets/repeat_verses_sheet.dart';
+import 'package:hafiz_test/extension/quran_extension.dart';
+import 'package:hafiz_test/util/app_messenger.dart';
 import 'package:hafiz_test/quran/quran_list.dart';
 import 'package:hafiz_test/quran/quran_viewmodel.dart';
 import 'package:hafiz_test/quran/surah_loader.dart';
@@ -433,6 +436,27 @@ class _QuranViewState extends State<QuranView> {
       subtitle: context.l10n.versePickerSubtitleRead,
       onVerseSelected: _jumpToVerse,
     );
+  }
+
+  Future<void> _repeatSelectedVerses(BuildContext context) async {
+    final surahVm = viewModel.surah;
+    if (surahVm == null || surahVm.isSurahLevelAudio) return;
+
+    final picked = await RepeatVersesSheet.show(
+      context,
+      ayahs: surahVm.ayahs,
+      initialAyahIndex: viewModel.playingIndexNotifier.value,
+    );
+    if (picked == null || !context.mounted) return;
+
+    await viewModel.audioCenter.playRepeatingAyahs(
+      surahVm,
+      picked.start,
+      picked.end,
+    );
+    if (!context.mounted) return;
+    AppMessenger.showRepeatRangeToast(
+        context, picked.start + 1, picked.end + 1);
   }
 
   void _jumpToVerse(int ayahIndex) {
@@ -893,6 +917,10 @@ class _QuranViewState extends State<QuranView> {
                               : viewModel.audioCenter
                                   .isCurrentSurah(viewModel.surah!.number),
                           speed: _speed,
+                          onRepeatSelectedVerses: viewModel.surah == null ||
+                                  viewModel.surah!.isSurahLevelAudio
+                              ? null
+                              : () => _repeatSelectedVerses(context),
                           onSpeedChanged: (nextSpeed) async {
                             _speed = nextSpeed;
                             await viewModel.audioPlayer.setSpeed(_speed);

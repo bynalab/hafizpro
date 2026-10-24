@@ -27,6 +27,9 @@ class AudioCenter extends ChangeNotifier {
   bool _isAutoAdvancing = false;
   bool _readingWasPlaylist = false;
   int _readingPlaylistIndexOffset = 0;
+
+  /// Last ayah index when the loaded playlist is only a repeat range.
+  int? _repeatRangeLastAyah;
   AudioSource? _bismillahAudioSource;
   PlaybackOwner _playbackOwner = PlaybackOwner.reading;
   AudioPlayerUiState _uiState = AudioPlayerUiState.hidden;
@@ -81,6 +84,7 @@ class AudioCenter extends ChangeNotifier {
     _isAutoAdvancing = false;
     _readingWasPlaylist = false;
     _readingPlaylistIndexOffset = 0;
+    _repeatRangeLastAyah = null;
     isPlaying = false;
     isLoading = false;
     currentSurahNumber = null;
@@ -91,8 +95,40 @@ class AudioCenter extends ChangeNotifier {
   }
 
   void _handlePlaybackCompleted() {
+    final rangeEnd = _repeatRangeLastAyah;
+    _repeatRangeLastAyah = null;
+    if (rangeEnd != null && _continueSurahAfterRepeatRange(rangeEnd)) return;
     if (_tryAutoAdvanceToNextSurah()) return;
     _resetPlaybackSession();
+  }
+
+  /// A repeat range is a short playlist. When it finishes with looping off,
+  /// keep going in this surah instead of treating that as the surah's end.
+  bool _continueSurahAfterRepeatRange(int lastAyah) {
+    final number = currentSurahNumber;
+    if (number == null || _playbackOwner != PlaybackOwner.reading) return false;
+
+    Surah? surah;
+    for (final item in surahList) {
+      if (item.number == number) {
+        surah = item;
+        break;
+      }
+    }
+    if (surah == null || lastAyah >= surah.numberOfAyahs - 1) return false;
+
+    unawaited(
+      toggleSurah(
+        Surah(
+          number: number,
+          englishName: currentSurahName ?? surah.englishName,
+          numberOfAyahs: surah.numberOfAyahs,
+        ),
+        startIndex: lastAyah + 1,
+        forceReload: true,
+      ),
+    );
+    return true;
   }
 
   void _snapshotReadingSession() {
@@ -273,6 +309,53 @@ class AudioCenter extends ChangeNotifier {
 
   int get readingPlaylistIndexOffset => _readingPlaylistIndexOffset;
 
+  /// 1-based verse numbers while a repeat range playlist is loaded.
+  ({int start, int end})? get repeatingAyahRange {
+    final end = _repeatRangeLastAyah;
+    if (end == null || _readingPlaylistIndexOffset >= 0) return null;
+    return (start: -_readingPlaylistIndexOffset + 1, end: end + 1);
+  }
+
+  /// Plays [start] through [end] (inclusive ayah indexes) on loop.
+  ///
+  /// `LoopMode.all` repeats whatever playlist is loaded, so this is the same
+  /// mechanism as repeating a whole surah.
+  Future<void> playRepeatingAyahs(Surah surah, int start, int end) async {
+    if (isLoading) return;
+
+    final full = await _surahServices.getSurah(surah.number, forPlayback: true);
+    if (full.ayahs.isEmpty || full.isSurahLevelAudio) return;
+
+    final from = start.clamp(0, full.ayahs.length - 1);
+    final to = end.clamp(from, full.ayahs.length - 1);
+    final sources =
+        full.ayahs.sublist(from, to + 1).map((ayah) => ayah.audioSource).toList();
+
+    _playbackOwner = PlaybackOwner.reading;
+    _readingWasPlaylist = true;
+    _readingPlaylistIndexOffset = -from;
+    _repeatRangeLastAyah = to;
+    currentSurahNumber = full.number;
+    currentSurahName = full.englishName;
+    currentJuzNumber = null;
+    if (_uiState == AudioPlayerUiState.hidden) {
+      _uiState = AudioPlayerUiState.expanded;
+    }
+    isLoading = true;
+    notifyListeners();
+
+    try {
+      await _audioServices.setPlaylistAudio(sources);
+      await audioPlayer.setLoopMode(LoopMode.all);
+      await audioPlayer.seek(Duration.zero, index: 0);
+      unawaited(_audioServices.play(audioName: full.englishName));
+      isPlaying = true;
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> onReciterChanged() async {
     // Reciter change affects all verse URLs (including our cached Bismillah).
     _bismillahAudioSource = null;
@@ -448,6 +531,7 @@ class AudioCenter extends ChangeNotifier {
     isLoading = true;
     _readingWasPlaylist = true;
     _readingPlaylistIndexOffset = 0;
+    _repeatRangeLastAyah = null;
     currentSurahNumber = surah.number;
     currentSurahName = surah.englishName;
     currentJuzNumber = null;

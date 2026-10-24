@@ -55,21 +55,29 @@ class _ReciterPickerSheetState extends State<ReciterPickerSheet> {
   }
 
   List<Reciter> searchReciters(String query) {
-    var list = reciters;
+    var list = List<Reciter>.of(reciters);
     if (widget.showOnlyVerseByVerse) {
       list = list.where((r) => r.isVerseByVerse).toList();
     }
 
-    if (query.isEmpty) return list;
+    if (query.isNotEmpty) {
+      list = list.where((r) {
+        final a = r.englishName.toLowerCase();
+        final b = r.name.toLowerCase();
+        final c = r.identifier.toLowerCase();
+        return a.contains(query) || b.contains(query) || c.contains(query);
+      }).toList();
+    }
 
-    final filtered = list.where((r) {
-      final a = r.englishName.toLowerCase();
-      final b = r.name.toLowerCase();
-      final c = r.identifier.toLowerCase();
-      return a.contains(query) || b.contains(query) || c.contains(query);
-    }).toList(growable: false);
+    final selectedId = widget.selected;
+    list.sort((a, b) {
+      final aSelected = a.identifier == selectedId;
+      final bSelected = b.identifier == selectedId;
+      if (aSelected != bSelected) return aSelected ? -1 : 1;
+      return a.englishName.toLowerCase().compareTo(b.englishName.toLowerCase());
+    });
 
-    return filtered;
+    return list;
   }
 
   @override

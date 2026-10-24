@@ -423,5 +423,11 @@
   "settingsKeepScreenAwakeSubtitle": "Verhindert das Ausschalten des Bildschirms während der Nutzung",
   "recitationReciteNextVerse": "Rezitieren Sie den nächsten Vers...",
   "recitationAnalyzingNextVerse": "Nächster Vers wird analysiert...",
-  "recitationNextVerseResult": "Ergebnis des nächsten Verses"
+  "recitationNextVerseResult": "Ergebnis des nächsten Verses",
+  "repeatVersesTitle": "Verse wiederholen",
+  "repeatVersesPickStart": "Tippe den ersten Vers, dann den letzten",
+  "repeatVersesPickEnd": "Tippe nun den letzten Vers",
+  "repeatVersesSelected": "Verse {start}–{end}",
+  "repeatVersesConfirm": "Wiederholen",
+  "repeatVersesRangeToast": "Verse {start}–{end} werden wiederholt"
 }

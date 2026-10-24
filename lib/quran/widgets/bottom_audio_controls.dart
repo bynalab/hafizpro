@@ -22,6 +22,9 @@ class BottomAudioControls extends StatelessWidget {
   final Future<void> Function(double nextSpeed) onSpeedChanged;
   final Future<void> Function() onTogglePlayPause;
 
+  /// Long-press on the loop button. Loads a chosen verse range and loops it.
+  final Future<void> Function()? onRepeatSelectedVerses;
+
   const BottomAudioControls({
     super.key,
     required this.playingIndexListenable,
@@ -32,6 +35,7 @@ class BottomAudioControls extends StatelessWidget {
     required this.speed,
     required this.onSpeedChanged,
     required this.onTogglePlayPause,
+    this.onRepeatSelectedVerses,
   });
 
   /// Fixed bottom inset for reader UIs when the bar is expanded.
@@ -505,11 +509,15 @@ class BottomAudioControls extends StatelessWidget {
         final loopMode = snap.data ?? LoopMode.off;
         final isLooping = loopMode != LoopMode.off;
         final isLoopingOne = loopMode == LoopMode.one;
+        final range = audioCenter.repeatingAyahRange;
 
         return Tooltip(
-          message: loopMode == LoopMode.all
-              ? 'Repeat Surah'
-              : (loopMode == LoopMode.one ? 'Repeat Verse' : 'Repeat Off'),
+          message: range != null && loopMode == LoopMode.all
+              ? AppLocalizations.of(context)!
+                  .repeatVersesSelected(range.start, range.end)
+              : loopMode == LoopMode.all
+                  ? 'Repeat Surah'
+                  : (loopMode == LoopMode.one ? 'Repeat Verse' : 'Repeat Off'),
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -528,6 +536,7 @@ class BottomAudioControls extends StatelessWidget {
                     AppMessenger.showLoopToast(context, next);
                   }
                 },
+                onLongPress: onRepeatSelectedVerses,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints.tightFor(
                   width: 40,
@@ -539,38 +548,62 @@ class BottomAudioControls extends StatelessWidget {
                   color: isLooping ? onBar : mutedOnBar,
                 ),
               ),
-              if (isLoopingOne)
-                Positioned(
-                  top: 2,
-                  right: 2,
-                  child: Container(
-                    padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(
-                      color: onBar,
-                      shape: BoxShape.circle,
-                    ),
-                    constraints: const BoxConstraints(
-                      minWidth: 14,
-                      minHeight: 14,
-                    ),
-                    child: Center(
-                      child: Text(
-                        '1',
-                        style: GoogleFonts.cairo(
-                          fontSize: 9,
-                          fontWeight: FontWeight.w700,
-                          color: isDark
-                              ? const Color(0xFF1D353B)
-                              : const Color(0xFF78B7C6),
-                        ),
-                      ),
-                    ),
-                  ),
+              if (range != null && loopMode == LoopMode.all)
+                _LoopCountBadge(
+                  label: '${range.start}-${range.end}',
+                  background: onBar,
+                  isDark: isDark,
+                )
+              else if (isLoopingOne)
+                _LoopCountBadge(
+                  label: '1',
+                  background: onBar,
+                  isDark: isDark,
                 ),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+class _LoopCountBadge extends StatelessWidget {
+  final String label;
+  final Color background;
+  final bool isDark;
+
+  const _LoopCountBadge({
+    required this.label,
+    required this.background,
+    required this.isDark,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isSingle = label.length == 1;
+    return Positioned(
+      top: 2,
+      right: isSingle ? 2 : 0,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: isSingle ? 2 : 3, vertical: 2),
+        decoration: BoxDecoration(
+          color: background,
+          shape: isSingle ? BoxShape.circle : BoxShape.rectangle,
+          borderRadius: isSingle ? null : BorderRadius.circular(8),
+        ),
+        constraints: const BoxConstraints(minWidth: 14, minHeight: 14),
+        child: Center(
+          child: Text(
+            label,
+            style: GoogleFonts.cairo(
+              fontSize: isSingle ? 9 : 8,
+              fontWeight: FontWeight.w700,
+              color: isDark ? const Color(0xFF1D353B) : const Color(0xFF78B7C6),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

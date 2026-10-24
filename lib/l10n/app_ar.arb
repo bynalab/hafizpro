@@ -423,5 +423,11 @@
   "settingsKeepScreenAwakeSubtitle": "منع إيقاف تشغيل الشاشة أثناء استخدام التطبيق",
   "recitationReciteNextVerse": "رتّل الآية التالية...",
   "recitationAnalyzingNextVerse": "تحليل الآية التالية...",
-  "recitationNextVerseResult": "نتيجة الآية التالية"
+  "recitationNextVerseResult": "نتيجة الآية التالية",
+  "repeatVersesTitle": "تكرار الآيات",
+  "repeatVersesPickStart": "اضغط الآية الأولى ثم الأخيرة",
+  "repeatVersesPickEnd": "اضغط الآن الآية الأخيرة",
+  "repeatVersesSelected": "الآيات {start}–{end}",
+  "repeatVersesConfirm": "تكرار",
+  "repeatVersesRangeToast": "تكرار الآيات {start}–{end}"
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/main_menu/download_manager_screen.dart';
+import 'package:hafiz_test/util/l10n_extensions.dart';
 
 final GlobalKey<ScaffoldMessengerState> appScaffoldMessengerKey =
     GlobalKey<ScaffoldMessengerState>();
@@ -37,6 +38,48 @@ class AppMessenger {
     )..layout();
 
     final toastWidth = (textPainter.width + 40).clamp(130.0, 260.0);
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          width: toastWidth,
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 1, milliseconds: 500),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          backgroundColor: const Color(0xFF1E2923),
+      ),
+    );
+  }
+
+  static void showRepeatRangeToast(BuildContext context, int start, int end) {
+    _showCenteredToast(context, context.l10n.repeatVersesRangeToast(start, end));
+  }
+
+  static void _showCenteredToast(BuildContext context, String text) {
+    final textPainter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+
+    final toastWidth = (textPainter.width + 40).clamp(130.0, 320.0);
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()

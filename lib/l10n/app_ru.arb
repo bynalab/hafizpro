@@ -423,5 +423,11 @@
   "settingsKeepScreenAwakeSubtitle": "Предотвращать отключение экрана во время использования приложения",
   "recitationReciteNextVerse": "Произнесите следующий аят...",
   "recitationAnalyzingNextVerse": "Анализ следующего аята...",
-  "recitationNextVerseResult": "Результат следующего аята"
+  "recitationNextVerseResult": "Результат следующего аята",
+  "repeatVersesTitle": "Повтор аятов",
+  "repeatVersesPickStart": "Нажмите первый аят, затем последний",
+  "repeatVersesPickEnd": "Теперь нажмите последний аят",
+  "repeatVersesSelected": "Аяты {start}–{end}",
+  "repeatVersesConfirm": "Повтор",
+  "repeatVersesRangeToast": "Повтор аятов {start}–{end}"
 }

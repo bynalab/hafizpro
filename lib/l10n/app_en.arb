@@ -1189,14 +1189,6 @@
     "description": "Settings title for keeping screen awake while using the app."
   },
   "settingsKeepScreenAwakeSubtitle": "Prevent screen from turning off while using the app",
-  "@settingsShowAyahNumberSubtitle": {
-    "description": "Settings subtitle explaining Ayah number visibility in tests."
-  },
-  "settingsKeepScreenAwakeTitle": "Keep Screen Awake",
-  "@settingsKeepScreenAwakeTitle": {
-    "description": "Settings title for keeping screen awake while using the app."
-  },
-  "settingsKeepScreenAwakeSubtitle": "Prevent screen from turning off while using the app",
   "@settingsKeepScreenAwakeSubtitle": {
     "description": "Settings subtitle explaining keep screen awake behavior."
   },
@@ -1211,5 +1203,37 @@
   "recitationNextVerseResult": "Next Verse Result",
   "@recitationNextVerseResult": {
     "description": "Header for next verse result with hidden Ayah number."
+  },
+  "repeatVersesTitle": "Repeat verses",
+  "@repeatVersesTitle": {
+    "description": "Title of the sheet for choosing verses to repeat."
+  },
+  "repeatVersesPickStart": "Tap the first verse, then the last",
+  "@repeatVersesPickStart": {
+    "description": "Hint before a repeat range has a start verse."
+  },
+  "repeatVersesPickEnd": "Now tap the last verse",
+  "@repeatVersesPickEnd": {
+    "description": "Hint after the start verse of a repeat range is chosen."
+  },
+  "repeatVersesSelected": "Verses {start}–{end}",
+  "@repeatVersesSelected": {
+    "description": "Label for the selected inclusive verse range.",
+    "placeholders": {
+      "start": {"type": "int"},
+      "end": {"type": "int"}
+    }
+  },
+  "repeatVersesConfirm": "Repeat",
+  "@repeatVersesConfirm": {
+    "description": "Button that starts repeating the selected verses."
+  },
+  "repeatVersesRangeToast": "Repeating verses {start}–{end}",
+  "@repeatVersesRangeToast": {
+    "description": "Toast after a verse repeat range is turned on.",
+    "placeholders": {
+      "start": {"type": "int"},
+      "end": {"type": "int"}
+    }
   }
 }

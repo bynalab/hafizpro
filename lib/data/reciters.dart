@@ -184,6 +184,22 @@ final _reciters = [
     type: "versebyverse",
   ),
   Reciter(
+    identifier: "ar.ahmadsulaiman",
+    language: "ar",
+    name: "أحمد سليمان",
+    englishName: "Ahmad Sulaiman",
+    format: "audio",
+    type: "surahbysurah",
+  ),
+  Reciter(
+    identifier: "ar.salahbukhatir",
+    language: "ar",
+    name: "صلاح بو خاطر",
+    englishName: "Salah Bukhatir",
+    format: "audio",
+    type: "surahbysurah",
+  ),
+  Reciter(
     identifier: "ar.zarami",
     language: "ar",
     name: "محمد زرامی",

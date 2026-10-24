@@ -558,9 +558,7 @@ class _TakbeerScreenState extends State<TakbeerScreen>
       duration: const Duration(milliseconds: 400),
       child: Text(
         key: ValueKey(isPlaying),
-        isPlaying
-            ? context.l10n.takbeerLooping
-            : context.l10n.takbeerPlayHint,
+        isPlaying ? context.l10n.takbeerLooping : context.l10n.takbeerPlayHint,
         style: GoogleFonts.inter(fontSize: 12, color: _kDimText),
       ),
     );

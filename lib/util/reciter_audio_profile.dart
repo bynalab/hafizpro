@@ -192,6 +192,22 @@ class ReciterAudioProfiles {
         ),
       ],
     ),
+    'ar.salahbukhatir': ReciterAudioProfile(
+      sources: [
+        ReciterAudioSource(
+          surahBase: 'https://cdn.mp3quran.net/audio/salah-bukhatir/r1',
+          surahTemplate: '{surah:000}.mp3',
+        ),
+      ],
+    ),
+    'ar.ahmadsulaiman': ReciterAudioProfile(
+      sources: [
+        ReciterAudioSource(
+          surahBase: 'https://podcasts.qurancentral.com/ahmad-sulaiman',
+          surahTemplate: '{surah:000}.mp3',
+        ),
+      ],
+    ),
     'ar.zarami': ReciterAudioProfile(
       sources: [
         ReciterAudioSource(
