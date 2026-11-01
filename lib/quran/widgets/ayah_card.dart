@@ -322,19 +322,6 @@ class AyahCard extends StatelessWidget {
       color: _isDarkColor(backgroundColor) ? Colors.white : AppColors.black500,
     );
 
-    final family = prefs.arabicFontFamily.toString().toLowerCase();
-    switch (family) {
-      // Amiri is a specific font in google_fonts
-      case 'amiri':
-        return GoogleFonts.amiri(textStyle: baseStyle);
-      // Lateef is a specific font in google_fonts
-      case 'lateef':
-        return GoogleFonts.lateef(textStyle: baseStyle);
-      // Scheherazade New is a specific font in google_fonts
-      case 'scheherazade new':
-        return GoogleFonts.scheherazadeNew(textStyle: baseStyle);
-      default:
-        return GoogleFonts.amiri(textStyle: baseStyle);
-    }
+    return QuranArabicDisplay.fontStyle(prefs.arabicFontFamily, baseStyle);
   }
 }

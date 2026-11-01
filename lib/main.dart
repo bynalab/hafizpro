@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/locator.dart';
@@ -15,6 +16,8 @@ import 'package:hafiz_test/services/rating_service.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/user_identification_service.dart';
 import 'package:hafiz_test/services/audio_download_service.dart';
+import 'package:hafiz_test/tv/tv_device.dart';
+import 'package:hafiz_test/tv/tv_home_screen.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -24,6 +27,8 @@ final quranHafizKey = GlobalKey<_QuranHafizState>();
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  await DeviceTraits.init();
+
   await JustAudioBackground.init(
     androidNotificationChannelId: 'com.bynalab.hafiz_test.channel.audio',
     androidNotificationChannelName: 'Hafiz Pro Audio',
@@ -31,7 +36,7 @@ void main() async {
   );
 
   await setupLocator();
-  
+
   try {
     await getIt<AudioDownloadService>().init();
   } catch (e) {
@@ -165,18 +170,20 @@ class _QuranHafizState extends State<QuranHafiz> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    final isTv = DeviceTraits.current.isTelevision;
+
     return ValueListenableBuilder<Locale>(
       valueListenable: appLocale,
       builder: (context, locale, _) {
         return MaterialApp(
+          shortcuts: isTv ? _tvShortcuts : null,
           navigatorKey: appNavigatorKey,
           scaffoldMessengerKey: appScaffoldMessengerKey,
           debugShowCheckedModeBanner: false,
-          onGenerateTitle: (context) =>
-              AppLocalizations.of(context)!.appTitle,
+          onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
-          themeMode: _themeMode,
+          themeMode: isTv ? ThemeMode.dark : _themeMode,
           locale: locale,
           supportedLocales: const [
             Locale('en'),
@@ -190,7 +197,9 @@ class _QuranHafizState extends State<QuranHafiz> with WidgetsBindingObserver {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          home: kIsWeb ? const MainMenu() : const SplashScreen(),
+          home: isTv
+              ? const TvHomeScreen()
+              : (kIsWeb ? const MainMenu() : const SplashScreen()),
           builder: kIsWeb
               ? (context, child) => _WebResponsiveWrapper(child: child!)
               : null,
@@ -202,6 +211,14 @@ class _QuranHafizState extends State<QuranHafiz> with WidgetsBindingObserver {
   void setLocale(Locale locale) {
     appLocale.value = locale;
   }
+
+  static final Map<ShortcutActivator, Intent> _tvShortcuts = {
+    ...WidgetsApp.defaultShortcuts,
+    const SingleActivator(LogicalKeyboardKey.select): const ActivateIntent(),
+    const SingleActivator(LogicalKeyboardKey.enter): const ActivateIntent(),
+    const SingleActivator(LogicalKeyboardKey.gameButtonA):
+        const ActivateIntent(),
+  };
 }
 
 /// Web-specific wrapper that constrains app width for better desktop experience

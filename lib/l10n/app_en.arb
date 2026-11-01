@@ -1235,5 +1235,37 @@
       "start": {"type": "int"},
       "end": {"type": "int"}
     }
+  },
+  "tvContinueReading": "Continue reading",
+  "@tvContinueReading": {
+    "description": "TV home: card that reopens the last surah read on TV"
+  },
+  "tvPlay": "Play",
+  "@tvPlay": {
+    "description": "TV reader: start audio"
+  },
+  "tvPause": "Pause",
+  "@tvPause": {
+    "description": "TV reader: pause audio"
+  },
+  "tvBookmarkVerse": "Bookmark verse",
+  "@tvBookmarkVerse": {
+    "description": "TV reader: bookmark the focused verse"
+  },
+  "tvRemoveBookmark": "Remove bookmark",
+  "@tvRemoveBookmark": {
+    "description": "TV reader: remove bookmark from the focused verse"
+  },
+  "tvTextSmaller": "Smaller text",
+  "@tvTextSmaller": {
+    "description": "TV reader: decrease Arabic font size"
+  },
+  "tvTextLarger": "Larger text",
+  "@tvTextLarger": {
+    "description": "TV reader: increase Arabic font size"
+  },
+  "tvReaderHint": "Select a verse to play from there",
+  "@tvReaderHint": {
+    "description": "TV reader: hint that pressing OK on a verse plays from it"
   }
 }

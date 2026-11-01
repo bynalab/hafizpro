@@ -429,5 +429,13 @@
   "repeatVersesPickEnd": "Теперь нажмите последний аят",
   "repeatVersesSelected": "Аяты {start}–{end}",
   "repeatVersesConfirm": "Повтор",
-  "repeatVersesRangeToast": "Повтор аятов {start}–{end}"
+  "repeatVersesRangeToast": "Повтор аятов {start}–{end}",
+  "tvContinueReading": "Продолжить чтение",
+  "tvPlay": "Воспроизвести",
+  "tvPause": "Пауза",
+  "tvBookmarkVerse": "Добавить в закладки",
+  "tvRemoveBookmark": "Удалить закладку",
+  "tvTextSmaller": "Уменьшить шрифт",
+  "tvTextLarger": "Увеличить шрифт",
+  "tvReaderHint": "Выберите аят, чтобы начать воспроизведение с него"
 }

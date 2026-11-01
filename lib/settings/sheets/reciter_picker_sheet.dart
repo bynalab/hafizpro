@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/data/reciters.dart';
 import 'package:hafiz_test/model/reciter.model.dart';
+import 'package:hafiz_test/tv/tv_device.dart';
+import 'package:hafiz_test/tv/widgets/tv_text_field.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
 class ReciterPickerSheet extends StatefulWidget {
@@ -86,6 +88,34 @@ class _ReciterPickerSheetState extends State<ReciterPickerSheet> {
     final height = MediaQuery.of(context).size.height;
     final query = _query.trim().toLowerCase();
     final filtered = searchReciters(query);
+    final fieldDecoration = InputDecoration(
+      hintText: context.l10n.searchReciters,
+      hintStyle: TextStyle(
+        color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280),
+      ),
+      prefixIcon: Icon(
+        Icons.search,
+        color: isDark ? const Color(0xFF9CA3AF) : null,
+      ),
+      suffixIcon: _query.trim().isEmpty
+          ? null
+          : IconButton(
+              onPressed: () => _searchController.clear(),
+              icon: Icon(
+                Icons.close,
+                color: isDark ? const Color(0xFF9CA3AF) : null,
+              ),
+            ),
+      filled: true,
+      fillColor: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF2F2F2),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
+    );
+    final fieldStyle = TextStyle(
+      color: isDark ? Colors.white : const Color(0xFF111827),
+    );
 
     return FractionallySizedBox(
       heightFactor: 0.92,
@@ -124,42 +154,19 @@ class _ReciterPickerSheetState extends State<ReciterPickerSheet> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                TextField(
-                  controller: _searchController,
-                  textInputAction: TextInputAction.search,
-                  decoration: InputDecoration(
-                    hintText: context.l10n.searchReciters,
-                    hintStyle: TextStyle(
-                      color: isDark
-                          ? const Color(0xFF9CA3AF)
-                          : const Color(0xFF6B7280),
-                    ),
-                    prefixIcon: Icon(
-                      Icons.search,
-                      color: isDark ? const Color(0xFF9CA3AF) : null,
-                    ),
-                    suffixIcon: _query.trim().isEmpty
-                        ? null
-                        : IconButton(
-                            onPressed: () => _searchController.clear(),
-                            icon: Icon(
-                              Icons.close,
-                              color: isDark ? const Color(0xFF9CA3AF) : null,
-                            ),
-                          ),
-                    filled: true,
-                    fillColor: isDark
-                        ? const Color(0xFF1A1A1A)
-                        : const Color(0xFFF2F2F2),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                  style: TextStyle(
-                    color: isDark ? Colors.white : const Color(0xFF111827),
-                  ),
-                ),
+                DeviceTraits.current.isTelevision
+                    ? TvTextField(
+                        controller: _searchController,
+                        textInputAction: TextInputAction.search,
+                        decoration: fieldDecoration,
+                        style: fieldStyle,
+                      )
+                    : TextField(
+                        controller: _searchController,
+                        textInputAction: TextInputAction.search,
+                        decoration: fieldDecoration,
+                        style: fieldStyle,
+                      ),
                 const SizedBox(height: 10),
                 Expanded(
                   child: ListView.separated(

@@ -429,5 +429,13 @@
   "repeatVersesPickEnd": "Tippe nun den letzten Vers",
   "repeatVersesSelected": "Verse {start}–{end}",
   "repeatVersesConfirm": "Wiederholen",
-  "repeatVersesRangeToast": "Verse {start}–{end} werden wiederholt"
+  "repeatVersesRangeToast": "Verse {start}–{end} werden wiederholt",
+  "tvContinueReading": "Weiterlesen",
+  "tvPlay": "Abspielen",
+  "tvPause": "Pause",
+  "tvBookmarkVerse": "Vers merken",
+  "tvRemoveBookmark": "Lesezeichen entfernen",
+  "tvTextSmaller": "Kleinere Schrift",
+  "tvTextLarger": "Größere Schrift",
+  "tvReaderHint": "Wähle einen Vers, um ab dort abzuspielen"
 }

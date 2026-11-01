@@ -429,5 +429,13 @@
   "repeatVersesPickEnd": "اضغط الآن الآية الأخيرة",
   "repeatVersesSelected": "الآيات {start}–{end}",
   "repeatVersesConfirm": "تكرار",
-  "repeatVersesRangeToast": "تكرار الآيات {start}–{end}"
+  "repeatVersesRangeToast": "تكرار الآيات {start}–{end}",
+  "tvContinueReading": "متابعة القراءة",
+  "tvPlay": "تشغيل",
+  "tvPause": "إيقاف مؤقت",
+  "tvBookmarkVerse": "حفظ الآية",
+  "tvRemoveBookmark": "إزالة العلامة",
+  "tvTextSmaller": "تصغير الخط",
+  "tvTextLarger": "تكبير الخط",
+  "tvReaderHint": "اختر آية لبدء التلاوة منها"
 }

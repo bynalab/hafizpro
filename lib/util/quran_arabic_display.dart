@@ -1,3 +1,5 @@
+import 'package:flutter/painting.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/util/util.dart';
 
 /// Normalizes ayah Arabic for on-screen display (strip decorative markers, etc.).
@@ -25,5 +27,17 @@ class QuranArabicDisplay {
 
   static String ayahNumberOrnament(int numberInSurah) {
     return '﴿${toArabicIndicDigits(numberInSurah.toString())}﴾';
+  }
+
+  /// Applies the reader's chosen Arabic font family to [base].
+  static TextStyle fontStyle(String family, TextStyle base) {
+    switch (family.toLowerCase()) {
+      case 'lateef':
+        return GoogleFonts.lateef(textStyle: base);
+      case 'scheherazade new':
+        return GoogleFonts.scheherazadeNew(textStyle: base);
+      default:
+        return GoogleFonts.amiri(textStyle: base);
+    }
   }
 }
