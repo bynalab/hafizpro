@@ -1267,5 +1267,13 @@
   "tvReaderHint": "Select a verse to play from there",
   "@tvReaderHint": {
     "description": "TV reader: hint that pressing OK on a verse plays from it"
+  },
+  "tvFullScreen": "Full screen",
+  "@tvFullScreen": {
+    "description": "TV reader: hide the controls and fill the screen with the Quran"
+  },
+  "tvFullScreenHint": "OK plays or pauses. Back returns.",
+  "@tvFullScreenHint": {
+    "description": "TV reader: hint shown during full screen"
   }
 }

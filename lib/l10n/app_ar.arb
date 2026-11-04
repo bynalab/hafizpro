@@ -437,5 +437,7 @@
   "tvRemoveBookmark": "إزالة العلامة",
   "tvTextSmaller": "تصغير الخط",
   "tvTextLarger": "تكبير الخط",
-  "tvReaderHint": "اختر آية لبدء التلاوة منها"
+  "tvReaderHint": "اختر آية لبدء التلاوة منها",
+  "tvFullScreen": "ملء الشاشة",
+  "tvFullScreenHint": "موافق يشغّل أو يوقف. الرجوع يعيد العرض."
 }

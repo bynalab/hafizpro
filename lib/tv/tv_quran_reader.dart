@@ -70,6 +70,7 @@ class _TvQuranReaderState extends State<TvQuranReader> {
       ReadingPreferences.fromStorage(_storage).readerViewMode;
   int _cursor = 0;
   bool _listFocused = false;
+  bool _fullScreen = false;
   bool _isAutoSwitching = false;
 
   Surah? get _surah => _vm.surah;
@@ -219,6 +220,23 @@ class _TvQuranReaderState extends State<TvQuranReader> {
 
   bool get _focusMode => _viewMode == QuranReaderViewMode.verseFocus;
 
+  void _enterFullScreen() {
+    setState(() => _fullScreen = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _listFocus.requestFocus();
+    });
+  }
+
+  void _exitFullScreen() {
+    if (!_fullScreen) return;
+    setState(() => _fullScreen = false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _listFocus.requestFocus();
+      if (!_focusMode) _vm.scrollToVerse(_cursor, isAnimated: false);
+    });
+  }
+
   Future<void> _toggleViewMode() async {
     final next = _focusMode
         ? QuranReaderViewMode.normal
@@ -268,7 +286,11 @@ class _TvQuranReaderState extends State<TvQuranReader> {
             key == LogicalKeyboardKey.enter ||
             key == LogicalKeyboardKey.numpadEnter ||
             key == LogicalKeyboardKey.gameButtonA)) {
-      _playFromCursor();
+      if (_fullScreen) {
+        _vm.togglePlayPause();
+      } else {
+        _playFromCursor();
+      }
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
@@ -308,18 +330,31 @@ class _TvQuranReaderState extends State<TvQuranReader> {
       );
     } else {
       final prefs = ReadingPreferences.fromStorage(_storage);
-      body = Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(width: 260, child: _buildRail(surah, prefs)),
-          const SizedBox(width: 28),
-          Expanded(
-            child: _focusMode
-                ? _buildFocusVerse(surah, prefs)
-                : _buildVerseList(surah, prefs),
-          ),
-        ],
-      );
+      final reading = _focusMode
+          ? _buildFocusVerse(surah, prefs, plain: _fullScreen)
+          : _buildVerseList(surah, prefs, plain: _fullScreen);
+      body = _fullScreen
+          ? Column(
+              children: [
+                Expanded(child: reading),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.tvFullScreenHint,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: TvPalette.textSecondary,
+                  ),
+                ),
+              ],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(width: 260, child: _buildRail(surah, prefs)),
+                const SizedBox(width: 28),
+                Expanded(child: reading),
+              ],
+            );
     }
 
     return CallbackShortcuts(
@@ -334,10 +369,14 @@ class _TvQuranReaderState extends State<TvQuranReader> {
         },
       },
       child: PopScope(
+        canPop: !_fullScreen,
         onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) return;
-          _savePosition();
-          _progress?.saveProgress();
+          if (didPop) {
+            _savePosition();
+            _progress?.saveProgress();
+            return;
+          }
+          _exitFullScreen();
         },
         child: Scaffold(
           backgroundColor: TvPalette.background,
@@ -398,6 +437,12 @@ class _TvQuranReaderState extends State<TvQuranReader> {
                 active: playing,
                 onSelect: _vm.togglePlayPause,
               ),
+            ),
+            const SizedBox(height: 10),
+            TvActionButton(
+              icon: Icons.fullscreen_rounded,
+              label: l10n.tvFullScreen,
+              onSelect: _enterFullScreen,
             ),
             const SizedBox(height: 10),
             TvActionButton(
@@ -504,7 +549,11 @@ class _TvQuranReaderState extends State<TvQuranReader> {
     );
   }
 
-  Widget _buildFocusVerse(Surah surah, ReadingPreferences prefs) {
+  Widget _buildFocusVerse(
+    Surah surah,
+    ReadingPreferences prefs, {
+    bool plain = false,
+  }) {
     return Focus(
       focusNode: _listFocus,
       onKeyEvent: _onListKey,
@@ -539,6 +588,7 @@ class _TvQuranReaderState extends State<TvQuranReader> {
                         prefs: prefs,
                         fontSize: _fontSize,
                         isCursor: true,
+                        plain: plain,
                         listFocused: _listFocused,
                         isPlaying: _cursor == playingIdx,
                         isBookmarked: _storage.isBookmarked(
@@ -558,7 +608,11 @@ class _TvQuranReaderState extends State<TvQuranReader> {
     );
   }
 
-  Widget _buildVerseList(Surah surah, ReadingPreferences prefs) {
+  Widget _buildVerseList(
+    Surah surah,
+    ReadingPreferences prefs, {
+    bool plain = false,
+  }) {
     final offset = _offset;
     return Focus(
       focusNode: _listFocus,
@@ -604,6 +658,7 @@ class _TvQuranReaderState extends State<TvQuranReader> {
                   prefs: prefs,
                   fontSize: _fontSize,
                   isCursor: i == _cursor,
+                  plain: plain,
                   listFocused: _listFocused,
                   isPlaying: i == playingIdx,
                   isBookmarked: _storage.isBookmarked(
@@ -667,6 +722,7 @@ class _TvVerse extends StatelessWidget {
   final ReadingPreferences prefs;
   final double fontSize;
   final bool isCursor;
+  final bool plain;
   final bool listFocused;
   final bool isPlaying;
   final bool isBookmarked;
@@ -679,6 +735,7 @@ class _TvVerse extends StatelessWidget {
     required this.prefs,
     required this.fontSize,
     required this.isCursor,
+    this.plain = false,
     required this.listFocused,
     required this.isPlaying,
     required this.isBookmarked,
@@ -712,9 +769,14 @@ class _TvVerse extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 16),
         padding: const EdgeInsets.fromLTRB(28, 20, 28, 24),
         decoration: BoxDecoration(
-          color: isCursor || isPlaying ? TvPalette.card : TvPalette.surface,
+          color: plain
+              ? Colors.transparent
+              : (isCursor || isPlaying ? TvPalette.card : TvPalette.surface),
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: border, width: 3),
+          border: Border.all(
+            color: plain ? Colors.transparent : border,
+            width: 3,
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

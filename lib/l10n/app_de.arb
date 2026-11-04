@@ -437,5 +437,7 @@
   "tvRemoveBookmark": "Lesezeichen entfernen",
   "tvTextSmaller": "Kleinere Schrift",
   "tvTextLarger": "Größere Schrift",
-  "tvReaderHint": "Wähle einen Vers, um ab dort abzuspielen"
+  "tvReaderHint": "Wähle einen Vers, um ab dort abzuspielen",
+  "tvFullScreen": "Vollbild",
+  "tvFullScreenHint": "OK spielt oder pausiert. Zurück kehrt zurück."
 }

@@ -225,11 +225,35 @@ void main() {
       expect(find.textContaining('آية رقم 2'), findsOneWidget);
       expect(find.textContaining('آية رقم 1'), findsNothing);
 
+      await tester.ensureVisible(find.text('List'));
       await tester.tap(find.text('List'));
       await tester.pumpAndSettle();
       expect(strings[quranReaderViewModeKey],
           QuranReaderViewMode.normal.storageValue);
       expect(find.byType(ScrollablePositionedList), findsOneWidget);
+    });
+
+    testWidgets('full screen OK toggles playback and Back keeps it playing',
+        (tester) async {
+      await pumpTv(tester, TvQuranReader(surah: _surah(1)));
+
+      await tester.tap(find.text('Full screen'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bookmark verse'), findsNothing);
+      expect(find.text('OK plays or pauses. Back returns.'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await tester.pumpAndSettle();
+      verify(() => audioCenter.toggleSurah(any(), startIndex: 0)).called(1);
+      verifyNever(() => audioCenter.playFromAyahIndex(any(), any()));
+
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      await navigator.maybePop();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TvQuranReader), findsOneWidget);
+      expect(find.text('Bookmark verse'), findsOneWidget);
+      expect(find.text('OK plays or pauses. Back returns.'), findsNothing);
     });
 
     testWidgets('Left moves focus from the verses to the control rail',

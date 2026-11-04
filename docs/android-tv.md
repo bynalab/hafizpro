@@ -31,10 +31,10 @@ flutter run --dart-define=FORCE_TV=true
 | Area | Behaviour |
 | --- | --- |
 | Home | Continue reading (last TV position), bookmarks, 114-surah grid, reciter picker, audio downloads |
-| Reader | List or focus layout (same setting as the phone). Verse cursor (Up/Down, Page/Channel ±5), OK plays from the verse, Left/Right to the control rail |
-| Rail | Play/Pause, bookmark verse, Arabic size 28–72 (default 44, stored separately from the phone size), translation, transliteration, previous/next surah |
+| Reader | List or focus layout (same setting as the phone). Verse cursor (Up/Down, Page/Channel ±5), OK plays from the verse, Left/Right to the control rail. Full screen hides the rail; OK then plays or pauses |
+| Rail | Play/Pause, bookmark verse, Arabic size 28–72 (default 44, stored separately from the phone size), translation, transliteration, list/focus, full screen, previous/next surah |
 | Remote media keys | Play/Pause, Play, Pause |
-| Back | Leaves the reader (saves position and reading progress); exits from home |
+| Back | Leaves full screen without stopping audio; otherwise leaves the reader (saves position and reading progress); exits from home |
 
 Reused as-is: `QuranViewModel`, `AudioCenter`, `SurahServices` (offline SQLite
 text, downloaded audio used automatically), `ReadingProgressController`,
