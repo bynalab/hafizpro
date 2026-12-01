@@ -194,6 +194,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         return l10n.languageRussian;
       case 'de':
         return l10n.languageGerman;
+      case 'bn':
+        return l10n.languageBengali;
+      case 'tr':
+        return l10n.languageTurkish;
       default:
         return l10n.languageEnglish;
     }
@@ -243,6 +247,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 title: Text(context.l10n.languageGerman),
                 trailing: current == 'de' ? const Icon(Icons.check) : null,
                 onTap: () => Navigator.of(context).pop('de'),
+              ),
+              ListTile(
+                title: Text(context.l10n.languageBengali),
+                trailing: current == 'bn' ? const Icon(Icons.check) : null,
+                onTap: () => Navigator.of(context).pop('bn'),
+              ),
+              ListTile(
+                title: Text(context.l10n.languageTurkish),
+                trailing: current == 'tr' ? const Icon(Icons.check) : null,
+                onTap: () => Navigator.of(context).pop('tr'),
               ),
               const SizedBox(height: 8),
             ],

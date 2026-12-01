@@ -1,0 +1,435 @@
+{
+  "@@locale": "tr",
+  "appTitle": "Hafız Pro",
+  "verseShareTooltip": "Ayeti resim olarak paylaş",
+  "verseShareWebUnsupported": "Tarayıcıda resim paylaşımı desteklenmiyor. Paylaşmak için mobil veya masaüstü uygulamasını kullanın.",
+  "verseShareFailed": "Bu ayet paylaşılamadı. Lütfen tekrar deneyin.",
+  "hello": "Merhaba",
+  "start": "Başla",
+  "settings": "Ayarlar",
+  "autoplayVerse": "Ayeti otomatik oynat",
+  "theme": "Tema",
+  "themeSystem": "Sistem varsayılanı",
+  "themeLight": "Açık",
+  "themeDark": "Koyu",
+  "language": "Dil",
+  "languageEnglish": "İngilizce",
+  "languageArabic": "Arapça",
+  "languageRussian": "Rusça",
+  "languageGerman": "Almanca",
+  "languageBengali": "Bengalce",
+  "languageTurkish": "Türkçe",
+  "languageSelectTitle": "Dil seçin",
+  "selectFavoriteReciter": "Favori kârinizi seçin",
+  "searchReciters": "Kâri ara...",
+  "visitWebsite": "Web sitemizi ziyaret edin",
+  "joinWhatsappChannel": "WhatsApp kanalına katılın",
+  "whatsappFeedbackGroup": "WhatsApp geri bildirim grubu",
+  "rateThisApp": "Bu uygulamayı değerlendirin",
+  "debugRatingSystem": "Değerlendirme sisteminde hata ayıklayın",
+  "save": "Kaydet",
+  "disable": "Devre dışı bırak",
+  "ok": "Tamam",
+  "notifications": "Bildirimler",
+  "enableNotifications": "Bildirimleri etkinleştir",
+  "notificationsDailyMotivationSubtitle": "Her gün ilham verici mesajlar alın",
+  "notificationTime": "Bildirim saati",
+  "changesSaved": "Değişiklikler kaydedildi!",
+  "settingsLoadingTitle": "Ayarlar yükleniyor...",
+  "notificationSubtitleEnabled": "Bildirim saati: {time}",
+  "@notificationSubtitleEnabled": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSubtitleDisabled": "Bildirim tercihlerinizi ayarlayın",
+  "settingsAutoPlayTitle": "Ayetleri otomatik oynat",
+  "settingsAutoPlaySubtitle": "Testiniz başladığında ayetler otomatik olarak oynatılsın",
+  "settingsSelectReciterTitle": "Kâri seçin",
+  "settingsReportBugTitle": "Sorun bildirin veya yeni özellik isteyin",
+  "settingsReportBugSubtitle": "Bizimle iletişime geçin",
+  "settingsOfficialWebsiteTitle": "Resmî web sitesi",
+  "settingsOfficialWebsiteSubtitle": "Web sitemizi ziyaret edin",
+  "settingsJoinCommunityTitle": "Topluluğumuza katılın",
+  "settingsJoinCommunitySubtitle": "Sohbetlere katılın ve destek alın",
+  "settingsRateUsTitle": "Bizi değerlendirin",
+  "settingsRateUsSubtitle": "Uygulama mağazasında bize 5 yıldız verin",
+  "ratingDialogTitle": "Uygulamamızı değerlendirin",
+  "ratingDialogPrompt": "Hafız Pro deneyiminizi nasıl değerlendirirsiniz?",
+  "ratingDialogMaybeLater": "Daha sonra",
+  "ratingDialogSubmit": "Gönder",
+  "ratingDialogHintPositive": "İsteğe bağlı: Neyi beğendiğinizi bize söyleyin",
+  "ratingDialogHintNegative": "Nasıl geliştirebileceğimizi bize söyleyin",
+  "ratingMessage1": "Deneyiminizin iyi olmadığını duyduğumuza üzüldük. Nasıl gelişebileceğimizi lütfen bize bildirin.",
+  "ratingMessage2": "Geri bildiriminiz için teşekkür ederiz. Uygulamayı daha iyi hâle getirmek için çalışıyoruz.",
+  "ratingMessage3": "Geri bildiriminiz için teşekkürler. Kendimizi geliştirmeye devam edeceğiz.",
+  "ratingMessage4": "Harika! Uygulamamızı beğenmenize sevindik.",
+  "ratingMessage5": "Muhteşem! Harika değerlendirmeniz için teşekkür ederiz.",
+  "errorLaunchingUrl": "Bağlantı açılamadı: {url}. Hata: {error}",
+  "@errorLaunchingUrl": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorOpeningRatingDialog": "Değerlendirme penceresi açılamadı: {error}",
+  "@errorOpeningRatingDialog": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "splashTagline": "Her seferinde bir ayetle Kur'an'ı ezberleyin",
+  "splashAyahTranslation": "\\\"Şüphesiz Kur'an'ı öğüt almak için kolaylaştırdık. Öğüt alan yok mu?\\\" (Kamer Suresi 54:17)",
+  "onboardingPage1Title": "Allah'ın kelamına\\kendinizi verin",
+  "onboardingPage1Subtitle": "Kur'an'ı istediğiniz zaman, istediğiniz yerde okuyun, dinleyin ve üzerinde düşünün.",
+  "onboardingPage1Cta": "Okumaya başlayın",
+  "onboardingPage2Title": "Güzel tilavetleri dinleyin\\ve eş zamanlı takip edin",
+  "onboardingPage2Subtitle": "Favori kârinizi seçin ve ayetlerin güzelliğini keşfedin.",
+  "onboardingPage2Cta": "Dinlemeye başlayın",
+  "onboardingPage3Title": "Kur'an bilginizi\\sınayın",
+  "onboardingPage3Subtitle": "Dinleyerek sureleri veya ayetleri tanıyın; cüzlere, surelere göre ya da rastgele çalışın.",
+  "onboardingPage3Cta": "Oyuna başlayın",
+  "mainMenuSettingsShowcaseTitle": "Ayarlar",
+  "mainMenuSettingsShowcaseDescription": "Otomatik oynatma ayarlarını değiştirin ve favori kârinizi seçin",
+  "mainMenuLastReadShowcaseTitle": "Son okunan",
+  "mainMenuLastReadShowcaseDescription": "Son okuduğunuz sure ve ayet burada gösterilir.",
+  "mainMenuQuranCardTitle": "Kur'an oku",
+  "mainMenuQuranCardDescription": "Her sureyi okuyup dinleyerek ezber yolculuğunuza başlayın.",
+  "mainMenuSurahCardTitle": "Sureye göre",
+  "mainMenuSurahCardDescription": "Ezberinizi sınamak için belirli bir sure seçin.",
+  "mainMenuJuzCardTitle": "Cüze göre",
+  "mainMenuJuzCardDescription": "Testi başlatmak için Kur'an'dan belirli bir cüz seçin.",
+  "mainMenuRandomCardTitle": "Rastgele",
+  "mainMenuRandomCardDescription": "Kendinizi Kur'an'ın farklı bölümlerinden rastgele seçilen ayetlerle sınayın.",
+  "mainMenuTestsHeader": "Testler",
+  "mainMenuExitHint": "Uygulamadan çıkmak için iki saniye içinde geri tuşuna tekrar basın",
+  "mainMenuExitSnack": "Çıkmak için geri tuşuna tekrar basın",
+  "mainMenuExitDialogTitle": "Emin misiniz?",
+  "mainMenuExitDialogContent": "Uygulamadan çıkmak istiyor musunuz?",
+  "commonNo": "Hayır",
+  "commonYes": "Evet",
+  "commonLoadingSubtitle": "Yükleniyor...",
+  "surahListTitle": "Sure listesi",
+  "surahListSearchHint": "Sure ara",
+  "surahListDesktopPlaceholder": "Bir sure seçin",
+  "surahListTestDescription": "Bir sureden ayetleri dinleyin ve\\sonraki ayeti tahmin edin.",
+  "juzListTitle": "Cüz listesi",
+  "juzListSearchHint": "Cüz ara",
+  "juzListSelectTitle": "Bir cüz seçin",
+  "juzListTestDescription": "Bir cüzden ayetleri dinleyin ve\\sonraki ayeti tahmin edin.",
+  "juzListTypeNumberHint": "Cüz numarasını girin",
+  "testReadEntireSurah": "Sureyi baştan sona oku",
+  "testReadEntireJuz": "Cüzü baştan sona oku",
+  "testErrorTitle": "Test yüklenemedi",
+  "testErrorMessage": "Test için sure yüklenemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+  "juzTestErrorTitle": "Cüz testi yüklenemedi",
+  "juzTestErrorMessage": "Cüz testi yüklenemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+  "juzLoadingTitle": "Cüz yükleniyor...",
+  "juzLoadingSubtitle": "Cüz yükleniyor",
+  "juzErrorTitle": "Cüz yüklenemedi",
+  "juzErrorMessage": "İnternet bağlantınızı kontrol edin veya biraz sonra tekrar deneyin.",
+  "changeReciter": "Kâriyi değiştir",
+  "errorRetryButton": "Tekrar dene",
+  "testRefreshAyah": "Ayeti yenile",
+  "testLoadingAyahTitle": "Ayet yükleniyor",
+  "testGuessNextAyah": "Sonraki ayeti tahmin et",
+  "testBeginningOfSurah": "Surenin başlangıcı",
+  "testEndOfSurah": "Surenin sonu",
+  "testVersesCount": "{count} ayet",
+  "@testVersesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "testMenuTitle": "Kur'an bilginizi sınayın",
+  "testMenuSubtitle": "Bir Kur'an ayetini dinleyin ve sonraki ayeti tahmin ederek kendinizi sınayın.",
+  "testMenuOptionBySurahSubtitle": "Sureler hakkındaki bilginizi\\sınayın",
+  "testMenuOptionByJuzSubtitle": "Her cüzü ne kadar iyi bildiğinizi\\sınayın.",
+  "testMenuOptionRandomTitle": "Rastgele ayet",
+  "testMenuOptionRandomSubtitle": "Kur'an'ın herhangi bir yerinden\\ayetler alın.",
+  "customSurahSelectTitle": "Sure seçin",
+  "customSurahSelectContinue": "Devam et",
+  "bottomNavQuran": "Kur'an",
+  "bottomNavTest": "Test",
+  "bottomNavAdhkar": "Zikirler",
+  "segmentSurah": "Sure",
+  "segmentJuz": "Cüz",
+  "searchBySurahHint": "Sureye göre ara",
+  "searchBySurahOrVerseHint": "Sure, 2 veya 2:255 yazarak arayın",
+  "searchByJuzHint": "Cüze göre ara",
+  "dashboardChallengeTitle": "Kendinize meydan okuyun",
+  "dashboardChallengeDescription": "Bir Kur'an ayeti dinleyin\\ve sonraki ayeti\\tahmin edin.",
+  "dashboardListenReadHeader": "Dinle / Oku",
+  "dashboardContinueLastTestTitle": "Son testinize devam edin",
+  "dashboardNowPlayingTitle": "Şimdi çalıyor",
+  "juzNumberLabel": "Cüz {number}",
+  "@juzNumberLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "versePickerTitle": "Ayete git",
+  "versePickerSubtitleTest": "Teste başlamak için bir ayet seçin",
+  "versePickerSubtitleRead": "O ayete gitmek için bir ayet seçin",
+  "verseNumberLabel": "Ayet {number}",
+  "@verseNumberLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "lastReadTitle": "Son okunan",
+  "lastReadDescription": "Son okuduğunuz sure ve ayet burada gösterilir.",
+  "lastReadContinue": "Devam et",
+  "lastReadNone": "Henüz okuma geçmişi yok",
+  "lastReadAyahNumber": "Ayet no. {number}",
+  "@lastReadAyahNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "quranViewErrorTitle": "Sure yüklenemedi",
+  "quranViewErrorMessage": "İnternet bağlantınızı kontrol edin veya biraz sonra tekrar deneyin.",
+  "quranViewPlayFullSurah": "Sureyi baştan sona çal",
+  "quranViewPlayingFullSurah": "Sure baştan sona çalınıyor",
+  "lastReadNoData": "Henüz okuma geçmişi yok",
+  "lastReadContinueButton": "Devam et",
+  "readingPreferencesTitle": "Okuma tercihleri",
+  "translationLabel": "Meal",
+  "translationSubtitle": "Her ayetin altında mealini gösterin",
+  "transliterationLabel": "Okunuş",
+  "transliterationSubtitle": "Latin harfleriyle okunuşu gösterin",
+  "surahLoadingTitle": "Sure yükleniyor...",
+  "surahLoadingSubtitle": "Yükleniyor",
+  "saveProgressTitle": "İlerlemeyi kaydet",
+  "saveProgressPrompt": "{number}. ayete kadar okundu olarak işaretlensin mi?",
+  "@saveProgressPrompt": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "markAsRead": "Okundu olarak işaretle",
+  "bookmarksTitle": "Yer imleri",
+  "noBookmarksMessage": "Yer imi bulunamadı. Ayetleri yer imlerine eklediğinizde burada görebilirsiniz!",
+  "seeAllBookmarks": "Tümünü gör",
+  "deleteBookmarkTitle": "Yer imini sil",
+  "deleteBookmarkMessage": "Bu yer imini silmek istediğinizden emin misiniz?",
+  "quranReadPreviousSurah": "Önceki sure",
+  "quranReadNextSurah": "Sonraki sure",
+  "quranReadPreviousJuz": "Önceki cüz",
+  "quranReadNextJuz": "Sonraki cüz",
+  "commonCancel": "İptal",
+  "undo": "Geri al",
+  "markReadSuccessTitle": "Başarılı",
+  "markReadProgressUpdated": "İlerleme {number}. ayete kadar güncellendi",
+  "@markReadProgressUpdated": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "audioNeedsInternet": "İnternet bağlantısı yok. Ses oynatmak için internet bağlantısı gerekir.",
+  "reciterCompatibilityTitle": "Kâri uyumluluğu",
+  "reciterCompatibilityBody1": "Seçilen kârinin sesi ayet bazında değil, sure bütün hâlinde sunuluyor.",
+  "reciterCompatibilityBody2": "Test özelliğini kullanmak ve ilerlemenizi kaydetmek için lütfen her ayetin ayrı ayrı oynatılmasını destekleyen bir kâri seçin.",
+  "chooseCompatibleReciter": "Uyumlu bir kâri seçin",
+  "ayahFinderTitle": "Ayet bulucu",
+  "testMenuAyahFinderSubtitle": "Tilavet ederek ayeti tanıyın",
+  "experimental": "Deneysel",
+  "ayahFinderListeningStatus": "Tilavet dinleniyor...",
+  "ayahFinderTapToIdentify": "Ayeti tanımlamak için dokunun",
+  "ayahFinderMatchesPlaceholder": "Eşleşmeler burada gösterilecek",
+  "ayahFinderNoMatchesYet": "Henüz eşleşme bulunamadı",
+  "ayahFinderMatchScoreLabel": "%{percent} eşleşme",
+  "@ayahFinderMatchScoreLabel": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "ayahFinderOpenInReader": "Okuyucuda aç",
+  "progressTrackingTitle": "Okuma ilerlemesi takibi",
+  "progressTrackingSmartTitle": "Otomatik",
+  "progressTrackingSmartDescription": "İlerlemeniz okuma etkinliğinize göre otomatik olarak güncellenir.",
+  "progressTrackingManualTitle": "Manuel",
+  "progressTrackingManualDescription": "En son okuduğunuz ayetin yanındaki \"çift tik\" simgesine dokunun. Bu ayet ve önceki tüm ayetler tamamlandı olarak işaretlenir.",
+  "progressTrackingOffTitle": "Kapalı",
+  "progressTrackingOffDescription": "Okuma ilerlemeniz takip edilmeyecek.",
+  "reciterWhatsAppPromptTitle": "Daha fazla kâri mi istiyorsunuz?",
+  "reciterWhatsAppPromptBody": "Favori kâriniz henüz mevcut değilse WhatsApp geri bildirim grubumuza katılarak istediğiniz zaman talep edebilirsiniz.\\n\\nBu grubu kâri taleplerini, hata bildirimlerini ve yeni özellik önerilerini toplamak için kullanıyoruz.",
+  "reciterWhatsAppNotNow": "Şimdi değil",
+  "reciterWhatsAppJoinGroup": "Gruba katıl",
+  "readingInsightsPageTitle": "Okuma ilerlemesi istatistikleri",
+  "readingInsightsResetAllTitle": "Tüm ilerlemeniz silinsin mi?",
+  "readingInsightsResetAllBody": "Bu işlem Kur'an okuma ilerlemenizin tamamını siler. Bu işlem geri alınamaz.",
+  "readingInsightsResetAllConfirm": "Tümünü sıfırla",
+  "readingInsightsResetSurahTitle": "{surahName} suresinin ilerlemesi sıfırlansın mı?",
+  "@readingInsightsResetSurahTitle": {
+    "placeholders": {
+      "surahName": {
+        "type": "String"
+      }
+    }
+  },
+  "readingInsightsResetSurahBody": "Bu işlem {surahName} suresine ait tüm okuma ilerlemesini siler.",
+  "@readingInsightsResetSurahBody": {
+    "placeholders": {
+      "surahName": {
+        "type": "String"
+      }
+    }
+  },
+  "readingInsightsResetSurahConfirm": "Sıfırla",
+  "readingInsightsTooltipResetAll": "Tüm ilerlemeyi sıfırla",
+  "readingInsightsTooltipResetSurah": "Sure ilerlemesini sıfırla",
+  "readingInsightsStatRead": "Okundu",
+  "readingInsightsStatRemaining": "Kalan",
+  "readingInsightsStatCompleted": "Tamamlandı",
+  "readingInsightsSurahBreakdown": "Surelere göre ayrıntılar",
+  "readingInsightsOverallProgress": "Genel ilerleme",
+  "readingInsightsLastUpdated": "Son güncelleme: {dateTime}",
+  "@readingInsightsLastUpdated": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "testNoNextVerseInSurah": "Bu surede sonraki ayet yok",
+  "recitationReadyListenHint": "Dinlemeye hazır. Başlamak için buraya dokunun.",
+  "recitationExperimentalLabel": "(Tilavet doğrulama yöntemi deneyseldir)",
+  "recitationReciteVerse": "{number}. ayeti tilavet edin...",
+  "@recitationReciteVerse": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "recitationAnalyzingVerse": "{number}. ayet analiz ediliyor...",
+  "@recitationAnalyzingVerse": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "recitationVerseResult": "{number}. ayetin sonucu",
+  "@recitationVerseResult": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "recitationStartNow": "Şimdi tilavete başlayın...",
+  "recitationSimilarityScore": "Benzerlik puanı",
+  "recitationYourRecitation": "Tilavetiniz:",
+  "recitationResultPerfect": "Maşallah! Tam isabet",
+  "recitationResultAlmost": "İyi deneme! Neredeyse doğru",
+  "recitationResultIncorrect": "Doğru değil. Lütfen tekrar deneyin",
+  "versePickerSearchVerseHint": "Ayet numarası yazarak arayın...",
+  "verseSearchNoResults": "Ayet bulunamadı",
+  "audioPlayerTapToExpandSemantics": "Genişletmek için dokunun",
+  "dateRelativeToday": "Bugün",
+  "dateRelativeYesterday": "Dün",
+  "dateRelativeTomorrow": "Yarın",
+  "adhkarHomeTitle": "Zikirler",
+  "adhkarHomeSubtitle": "Kalbe huzur ve koruma veren, dualar ve zikirlerden oluşan zamansız bir derleme",
+  "adhkarCategoryMorning": "Sabah",
+  "adhkarCategoryEvening": "Akşam",
+  "adhkarCategoryBeforeSleeping": "Uyumadan önce",
+  "adhkarCategoryWakingUp": "Uykudan uyanınca",
+  "notificationsUpdateError": "Bildirimler güncellenemedi: {message}",
+  "@notificationsUpdateError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsLinkWebsite": "Web sitesi",
+  "settingsLinkWhatsAppChannel": "WhatsApp kanalı",
+  "quranResumeReadingPrompt": "Birkaç ayeti atladınız. {ayah}. ayetten okumaya devam etmek ister misiniz?",
+  "@quranResumeReadingPrompt": {
+    "placeholders": {
+      "ayah": {
+        "type": "int"
+      }
+    }
+  },
+  "audioDownloadsTitle": "Ses indirmeleri",
+  "audioDownloadsSubtitle": "Çevrimdışı tilavet dinlemek için ses dosyalarını yönetin",
+  "deleteDownload": "İndirilen dosyayı sil",
+  "deleteDownloadConfirm": "{surahName} suresine ait indirilen sesi silmek istediğinizden emin misiniz?",
+  "@deleteDownloadConfirm": {
+    "placeholders": {
+      "surahName": {
+        "type": "String"
+      }
+    }
+  },
+  "readyOffline": "Çevrimdışı kullanıma hazır",
+  "notDownloaded": "İndirilmedi",
+  "offlineDownloads": "Çevrimdışı indirmeler",
+  "cancelDownloadTitle": "İndirmeyi iptal et",
+  "cancelDownloadConfirm": "{surahName} suresinin indirilmesini iptal etmek istediğinizden emin misiniz?",
+  "@cancelDownloadConfirm": {
+    "placeholders": {
+      "surahName": {
+        "type": "String"
+      }
+    }
+  },
+  "dialogNo": "Hayır",
+  "dialogYesCancel": "Evet, iptal et",
+  "searchSurahHint": "Sure ara...",
+  "takbeerLooping": "Tekrar tekrar çalıyor...",
+  "takbeerPlayHint": "Başlamak için oynat düğmesine basın. Sürekli çalacaktır.",
+  "takbeerErrorLaunching": "Tekbir başlatılamadı: {error}",
+  "@takbeerErrorLaunching": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "quranSettingsFontSize": "Yazı boyutu",
+  "quranSettingsArabicFont": "Arapça yazı tipi",
+  "quranSettingsLayout": "Düzen",
+  "quranSettingsLayoutList": "Liste",
+  "quranSettingsLayoutFocus": "Odak",
+  "quranSettingsLayoutMushaf": "Mushaf",
+  "ayahFinderStartListening": "Dinlemeyi başlat",
+  "ayahFinderStopListening": "Dinlemeyi durdur",
+  "settingsKeepScreenAwakeTitle": "Ekranı açık tut",
+  "settingsKeepScreenAwakeSubtitle": "Uygulamayı kullanırken ekranın kapanmasını önleyin",
+  "recitationReciteNextVerse": "Sonraki ayeti tilavet edin...",
+  "recitationAnalyzingNextVerse": "Sonraki ayet analiz ediliyor...",
+  "recitationNextVerseResult": "Sonraki ayetin sonucu",
+  "repeatVersesTitle": "Ayetleri tekrarla",
+  "repeatVersesPickStart": "İlk ayete dokunun, ardından son ayete dokunun",
+  "repeatVersesPickEnd": "Şimdi son ayete dokunun",
+  "repeatVersesSelected": "{start}–{end}. ayetler",
+  "repeatVersesConfirm": "Tekrarla",
+  "repeatVersesRangeToast": "{start}–{end}. ayetler tekrarlanıyor"
+}

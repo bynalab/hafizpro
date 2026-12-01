@@ -68,6 +68,14 @@
   "@languageGerman": {
     "description": "Language name: German."
   },
+  "languageBengali": "Bengali",
+  "@languageBengali": {
+    "description": "Language name: Bengali."
+  },
+  "languageTurkish": "Turkish",
+  "@languageTurkish": {
+    "description": "Language name: Turkish."
+  },
   "languageSelectTitle": "Choose language",
   "@languageSelectTitle": {
     "description": "Title for the language picker."

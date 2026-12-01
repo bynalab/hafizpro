@@ -1,0 +1,435 @@
+{
+  "@@locale": "bn",
+  "appTitle": "হাফিজ প্রো",
+  "verseShareTooltip": "আয়াতটি ছবি হিসেবে শেয়ার করুন",
+  "verseShareWebUnsupported": "ব্রাউজারে ছবি শেয়ার করা যায় না। শেয়ার করতে মোবাইল বা ডেস্কটপ অ্যাপ ব্যবহার করুন।",
+  "verseShareFailed": "এই আয়াতটি শেয়ার করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
+  "hello": "হ্যালো",
+  "start": "শুরু করুন",
+  "settings": "সেটিংস",
+  "autoplayVerse": "আয়াত স্বয়ংক্রিয়ভাবে চালান",
+  "theme": "থিম",
+  "themeSystem": "সিস্টেম অনুযায়ী",
+  "themeLight": "লাইট",
+  "themeDark": "ডার্ক",
+  "language": "ভাষা",
+  "languageEnglish": "ইংরেজি",
+  "languageArabic": "আরবি",
+  "languageRussian": "রাশিয়ান",
+  "languageGerman": "জার্মান",
+  "languageBengali": "বাংলা",
+  "languageTurkish": "তুর্কি",
+  "languageSelectTitle": "ভাষা নির্বাচন করুন",
+  "selectFavoriteReciter": "আপনার পছন্দের ক্বারী নির্বাচন করুন",
+  "searchReciters": "ক্বারী খুঁজুন...",
+  "visitWebsite": "আমাদের ওয়েবসাইট দেখুন",
+  "joinWhatsappChannel": "হোয়াটসঅ্যাপ চ্যানেলে যোগ দিন",
+  "whatsappFeedbackGroup": "হোয়াটসঅ্যাপ ফিডব্যাক গ্রুপ",
+  "rateThisApp": "অ্যাপটির রেটিং দিন",
+  "debugRatingSystem": "রেটিং সিস্টেম ডিবাগ করুন",
+  "save": "সংরক্ষণ করুন",
+  "disable": "বন্ধ করুন",
+  "ok": "ঠিক আছে",
+  "notifications": "নোটিফিকেশন",
+  "enableNotifications": "নোটিফিকেশন চালু করুন",
+  "notificationsDailyMotivationSubtitle": "প্রতিদিন অনুপ্রেরণামূলক বার্তা পান",
+  "notificationTime": "নোটিফিকেশনের সময়",
+  "changesSaved": "পরিবর্তনগুলো সংরক্ষিত হয়েছে!",
+  "settingsLoadingTitle": "সেটিংস লোড হচ্ছে...",
+  "notificationSubtitleEnabled": "নোটিফিকেশনের সময়: {time}",
+  "@notificationSubtitleEnabled": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSubtitleDisabled": "আপনার নোটিফিকেশন পছন্দ নির্ধারণ করুন",
+  "settingsAutoPlayTitle": "আয়াত স্বয়ংক্রিয়ভাবে চালান",
+  "settingsAutoPlaySubtitle": "আপনার পরীক্ষা শুরু হলে আয়াতগুলো স্বয়ংক্রিয়ভাবে চালান",
+  "settingsSelectReciterTitle": "ক্বারী নির্বাচন করুন",
+  "settingsReportBugTitle": "সমস্যা জানান বা নতুন ফিচারের অনুরোধ করুন",
+  "settingsReportBugSubtitle": "আমাদের সঙ্গে যোগাযোগ করুন",
+  "settingsOfficialWebsiteTitle": "অফিশিয়াল ওয়েবসাইট",
+  "settingsOfficialWebsiteSubtitle": "আমাদের ওয়েবসাইট ঘুরে দেখুন",
+  "settingsJoinCommunityTitle": "আমাদের কমিউনিটিতে যোগ দিন",
+  "settingsJoinCommunitySubtitle": "আলোচনায় অংশ নিন এবং সহায়তা পান",
+  "settingsRateUsTitle": "আমাদের রেটিং দিন",
+  "settingsRateUsSubtitle": "আপনার অ্যাপ স্টোরে ৫-স্টার রিভিউ দিন",
+  "ratingDialogTitle": "আমাদের অ্যাপের রেটিং দিন",
+  "ratingDialogPrompt": "হাফিজ প্রো ব্যবহারের অভিজ্ঞতাকে আপনি কত রেটিং দেবেন?",
+  "ratingDialogMaybeLater": "পরে করব",
+  "ratingDialogSubmit": "জমা দিন",
+  "ratingDialogHintPositive": "ঐচ্ছিক: কোন বিষয়টি আপনার ভালো লেগেছে জানান",
+  "ratingDialogHintNegative": "আমরা কীভাবে উন্নতি করতে পারি তা জানান",
+  "ratingMessage1": "আপনার অভিজ্ঞতা ভালো হয়নি জেনে আমরা দুঃখিত। কীভাবে উন্নতি করতে পারি, অনুগ্রহ করে জানান।",
+  "ratingMessage2": "আপনার মতামতের জন্য আমরা কৃতজ্ঞ। অ্যাপটিকে আরও ভালো করতে কাজ করছি।",
+  "ratingMessage3": "আপনার মতামতের জন্য ধন্যবাদ। আমরা উন্নতি অব্যাহত রাখব।",
+  "ratingMessage4": "চমৎকার! অ্যাপটি আপনার ভালো লাগছে জেনে আমরা আনন্দিত।",
+  "ratingMessage5": "অসাধারণ! দারুণ রেটিং দেওয়ার জন্য ধন্যবাদ।",
+  "errorLaunchingUrl": "লিংক খুলতে সমস্যা হয়েছে: {url}। ত্রুটি: {error}",
+  "@errorLaunchingUrl": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorOpeningRatingDialog": "রেটিং ডায়ালগ খুলতে সমস্যা হয়েছে: {error}",
+  "@errorOpeningRatingDialog": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "splashTagline": "একটি করে আয়াতের মাধ্যমে কুরআন আয়ত্ত করুন",
+  "splashAyahTranslation": "\\\"নিশ্চয়ই আমরা কুরআনকে উপদেশ গ্রহণের জন্য সহজ করে দিয়েছি। অতএব, উপদেশ গ্রহণকারী কেউ আছে কি?\\\" (সূরা আল-কামার ৫৪:১৭)",
+  "onboardingPage1Title": "আল্লাহর বাণীতে\\নিজেকে নিমগ্ন করুন",
+  "onboardingPage1Subtitle": "যেকোনো সময়, যেকোনো স্থানে কুরআন পড়ুন, শুনুন এবং চিন্তা-ভাবনা করুন।",
+  "onboardingPage1Cta": "পড়া শুরু করুন",
+  "onboardingPage2Title": "সুমধুর তিলাওয়াত শুনুন\\এবং সঙ্গে সঙ্গে অনুসরণ করুন",
+  "onboardingPage2Subtitle": "আপনার পছন্দের ক্বারী নির্বাচন করুন এবং আয়াতগুলোর মাধুর্য অনুভব করুন।",
+  "onboardingPage2Cta": "শোনা শুরু করুন",
+  "onboardingPage3Title": "কুরআন সম্পর্কে আপনার\\জ্ঞান যাচাই করুন",
+  "onboardingPage3Subtitle": "শুনে সূরা বা আয়াত শনাক্ত করুন—পারা, সূরা অনুযায়ী অথবা এলোমেলোভাবে।",
+  "onboardingPage3Cta": "খেলা শুরু করুন",
+  "mainMenuSettingsShowcaseTitle": "সেটিংস",
+  "mainMenuSettingsShowcaseDescription": "স্বয়ংক্রিয়ভাবে চালানোর সেটিংস পরিবর্তন করুন এবং পছন্দের ক্বারী নির্বাচন করুন",
+  "mainMenuLastReadShowcaseTitle": "সর্বশেষ পড়া",
+  "mainMenuLastReadShowcaseDescription": "এখানে আপনার সর্বশেষ পড়া সূরা ও আয়াত দেখানো হবে।",
+  "mainMenuQuranCardTitle": "কুরআন পড়ুন",
+  "mainMenuQuranCardDescription": "প্রতিটি সূরা পড়ে ও শুনে আপনার মুখস্থ করার যাত্রা শুরু করুন।",
+  "mainMenuSurahCardTitle": "সূরা অনুযায়ী",
+  "mainMenuSurahCardDescription": "নির্দিষ্ট একটি সূরা নির্বাচন করে আপনার মুখস্থ করার দক্ষতা যাচাই করুন।",
+  "mainMenuJuzCardTitle": "পারা অনুযায়ী",
+  "mainMenuJuzCardDescription": "কুরআনের নির্দিষ্ট একটি পারা নির্বাচন করে পরীক্ষা শুরু করুন।",
+  "mainMenuRandomCardTitle": "এলোমেলোভাবে",
+  "mainMenuRandomCardDescription": "পবিত্র কুরআনের বিভিন্ন স্থান থেকে এলোমেলোভাবে নির্বাচিত আয়াত দিয়ে নিজেকে চ্যালেঞ্জ করুন।",
+  "mainMenuTestsHeader": "পরীক্ষা",
+  "mainMenuExitHint": "অ্যাপ থেকে বের হতে দুই সেকেন্ডের মধ্যে আবার ব্যাক চাপুন",
+  "mainMenuExitSnack": "বের হতে আবার ব্যাক চাপুন",
+  "mainMenuExitDialogTitle": "আপনি কি নিশ্চিত?",
+  "mainMenuExitDialogContent": "আপনি কি অ্যাপ থেকে বের হতে চান?",
+  "commonNo": "না",
+  "commonYes": "হ্যাঁ",
+  "commonLoadingSubtitle": "লোড হচ্ছে...",
+  "surahListTitle": "সূরার তালিকা",
+  "surahListSearchHint": "সূরা খুঁজুন",
+  "surahListDesktopPlaceholder": "একটি সূরা নির্বাচন করুন",
+  "surahListTestDescription": "একটি সূরা থেকে আয়াত শুনুন এবং\\পরবর্তী আয়াতটি অনুমান করুন।",
+  "juzListTitle": "পারা তালিকা",
+  "juzListSearchHint": "পারা খুঁজুন",
+  "juzListSelectTitle": "একটি পারা নির্বাচন করুন",
+  "juzListTestDescription": "একটি পারা থেকে আয়াত শুনুন এবং\\পরবর্তী আয়াতটি অনুমান করুন।",
+  "juzListTypeNumberHint": "পারার নম্বর লিখুন",
+  "testReadEntireSurah": "সম্পূর্ণ সূরা পড়ুন",
+  "testReadEntireJuz": "সম্পূর্ণ পারা পড়ুন",
+  "testErrorTitle": "পরীক্ষা লোড করা যায়নি",
+  "testErrorMessage": "পরীক্ষার জন্য সূরাটি লোড করা সম্ভব হয়নি। আপনার ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+  "juzTestErrorTitle": "পারার পরীক্ষা লোড করা যায়নি",
+  "juzTestErrorMessage": "পারার পরীক্ষা লোড করা সম্ভব হয়নি। আপনার ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+  "juzLoadingTitle": "পারা লোড হচ্ছে...",
+  "juzLoadingSubtitle": "جارٍ تحميل الجزء",
+  "juzErrorTitle": "পারা লোড করা যায়নি",
+  "juzErrorMessage": "আপনার ইন্টারনেট সংযোগ পরীক্ষা করুন অথবা কিছুক্ষণ পর আবার চেষ্টা করুন।",
+  "changeReciter": "ক্বারী পরিবর্তন করুন",
+  "errorRetryButton": "আবার চেষ্টা করুন",
+  "testRefreshAyah": "আয়াত রিফ্রেশ করুন",
+  "testLoadingAyahTitle": "আয়াত লোড হচ্ছে",
+  "testGuessNextAyah": "পরবর্তী আয়াতটি অনুমান করুন",
+  "testBeginningOfSurah": "সূরার শুরু",
+  "testEndOfSurah": "সূরার শেষ",
+  "testVersesCount": "{count}টি আয়াত",
+  "@testVersesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "testMenuTitle": "কুরআন সম্পর্কে আপনার জ্ঞান যাচাই করুন",
+  "testMenuSubtitle": "কুরআনের একটি আয়াত শুনে পরবর্তী আয়াতটি অনুমান করে নিজেকে চ্যালেঞ্জ করুন।",
+  "testMenuOptionBySurahSubtitle": "বিভিন্ন সূরা সম্পর্কে আপনার জ্ঞান\\যাচাই করুন",
+  "testMenuOptionByJuzSubtitle": "প্রতিটি পারা আপনি কতটা ভালো জানেন\\তা যাচাই করুন।",
+  "testMenuOptionRandomTitle": "এলোমেলো আয়াত",
+  "testMenuOptionRandomSubtitle": "কুরআনের যেকোনো স্থান থেকে\\আয়াত পান।",
+  "customSurahSelectTitle": "সূরা নির্বাচন করুন",
+  "customSurahSelectContinue": "চালিয়ে যান",
+  "bottomNavQuran": "কুরআন",
+  "bottomNavTest": "পরীক্ষা",
+  "bottomNavAdhkar": "আযকার",
+  "segmentSurah": "সূরা",
+  "segmentJuz": "পারা",
+  "searchBySurahHint": "সূরা দিয়ে খুঁজুন",
+  "searchBySurahOrVerseHint": "সূরা, ২ অথবা ২:২৫৫ লিখে খুঁজুন",
+  "searchByJuzHint": "পারা দিয়ে খুঁজুন",
+  "dashboardChallengeTitle": "নিজেকে চ্যালেঞ্জ করুন",
+  "dashboardChallengeDescription": "কুরআনের একটি আয়াত শুনুন\\এবং পরবর্তী আয়াতটি\\অনুমান করুন।",
+  "dashboardListenReadHeader": "শুনুন/পড়ুন",
+  "dashboardContinueLastTestTitle": "আপনার সর্বশেষ পরীক্ষা চালিয়ে যান",
+  "dashboardNowPlayingTitle": "এখন চলছে",
+  "juzNumberLabel": "পারা {number}",
+  "@juzNumberLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "versePickerTitle": "আয়াতে যান",
+  "versePickerSubtitleTest": "পরীক্ষা শুরু করতে একটি আয়াত নির্বাচন করুন",
+  "versePickerSubtitleRead": "সেই আয়াতে যেতে একটি আয়াত নির্বাচন করুন",
+  "verseNumberLabel": "আয়াত {number}",
+  "@verseNumberLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "lastReadTitle": "সর্বশেষ পড়া",
+  "lastReadDescription": "এখানে আপনার সর্বশেষ পড়া সূরা ও আয়াত দেখানো হবে।",
+  "lastReadContinue": "চালিয়ে যান",
+  "lastReadNone": "সাম্প্রতিক কোনো পড়া নেই",
+  "lastReadAyahNumber": "আয়াত নং {number}",
+  "@lastReadAyahNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "quranViewErrorTitle": "সূরা লোড করা যায়নি",
+  "quranViewErrorMessage": "আপনার ইন্টারনেট সংযোগ পরীক্ষা করুন অথবা কিছুক্ষণ পর আবার চেষ্টা করুন।",
+  "quranViewPlayFullSurah": "সম্পূর্ণ সূরা চালান",
+  "quranViewPlayingFullSurah": "সম্পূর্ণ সূরা চলছে",
+  "lastReadNoData": "সাম্প্রতিক কোনো পড়া নেই",
+  "lastReadContinueButton": "চালিয়ে যান",
+  "readingPreferencesTitle": "পড়ার পছন্দসমূহ",
+  "translationLabel": "অনুবাদ",
+  "translationSubtitle": "প্রতিটি আয়াতের নিচে অর্থ দেখান",
+  "transliterationLabel": "উচ্চারণ",
+  "transliterationSubtitle": "লাতিন অক্ষরে উচ্চারণ দেখান",
+  "surahLoadingTitle": "সূরা লোড হচ্ছে...",
+  "surahLoadingSubtitle": "جارٍ التحميل",
+  "saveProgressTitle": "অগ্রগতি সংরক্ষণ করুন",
+  "saveProgressPrompt": "{number} নম্বর আয়াত পর্যন্ত পড়া হয়েছে হিসেবে চিহ্নিত করবেন?",
+  "@saveProgressPrompt": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "markAsRead": "পড়া হয়েছে হিসেবে চিহ্নিত করুন",
+  "bookmarksTitle": "বুকমার্ক",
+  "noBookmarksMessage": "কোনো বুকমার্ক পাওয়া যায়নি। আয়াত বুকমার্ক করলে সেগুলো এখানে দেখতে পাবেন!",
+  "seeAllBookmarks": "সব দেখুন",
+  "deleteBookmarkTitle": "বুকমার্ক মুছুন",
+  "deleteBookmarkMessage": "আপনি কি নিশ্চিত যে এই বুকমার্কটি মুছে ফেলতে চান?",
+  "quranReadPreviousSurah": "আগের সূরা",
+  "quranReadNextSurah": "পরের সূরা",
+  "quranReadPreviousJuz": "আগের পারা",
+  "quranReadNextJuz": "পরের পারা",
+  "commonCancel": "বাতিল",
+  "undo": "পূর্বাবস্থায় ফিরিয়ে নিন",
+  "markReadSuccessTitle": "সফল",
+  "markReadProgressUpdated": "অগ্রগতি {number} নম্বর আয়াত পর্যন্ত হালনাগাদ হয়েছে",
+  "@markReadProgressUpdated": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "audioNeedsInternet": "ইন্টারনেট সংযোগ নেই। অডিও চালাতে ইন্টারনেট প্রয়োজন।",
+  "reciterCompatibilityTitle": "ক্বারীর সঙ্গে সামঞ্জস্য",
+  "reciterCompatibilityBody1": "নির্বাচিত ক্বারীর অডিও \"আয়াত অনুযায়ী\" নয়, বরং \"সম্পূর্ণ সূরা\" হিসেবে দেওয়া হয়।",
+  "reciterCompatibilityBody2": "পরীক্ষার ফিচার ব্যবহার এবং অগ্রগতি সংরক্ষণের জন্য অনুগ্রহ করে এমন একজন ক্বারী নির্বাচন করুন, যাঁর অডিও প্রতিটি আয়াত আলাদাভাবে চালানো সমর্থন করে।",
+  "chooseCompatibleReciter": "সামঞ্জস্যপূর্ণ ক্বারী নির্বাচন করুন",
+  "ayahFinderTitle": "আয়াত খুঁজুন",
+  "testMenuAyahFinderSubtitle": "তিলাওয়াত করে আয়াত শনাক্ত করুন",
+  "experimental": "পরীক্ষামূলক",
+  "ayahFinderListeningStatus": "তিলাওয়াত শোনা হচ্ছে...",
+  "ayahFinderTapToIdentify": "আয়াত শনাক্ত করতে ট্যাপ করুন",
+  "ayahFinderMatchesPlaceholder": "মিল পাওয়া গেলে এখানে দেখানো হবে",
+  "ayahFinderNoMatchesYet": "এখনো কোনো মিল পাওয়া যায়নি",
+  "ayahFinderMatchScoreLabel": "{percent}% মিল",
+  "@ayahFinderMatchScoreLabel": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "ayahFinderOpenInReader": "পাঠকে খুলুন",
+  "progressTrackingTitle": "পড়ার অগ্রগতি ট্র্যাকিং",
+  "progressTrackingSmartTitle": "স্বয়ংক্রিয়",
+  "progressTrackingSmartDescription": "আপনার পড়ার কার্যকলাপ অনুযায়ী স্বয়ংক্রিয়ভাবে অগ্রগতি হালনাগাদ হয়।",
+  "progressTrackingManualTitle": "ম্যানুয়াল",
+  "progressTrackingManualDescription": "আপনি সর্বশেষ যে আয়াতটি পড়েছেন, সেটির পাশে থাকা \"ডাবল-টিক\" আইকনে ট্যাপ করুন। এতে ওই আয়াতসহ তার আগের সব আয়াত সম্পন্ন হিসেবে চিহ্নিত হবে।",
+  "progressTrackingOffTitle": "বন্ধ",
+  "progressTrackingOffDescription": "পড়ার অগ্রগতি ট্র্যাক করা হবে না।",
+  "reciterWhatsAppPromptTitle": "আরও ক্বারী চান?",
+  "reciterWhatsAppPromptBody": "আপনার পছন্দের ক্বারী এখনো উপলভ্য না থাকলে, আমাদের হোয়াটসঅ্যাপ ফিডব্যাক গ্রুপে যোগ দিয়ে যেকোনো সময় তাঁর অনুরোধ জানাতে পারেন।\\n\\nক্বারী সংক্রান্ত অনুরোধ, বাগ রিপোর্ট এবং নতুন ফিচারের ধারণা সংগ্রহ করতে আমরা এই গ্রুপটি ব্যবহার করি।",
+  "reciterWhatsAppNotNow": "এখন নয়",
+  "reciterWhatsAppJoinGroup": "গ্রুপে যোগ দিন",
+  "readingInsightsPageTitle": "পড়ার অগ্রগতির বিবরণ",
+  "readingInsightsResetAllTitle": "সব অগ্রগতি মুছে ফেলবেন?",
+  "readingInsightsResetAllBody": "এতে কুরআন পড়ার আপনার সব অগ্রগতি মুছে যাবে। এই কাজটি আর ফিরিয়ে আনা যাবে না।",
+  "readingInsightsResetAllConfirm": "সব রিসেট করুন",
+  "readingInsightsResetSurahTitle": "সূরা {surahName}-এর অগ্রগতি রিসেট করবেন?",
+  "@readingInsightsResetSurahTitle": {
+    "placeholders": {
+      "surahName": {
+        "type": "String"
+      }
+    }
+  },
+  "readingInsightsResetSurahBody": "এতে সূরা {surahName}-এর পড়ার সব অগ্রগতি মুছে যাবে।",
+  "@readingInsightsResetSurahBody": {
+    "placeholders": {
+      "surahName": {
+        "type": "String"
+      }
+    }
+  },
+  "readingInsightsResetSurahConfirm": "রিসেট করুন",
+  "readingInsightsTooltipResetAll": "সব অগ্রগতি রিসেট করুন",
+  "readingInsightsTooltipResetSurah": "সূরার অগ্রগতি রিসেট করুন",
+  "readingInsightsStatRead": "পড়া হয়েছে",
+  "readingInsightsStatRemaining": "বাকি",
+  "readingInsightsStatCompleted": "সম্পন্ন",
+  "readingInsightsSurahBreakdown": "সূরাভিত্তিক বিবরণ",
+  "readingInsightsOverallProgress": "সামগ্রিক অগ্রগতি",
+  "readingInsightsLastUpdated": "সর্বশেষ হালনাগাদ: {dateTime}",
+  "@readingInsightsLastUpdated": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "testNoNextVerseInSurah": "এই সূরায় পরবর্তী কোনো আয়াত নেই",
+  "recitationReadyListenHint": "শোনার জন্য প্রস্তুত। শুরু করতে এখানে ট্যাপ করুন।",
+  "recitationExperimentalLabel": "(যাচাইকরণ পদ্ধতিটি পরীক্ষামূলক)",
+  "recitationReciteVerse": "{number} নম্বর আয়াত তিলাওয়াত করুন...",
+  "@recitationReciteVerse": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "recitationAnalyzingVerse": "{number} নম্বর আয়াত বিশ্লেষণ করা হচ্ছে...",
+  "@recitationAnalyzingVerse": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "recitationVerseResult": "{number} নম্বর আয়াতের ফলাফল",
+  "@recitationVerseResult": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "recitationStartNow": "এখন তিলাওয়াত শুরু করুন...",
+  "recitationSimilarityScore": "সাদৃশ্যের স্কোর",
+  "recitationYourRecitation": "আপনার তিলাওয়াত:",
+  "recitationResultPerfect": "মাশাআল্লাহ! একদম সঠিক",
+  "recitationResultAlmost": "ভালো চেষ্টা! প্রায় সঠিক হয়েছে",
+  "recitationResultIncorrect": "সঠিক হয়নি। অনুগ্রহ করে আবার চেষ্টা করুন",
+  "versePickerSearchVerseHint": "আয়াতের নম্বর লিখে খুঁজুন...",
+  "verseSearchNoResults": "কোনো আয়াত পাওয়া যায়নি",
+  "audioPlayerTapToExpandSemantics": "বড় করে দেখতে ট্যাপ করুন",
+  "dateRelativeToday": "আজ",
+  "dateRelativeYesterday": "গতকাল",
+  "dateRelativeTomorrow": "আগামীকাল",
+  "adhkarHomeTitle": "আযকার",
+  "adhkarHomeSubtitle": "হৃদয়কে প্রশান্ত ও সুরক্ষিত রাখতে চিরন্তন দোয়া ও যিকিরের সংকলন",
+  "adhkarCategoryMorning": "সকাল",
+  "adhkarCategoryEvening": "সন্ধ্যা",
+  "adhkarCategoryBeforeSleeping": "ঘুমানোর আগে",
+  "adhkarCategoryWakingUp": "ঘুম থেকে ওঠার পর",
+  "notificationsUpdateError": "নোটিফিকেশন আপডেট করা যায়নি: {message}",
+  "@notificationsUpdateError": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsLinkWebsite": "ওয়েবসাইট",
+  "settingsLinkWhatsAppChannel": "হোয়াটসঅ্যাপ চ্যানেল",
+  "quranResumeReadingPrompt": "আপনি কয়েকটি আয়াত বাদ দিয়েছেন। {ayah} নম্বর আয়াত থেকে পড়া চালিয়ে যাবেন?",
+  "@quranResumeReadingPrompt": {
+    "placeholders": {
+      "ayah": {
+        "type": "int"
+      }
+    }
+  },
+  "audioDownloadsTitle": "অডিও ডাউনলোড",
+  "audioDownloadsSubtitle": "অফলাইনে তিলাওয়াত শোনার অডিও পরিচালনা করুন",
+  "deleteDownload": "ডাউনলোড মুছুন",
+  "deleteDownloadConfirm": "আপনি কি নিশ্চিত যে সূরা {surahName}-এর ডাউনলোড করা অডিও মুছে ফেলতে চান?",
+  "@deleteDownloadConfirm": {
+    "placeholders": {
+      "surahName": {
+        "type": "String"
+      }
+    }
+  },
+  "readyOffline": "অফলাইনে ব্যবহারের জন্য প্রস্তুত",
+  "notDownloaded": "ডাউনলোড করা হয়নি",
+  "offlineDownloads": "অফলাইন ডাউনলোড",
+  "cancelDownloadTitle": "ডাউনলোড বাতিল করুন",
+  "cancelDownloadConfirm": "আপনি কি নিশ্চিত যে সূরা {surahName}-এর ডাউনলোড বাতিল করতে চান?",
+  "@cancelDownloadConfirm": {
+    "placeholders": {
+      "surahName": {
+        "type": "String"
+      }
+    }
+  },
+  "dialogNo": "না",
+  "dialogYesCancel": "হ্যাঁ, বাতিল করুন",
+  "searchSurahHint": "সূরা খুঁজুন...",
+  "takbeerLooping": "একটানা বাজছে...",
+  "takbeerPlayHint": "শুরু করতে প্লে চাপুন। এটি একটানা বাজতে থাকবে।",
+  "takbeerErrorLaunching": "তাকবির চালু করতে সমস্যা হয়েছে: {error}",
+  "@takbeerErrorLaunching": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "quranSettingsFontSize": "ফন্টের আকার",
+  "quranSettingsArabicFont": "আরবি ফন্ট",
+  "quranSettingsLayout": "লেআউট",
+  "quranSettingsLayoutList": "তালিকা",
+  "quranSettingsLayoutFocus": "ফোকাস",
+  "quranSettingsLayoutMushaf": "মুসহাফ",
+  "ayahFinderStartListening": "শোনা শুরু করুন",
+  "ayahFinderStopListening": "শোনা বন্ধ করুন",
+  "settingsKeepScreenAwakeTitle": "স্ক্রিন চালু রাখুন",
+  "settingsKeepScreenAwakeSubtitle": "অ্যাপ ব্যবহারের সময় স্ক্রিন বন্ধ হওয়া থেকে বিরত রাখুন",
+  "recitationReciteNextVerse": "পরবর্তী আয়াত তিলাওয়াত করুন...",
+  "recitationAnalyzingNextVerse": "পরবর্তী আয়াত বিশ্লেষণ করা হচ্ছে...",
+  "recitationNextVerseResult": "পরবর্তী আয়াতের ফলাফল",
+  "repeatVersesTitle": "আয়াত পুনরাবৃত্তি করুন",
+  "repeatVersesPickStart": "প্রথম আয়াতটি ট্যাপ করুন, এরপর শেষ আয়াতটি ট্যাপ করুন",
+  "repeatVersesPickEnd": "এবার শেষ আয়াতটি ট্যাপ করুন",
+  "repeatVersesSelected": "আয়াত {start}–{end}",
+  "repeatVersesConfirm": "পুনরাবৃত্তি করুন",
+  "repeatVersesRangeToast": "আয়াত {start}–{end} পুনরাবৃত্তি করা হচ্ছে"
+}

@@ -101,7 +101,7 @@ class _QuranHafizState extends State<QuranHafiz> with WidgetsBindingObserver {
 
       final raw = storage.getString('language');
       if (raw == null) return;
-      const allowed = {'en', 'ar', 'ru', 'de'};
+      const allowed = {'en', 'ar', 'ru', 'de', 'bn', 'tr'};
       if (!allowed.contains(raw)) return;
       appLocale.value = Locale(raw);
     } catch (_) {
@@ -183,6 +183,8 @@ class _QuranHafizState extends State<QuranHafiz> with WidgetsBindingObserver {
             Locale('ar'),
             Locale('ru'),
             Locale('de'),
+            Locale('bn'),
+            Locale('tr'),
           ],
           localizationsDelegates: const [
             AppLocalizations.delegate,
