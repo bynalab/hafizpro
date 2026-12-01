@@ -359,6 +359,7 @@
   "adhkarCategoryEvening": "সন্ধ্যা",
   "adhkarCategoryBeforeSleeping": "ঘুমানোর আগে",
   "adhkarCategoryWakingUp": "ঘুম থেকে ওঠার পর",
+  "adhkarDetailSwipeHint": "বাম বা ডানে সোয়াইপ করুন",
   "notificationsUpdateError": "নোটিফিকেশন আপডেট করা যায়নি: {message}",
   "@notificationsUpdateError": {
     "placeholders": {

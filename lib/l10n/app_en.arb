@@ -1059,6 +1059,10 @@
   "@adhkarCategoryWakingUp": {
     "description": "Adhkar category: waking up."
   },
+  "adhkarDetailSwipeHint": "Swipe left or right",
+  "@adhkarDetailSwipeHint": {
+    "description": "Hint on adhkar detail that horizontal swipe changes the dhikr."
+  },
   "notificationsUpdateError": "Could not update notifications: {message}",
   "@notificationsUpdateError": {
     "description": "Snackbar when saving notification settings failed.",

@@ -359,6 +359,7 @@
   "adhkarCategoryEvening": "Abend",
   "adhkarCategoryBeforeSleeping": "Vor dem Schlaf",
   "adhkarCategoryWakingUp": "Beim Aufwachen",
+  "adhkarDetailSwipeHint": "Nach links oder rechts wischen",
   "notificationsUpdateError": "Benachrichtigungen konnten nicht aktualisiert werden: {message}",
   "@notificationsUpdateError": {
     "placeholders": {

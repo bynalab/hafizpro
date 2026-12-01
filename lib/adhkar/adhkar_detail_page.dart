@@ -2,19 +2,18 @@ import 'package:adhkar/adhkar.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/services/tts_service.dart';
+import 'package:hafiz_test/util/l10n_extensions.dart';
 
 class AdhkarDetailPage extends StatefulWidget {
   final String title;
-  final AdhkarData item;
-  final int count;
-  final int total;
+  final List<AdhkarData> items;
+  final int initialIndex;
 
   const AdhkarDetailPage({
     super.key,
     required this.title,
-    required this.item,
-    required this.count,
-    required this.total,
+    required this.items,
+    this.initialIndex = 0,
   });
 
   @override
@@ -23,26 +22,27 @@ class AdhkarDetailPage extends StatefulWidget {
 
 class _AdhkarDetailPageState extends State<AdhkarDetailPage> {
   final _ttsService = TtsService();
+  late final PageController _pageController;
+  late int _currentIndex;
   bool _isSpeakingTranslation = false;
-  // bool _isSpeakingArabic = false;
 
   @override
   void initState() {
     super.initState();
+    _currentIndex = widget.initialIndex.clamp(0, widget.items.length - 1);
+    _pageController = PageController(initialPage: _currentIndex);
     _initTts();
   }
 
   Future<void> _initTts() async {
     await _ttsService.init();
     _ttsService.setHandler(
-      onStart: () {}, // No global state change here, handled in toggle methods
+      onStart: () {},
       onCompletion: () => setState(() {
         _isSpeakingTranslation = false;
-        // _isSpeakingArabic = false;
       }),
       onPause: () => setState(() {
         _isSpeakingTranslation = false;
-        // _isSpeakingArabic = false;
       }),
     );
   }
@@ -50,38 +50,38 @@ class _AdhkarDetailPageState extends State<AdhkarDetailPage> {
   @override
   void dispose() {
     _ttsService.stop();
+    _pageController.dispose();
     super.dispose();
   }
 
+  void _onPageChanged(int index) {
+    _ttsService.stop();
+    setState(() {
+      _currentIndex = index;
+      _isSpeakingTranslation = false;
+    });
+  }
+
+  void _goToPage(int index) {
+    if (index < 0 || index >= widget.items.length) return;
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
   void _toggleTranslationTts() {
+    final item = widget.items[_currentIndex];
     if (_isSpeakingTranslation) {
       _ttsService.stop();
       setState(() => _isSpeakingTranslation = false);
     } else {
-      _ttsService.stop(); // Stop any other playing
-      setState(() {
-        _isSpeakingTranslation = true;
-        // _isSpeakingArabic = false;
-      });
-      _ttsService.speak(widget.item.translationText, language: "en-US");
-    }
-  }
-
-/*
-  void _toggleArabicTts() {
-    if (_isSpeakingArabic) {
       _ttsService.stop();
-      setState(() => _isSpeakingArabic = false);
-    } else {
-      _ttsService.stop(); // Stop any other playing
-      setState(() {
-        _isSpeakingArabic = true;
-        _isSpeakingTranslation = false;
-      });
-      _ttsService.speak(widget.item.arabicText, language: "ar", rate: 0.3);
+      setState(() => _isSpeakingTranslation = true);
+      _ttsService.speak(item.translationText, language: "en-US");
     }
   }
-*/
 
   @override
   Widget build(BuildContext context) {
@@ -90,174 +90,182 @@ class _AdhkarDetailPageState extends State<AdhkarDetailPage> {
     final textColor = isDark ? Colors.white : const Color(0xFF111827);
     final secondaryText =
         isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
+    final multiple = widget.items.length > 1;
+    final canGoBack = _currentIndex > 0;
+    final canGoForward = _currentIndex < widget.items.length - 1;
 
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
         backgroundColor: bg,
         elevation: 0,
+        centerTitle: true,
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new, size: 20, color: textColor),
           onPressed: () => Navigator.pop(context),
         ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        title: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            // Title
             Text(
               widget.title,
               style: GoogleFonts.outfit(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
                 color: textColor,
-                height: 1.3,
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: 12),
-
-            // Counter Badge
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: isDark ? Colors.white : const Color(0xFF111827),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                '${widget.count}/${widget.total}',
-                style: GoogleFonts.inter(
-                  color: isDark ? Colors.black : Colors.white,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // Arabic Card
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color:
-                    isDark ? const Color(0xFF0F0F0F) : const Color(0xFF111827),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Column(
+            if (multiple) ...[
+              const SizedBox(height: 2),
+              Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      /*
-                      GestureDetector(
-                        onTap: _toggleArabicTts,
-                        child: Container(
-                          width: 32,
-                          height: 32,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 1.5),
-                          ),
-                          child: Icon(
-                            _isSpeakingArabic
-                                ? Icons.stop_rounded
-                                : Icons.play_arrow_rounded,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                        ),
-                      ),
-                      */
-                      const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF2FA2B1),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          'Read',
-                          style: GoogleFonts.inter(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      )
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  Directionality(
-                    textDirection: TextDirection.rtl,
-                    child: Text(
-                      widget.item.arabicText,
-                      style: const TextStyle(
-                        fontFamily: 'Kitab',
-                        fontSize: 24,
-                        color: Colors.white,
-                        height: 1.8,
-                      ),
-                      textAlign: TextAlign.center,
+                  Icon(Icons.swipe_rounded, size: 14, color: secondaryText),
+                  const SizedBox(width: 4),
+                  Text(
+                    context.l10n.adhkarDetailSwipeHint,
+                    style: GoogleFonts.inter(
+                      color: secondaryText,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 16),
-
-            // Transliteration / Phonetic
-            if (widget.item.transliterationText.isNotEmpty) ...[
-              Text(
-                widget.item.transliterationText,
-                style: GoogleFonts.inter(
-                  color: secondaryText,
-                  fontSize: 14,
-                  height: 1.5,
-                ),
-              ),
-              const SizedBox(height: 24),
             ],
+          ],
+        ),
+        actions: [
+          if (multiple) ...[
+            IconButton(
+              tooltip: 'Previous',
+              onPressed: canGoBack ? () => _goToPage(_currentIndex - 1) : null,
+              icon: Icon(Icons.chevron_left_rounded, color: textColor),
+            ),
+            IconButton(
+              tooltip: 'Next',
+              onPressed:
+                  canGoForward ? () => _goToPage(_currentIndex + 1) : null,
+              icon: Icon(Icons.chevron_right_rounded, color: textColor),
+            ),
+          ],
+        ],
+      ),
+      body: PageView.builder(
+        controller: _pageController,
+        itemCount: widget.items.length,
+        onPageChanged: _onPageChanged,
+        itemBuilder: (context, index) {
+          return _AdhkarItemBody(
+            item: widget.items[index],
+            count: index + 1,
+            total: widget.items.length,
+            isSpeakingTranslation:
+                _isSpeakingTranslation && index == _currentIndex,
+            onToggleTranslationTts:
+                index == _currentIndex ? _toggleTranslationTts : null,
+          );
+        },
+      ),
+    );
+  }
+}
 
-            // Translation Header & Play Button
-            Row(
+class _AdhkarItemBody extends StatelessWidget {
+  final AdhkarData item;
+  final int count;
+  final int total;
+  final bool isSpeakingTranslation;
+  final VoidCallback? onToggleTranslationTts;
+
+  const _AdhkarItemBody({
+    required this.item,
+    required this.count,
+    required this.total,
+    required this.isSpeakingTranslation,
+    required this.onToggleTranslationTts,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark ? Colors.white : const Color(0xFF111827);
+    final secondaryText =
+        isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: isDark ? Colors.white : const Color(0xFF111827),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              '$count/$total',
+              style: GoogleFonts.inter(
+                color: isDark ? Colors.black : Colors.white,
+                fontWeight: FontWeight.w700,
+                fontSize: 14,
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color:
+                  isDark ? const Color(0xFF0F0F0F) : const Color(0xFF111827),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
               children: [
-                Text(
-                  'Translation',
-                  style: GoogleFonts.outfit(
-                    color: textColor,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF2FA2B1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        'Read',
+                        style: GoogleFonts.inter(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    )
+                  ],
                 ),
-                const SizedBox(width: 12),
-                GestureDetector(
-                  onTap: _toggleTranslationTts,
-                  child: Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: _isSpeakingTranslation
-                          ? const Color(0xFF2FA2B1).withValues(alpha: 0.2)
-                          : Colors.transparent,
-                      shape: BoxShape.circle,
+                const SizedBox(height: 24),
+                Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: Text(
+                    item.arabicText,
+                    style: const TextStyle(
+                      fontFamily: 'Kitab',
+                      fontSize: 24,
+                      color: Colors.white,
+                      height: 1.8,
                     ),
-                    child: Icon(
-                      _isSpeakingTranslation
-                          ? Icons.stop_circle_outlined
-                          : Icons.volume_up_outlined,
-                      size: 20,
-                      color: _isSpeakingTranslation
-                          ? const Color(0xFF2FA2B1)
-                          : secondaryText,
-                    ),
+                    textAlign: TextAlign.center,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+          ),
+          const SizedBox(height: 16),
+          if (item.transliterationText.isNotEmpty) ...[
             Text(
-              widget.item.translationText,
+              item.transliterationText,
               style: GoogleFonts.inter(
                 color: secondaryText,
                 fontSize: 14,
@@ -265,31 +273,72 @@ class _AdhkarDetailPageState extends State<AdhkarDetailPage> {
               ),
             ),
             const SizedBox(height: 24),
-
-            // Help? Reference?
-            if (widget.item.urlReference.isNotEmpty) ...[
-              const SizedBox(height: 16),
+          ],
+          Row(
+            children: [
               Text(
-                'Reference',
+                'Translation',
                 style: GoogleFonts.outfit(
                   color: textColor,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              Text(
-                widget.item.urlReference,
-                style: GoogleFonts.inter(
-                  color: secondaryText,
-                  fontSize: 14,
-                  height: 1.5,
+              const SizedBox(width: 12),
+              GestureDetector(
+                onTap: onToggleTranslationTts,
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: isSpeakingTranslation
+                        ? const Color(0xFF2FA2B1).withValues(alpha: 0.2)
+                        : Colors.transparent,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    isSpeakingTranslation
+                        ? Icons.stop_circle_outlined
+                        : Icons.volume_up_outlined,
+                    size: 20,
+                    color: isSpeakingTranslation
+                        ? const Color(0xFF2FA2B1)
+                        : secondaryText,
+                  ),
                 ),
               ),
             ],
-
-            const SizedBox(height: 40),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            item.translationText,
+            style: GoogleFonts.inter(
+              color: secondaryText,
+              fontSize: 14,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 24),
+          if (item.urlReference.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Text(
+              'Reference',
+              style: GoogleFonts.outfit(
+                color: textColor,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            Text(
+              item.urlReference,
+              style: GoogleFonts.inter(
+                color: secondaryText,
+                fontSize: 14,
+                height: 1.5,
+              ),
+            ),
           ],
-        ),
+          const SizedBox(height: 40),
+        ],
       ),
     );
   }

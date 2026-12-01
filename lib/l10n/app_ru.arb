@@ -359,6 +359,7 @@
   "adhkarCategoryEvening": "Вечер",
   "adhkarCategoryBeforeSleeping": "Перед сном",
   "adhkarCategoryWakingUp": "Пробуждение",
+  "adhkarDetailSwipeHint": "Проведите влево или вправо",
   "notificationsUpdateError": "Не удалось обновить уведомления: {message}",
   "@notificationsUpdateError": {
     "placeholders": {

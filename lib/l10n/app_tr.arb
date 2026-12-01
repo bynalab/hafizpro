@@ -359,6 +359,7 @@
   "adhkarCategoryEvening": "Akşam",
   "adhkarCategoryBeforeSleeping": "Uyumadan önce",
   "adhkarCategoryWakingUp": "Uykudan uyanınca",
+  "adhkarDetailSwipeHint": "Sola veya sağa kaydırın",
   "notificationsUpdateError": "Bildirimler güncellenemedi: {message}",
   "@notificationsUpdateError": {
     "placeholders": {

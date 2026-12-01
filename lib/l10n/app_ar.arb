@@ -359,6 +359,7 @@
   "adhkarCategoryEvening": "المساء",
   "adhkarCategoryBeforeSleeping": "قبل النوم",
   "adhkarCategoryWakingUp": "عند الاستيقاظ",
+  "adhkarDetailSwipeHint": "اسحب يمينًا أو يسارًا",
   "notificationsUpdateError": "تعذر تحديث الإشعارات: {message}",
   "@notificationsUpdateError": {
     "placeholders": {

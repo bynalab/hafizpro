@@ -61,9 +61,8 @@ class AdhkarListPage extends StatelessWidget {
                       builder: (_) {
                         return AdhkarDetailPage(
                           title: adhkarCategory.title,
-                          item: item,
-                          count: index + 1,
-                          total: items.length,
+                          items: items,
+                          initialIndex: index,
                         );
                       },
                     ),
