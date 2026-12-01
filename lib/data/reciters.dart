@@ -91,9 +91,9 @@ final _reciters = [
     identifier: "ar.husary",
     language: "ar",
     name: "محمود خليل الحصري",
-    englishName: "Husary",
+    englishName: "Mahmoud Khalil Al-Husary",
     format: "audio",
-    type: "versebyverse",
+    type: "surahbysurah",
   ),
   Reciter(
     identifier: "ar.husarymujawwad",

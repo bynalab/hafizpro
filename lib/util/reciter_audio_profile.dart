@@ -37,6 +37,12 @@ class ReciterAudioProfiles {
   static const String _islamicNetworkBase =
       'https://cdn.islamic.network/quran/audio';
 
+  static const String _quranCentralPodcastsBase =
+      'https://podcasts.qurancentral.com';
+
+  static String _quranCentralPodcastBase(String slug) =>
+      '$_quranCentralPodcastsBase/$slug';
+
   static String _islamicNetworkBitrateBase(int bitrate) {
     return '$_islamicNetworkBase/$bitrate';
   }
@@ -203,15 +209,23 @@ class ReciterAudioProfiles {
     'ar.ahmadsulaiman': ReciterAudioProfile(
       sources: [
         ReciterAudioSource(
-          surahBase: 'https://podcasts.qurancentral.com/ahmad-sulaiman',
+          surahBase: _quranCentralPodcastBase('ahmad-sulaiman'),
           surahTemplate: '{surah:000}.mp3',
+        ),
+      ],
+    ),
+    'ar.husary': ReciterAudioProfile(
+      sources: [
+        ReciterAudioSource(
+          surahBase: _quranCentralPodcastBase('mahmoud-khalil-al-husary'),
+          surahTemplate: 'mahmoud-khalil-al-husary-surah-{surah:000}.mp3',
         ),
       ],
     ),
     'ar.zarami': ReciterAudioProfile(
       sources: [
         ReciterAudioSource(
-          surahBase: 'https://podcasts.qurancentral.com/muhammad-zarami',
+          surahBase: _quranCentralPodcastBase('muhammad-zarami'),
           surahTemplate: 'qurancentral.com-{surah:000}.mp3',
         ),
       ],
