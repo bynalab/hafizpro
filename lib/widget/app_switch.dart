@@ -19,7 +19,7 @@ class AppSwitch extends StatelessWidget {
       value: value,
       onChanged: onChanged,
       activeTrackColor: AppColors.green500,
-      activeColor: Colors.white,
+      activeThumbColor: Colors.white,
       inactiveTrackColor:
           isDark ? const Color(0xFF374151) : const Color(0xFFD1D5DB),
       inactiveThumbColor: const Color(0xFF9CA3AF),
@@ -54,7 +54,7 @@ class AppSwitchListTile extends StatelessWidget {
       subtitle: subtitle,
       secondary: secondary,
       activeTrackColor: AppColors.green500,
-      activeColor: Colors.white,
+      activeThumbColor: Colors.white,
       inactiveTrackColor:
           isDark ? const Color(0xFF374151) : const Color(0xFFD1D5DB),
       inactiveThumbColor: const Color(0xFF9CA3AF),

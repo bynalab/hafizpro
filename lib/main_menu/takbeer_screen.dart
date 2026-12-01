@@ -108,6 +108,7 @@ class TakbeerAudioService extends ChangeNotifier {
       );
       final AudioSource src = kIsWeb
           ? AudioSource.uri(Uri.parse(kTakbeerAudioUrl), tag: tag)
+          // ignore: experimental_member_use
           : LockCachingAudioSource(Uri.parse(kTakbeerAudioUrl), tag: tag);
 
       await player.stop();
