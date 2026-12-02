@@ -11,6 +11,24 @@ class AppSwitch extends StatelessWidget {
     required this.onChanged,
   });
 
+  static WidgetStateProperty<Color?> _thumbColor() {
+    return WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.selected)) {
+        return Colors.white;
+      }
+      return const Color(0xFF9CA3AF);
+    });
+  }
+
+  static WidgetStateProperty<Color?> _trackColor(bool isDark) {
+    return WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.selected)) {
+        return AppColors.green500;
+      }
+      return isDark ? const Color(0xFF374151) : const Color(0xFFD1D5DB);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -18,11 +36,8 @@ class AppSwitch extends StatelessWidget {
     return Switch(
       value: value,
       onChanged: onChanged,
-      activeTrackColor: AppColors.green500,
-      activeThumbColor: Colors.white,
-      inactiveTrackColor:
-          isDark ? const Color(0xFF374151) : const Color(0xFFD1D5DB),
-      inactiveThumbColor: const Color(0xFF9CA3AF),
+      thumbColor: _thumbColor(),
+      trackColor: _trackColor(isDark),
     );
   }
 }
@@ -53,11 +68,8 @@ class AppSwitchListTile extends StatelessWidget {
       title: title,
       subtitle: subtitle,
       secondary: secondary,
-      activeTrackColor: AppColors.green500,
-      activeThumbColor: Colors.white,
-      inactiveTrackColor:
-          isDark ? const Color(0xFF374151) : const Color(0xFFD1D5DB),
-      inactiveThumbColor: const Color(0xFF9CA3AF),
+      thumbColor: AppSwitch._thumbColor(),
+      trackColor: AppSwitch._trackColor(isDark),
     );
   }
 }
