@@ -24,7 +24,8 @@ Backlog to align the codebase with [code-style-guide.md](../code-style-guide.md)
 | Add `flutter_riverpod`; wrap app in `ProviderScope` | Done |
 | `lib/features/quran/reader/providers/reader_service_providers.dart` | Done (GetIt bridge + `quranReaderViewModelProvider`) |
 | [x] Migrate `quran_view.dart` to `ConsumerStatefulWidget` + reader providers | Done |
-| [ ] Migrate `juz_quran_view.dart` to same reader providers | After surah |
+| [x] Wire `juz_quran_view.dart` to reader service providers (`ConsumerStatefulWidget`) | Done |
+| [ ] Shared reader notifier + dedupe with surah (Phase B) | Next |
 | [ ] Move shared reader widgets under `features/quran/reader/presentation/widgets/` | With migrations |
 
 **Pilot pattern:** services from GetIt → thin `Provider`s; per-screen state → `Provider.autoDispose.family` or notifiers.

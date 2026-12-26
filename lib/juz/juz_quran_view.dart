@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hafiz_test/features/quran/reader/providers/reader_service_providers.dart';
 import 'package:hafiz_test/data/juz_list.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/locator.dart';
@@ -27,7 +29,7 @@ import 'package:hafiz_test/util/tarteel_audio.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
-class JuzQuranView extends StatefulWidget {
+class JuzQuranView extends ConsumerStatefulWidget {
   final JuzModel juz;
   final int? initialAyahIndex;
   final int? initialSurahNumber;
@@ -42,13 +44,15 @@ class JuzQuranView extends StatefulWidget {
   });
 
   @override
-  State<JuzQuranView> createState() => _JuzQuranViewState();
+  ConsumerState<JuzQuranView> createState() => _JuzQuranViewState();
 }
 
-class _JuzQuranViewState extends State<JuzQuranView> {
-  final _surahServices = getIt<SurahServices>();
-  final _audioCenter = getIt<AudioCenter>();
+class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
   final _storage = getIt<IStorageService>();
+
+  SurahServices get _surahServices => ref.read(surahServicesProvider);
+
+  AudioCenter get _audioCenter => ref.read(audioCenterProvider);
 
   bool _isLoading = true;
   bool _hasError = false;
