@@ -49,6 +49,7 @@ dependencies:
   share_plus: ^10.1.4
   background_downloader: ^9.5.4
   wakelock_plus: ^1.4.0
+  flutter_riverpod: ^3.5.0
 
 dev_dependencies:
   flutter_test:

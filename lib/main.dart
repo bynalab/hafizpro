@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/locator.dart';
@@ -58,7 +59,11 @@ void main() async {
     }
   }
 
-  runApp(QuranHafiz(key: quranHafizKey));
+  runApp(
+    ProviderScope(
+      child: QuranHafiz(key: quranHafizKey),
+    ),
+  );
 }
 
 class QuranHafiz extends StatefulWidget {

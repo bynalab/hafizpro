@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hafiz_test/features/quran/reader/providers/reader_service_providers.dart';
 import 'package:hafiz_test/main_menu/widgets.dart';
 import 'package:hafiz_test/locator.dart';
 import 'package:hafiz_test/data/surah_list.dart';
@@ -18,7 +20,6 @@ import 'package:hafiz_test/quran/quran_viewmodel.dart';
 import 'package:hafiz_test/quran/surah_loader.dart';
 import 'package:hafiz_test/quran/widgets/quran_settings_button.dart';
 import 'package:hafiz_test/services/audio_center.dart';
-import 'package:hafiz_test/services/surah.services.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
@@ -27,21 +28,21 @@ import 'package:hafiz_test/quran/reading_progress_controller.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 import 'package:hafiz_test/widget/verse_picker_bottom_sheet.dart';
 
-class QuranView extends StatefulWidget {
+class QuranView extends ConsumerStatefulWidget {
   final Surah surah;
   final int? initialAyahNumber;
 
   const QuranView({super.key, required this.surah, this.initialAyahNumber});
 
   @override
-  State<QuranView> createState() => _QuranViewState();
+  ConsumerState<QuranView> createState() => _QuranViewState();
 }
 
-class _QuranViewState extends State<QuranView> {
-  final viewModel = QuranViewModel(
-    audioCenter: getIt<AudioCenter>(),
-    surahService: getIt<SurahServices>(),
-  );
+class _QuranViewState extends ConsumerState<QuranView> {
+  ProviderSubscription<QuranViewModel>? _viewModelSubscription;
+
+  QuranViewModel get viewModel =>
+      ref.read(quranReaderViewModelProvider(widget.surah.number));
 
   final _storage = getIt<IStorageService>();
 
@@ -203,6 +204,11 @@ class _QuranViewState extends State<QuranView> {
   @override
   void initState() {
     super.initState();
+
+    _viewModelSubscription = ref.listenManual(
+      quranReaderViewModelProvider(widget.surah.number),
+      (_, __) {},
+    );
 
     viewModel.initiateListeners();
     viewModel.playingIndexNotifier.addListener(_onPlayingIndexChanged);
@@ -402,7 +408,7 @@ class _QuranViewState extends State<QuranView> {
     _progressController?.dispose();
     viewModel.playingIndexNotifier.removeListener(_onPlayingIndexChanged);
     viewModel.audioCenter.removeListener(_onAudioCenterChanged);
-    viewModel.dispose();
+    _viewModelSubscription?.close();
 
     super.dispose();
   }
