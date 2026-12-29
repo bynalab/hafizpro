@@ -1,0 +1,23 @@
+---
+description: Branch and PR workflow. main deploys to production, so work goes to dev.
+alwaysApply: true
+---
+
+# Git workflow
+
+**Merging to `main` triggers a production deployment.**
+
+- Open every PR into `dev`. GitHub defaults to `main`, so set the base explicitly:
+
+```bash
+# BAD: targets main
+gh pr create
+
+# GOOD
+gh pr create --base dev
+```
+
+- Never push to `main`, merge into it, or open a PR into it unless the user explicitly asks for a production release. "Ship" means a PR into `dev`.
+- Before opening a PR, check whether `dev` is behind `main` (`git rev-list --left-right --count origin/dev...origin/main`). If it is, tell the user, because the missing commits will show up in the PR.
+- Never force-push `dev` or `main`.
+- Commit only when the user asks.
