@@ -107,7 +107,7 @@ class TestMenuPage extends StatelessWidget {
             icon:
                 const Icon(Icons.nights_stay_rounded, color: Color(0xFF9C2A5B)),
             onTap: () {
-              context.pushRoute(SurahListRoute());
+              context.pushRoute(const SurahListRoute());
             },
           ),
           const SizedBox(height: 14),

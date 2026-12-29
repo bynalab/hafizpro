@@ -437,54 +437,18 @@ class SplashRoute extends PageRouteInfo<void> {
 
 /// generated route for
 /// [SurahListScreen]
-class SurahListRoute extends PageRouteInfo<SurahListRouteArgs> {
-  SurahListRoute({
-    Key? key,
-    SurahSelectionAction actionType = SurahSelectionAction.test,
-    List<PageRouteInfo>? children,
-  }) : super(
-          SurahListRoute.name,
-          args: SurahListRouteArgs(key: key, actionType: actionType),
-          initialChildren: children,
-        );
+class SurahListRoute extends PageRouteInfo<void> {
+  const SurahListRoute({List<PageRouteInfo>? children})
+      : super(SurahListRoute.name, initialChildren: children);
 
   static const String name = 'SurahListRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      final args = data.argsAs<SurahListRouteArgs>(
-        orElse: () => const SurahListRouteArgs(),
-      );
-      return SurahListScreen(key: args.key, actionType: args.actionType);
+      return const SurahListScreen();
     },
   );
-}
-
-class SurahListRouteArgs {
-  const SurahListRouteArgs({
-    this.key,
-    this.actionType = SurahSelectionAction.test,
-  });
-
-  final Key? key;
-
-  final SurahSelectionAction actionType;
-
-  @override
-  String toString() {
-    return 'SurahListRouteArgs{key: $key, actionType: $actionType}';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    if (other is! SurahListRouteArgs) return false;
-    return key == other.key && actionType == other.actionType;
-  }
-
-  @override
-  int get hashCode => key.hashCode ^ actionType.hashCode;
 }
 
 /// generated route for

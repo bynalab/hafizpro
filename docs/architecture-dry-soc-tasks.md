@@ -12,6 +12,8 @@ Aligning the codebase with [code-style-guide.md](../code-style-guide.md) in smal
 | 4. `core/` and `shared/` folders | Later |
 | 5. Repositories | Later |
 
+Planned features have their own lists: [guided tour](guided-tour-tasks.md) and [big screens](big-screen-tasks.md).
+
 ---
 
 ## 1. Done: ship the reader branch
@@ -53,16 +55,17 @@ Every screen now opens with auto_route:
 
 - [x] **Bookmarks** ([#72](https://github.com/bynalab/hafizpro/pull/72)). The dashboard now refreshes when you come back from an auto_route screen
 - [x] **Tests:** test by surah, test by juz, surah list, juz list, ayah finder ([#73](https://github.com/bynalab/hafizpro/pull/73))
-- [x] **Settings and downloads**, including the links in `lib/util/app_messenger.dart` (branch `feature/settings-routes`)
-- [x] **Adhkar:** list and detail (same branch)
-- [x] **Reading insights and Takbeer** (same branch). `TakbeerCard` stays commented out on the dashboard until Eid
+- [x] **Settings and downloads**, including the links in `lib/util/app_messenger.dart` ([#74](https://github.com/bynalab/hafizpro/pull/74))
+- [x] **Adhkar:** list and detail (#74)
+- [x] **Reading insights and Takbeer** (#74). `TakbeerCard` stays commented out on the dashboard until Eid
 - [x] **Deleted unused widgets:** `LastReadCard`, `SurahListWidget`, `JuzListWidget`, `TestMenuCard`, `SearchableDropdown`, `LinkButton`
+- [x] **Removed the unused `read` mode** of `SurahListScreen` (branch `chore/remove-surah-read-mode`)
+
+`ShowCase` and the `showcaseview` package stay for the [guided tour](guided-tour-tasks.md).
 
 Still to do:
 
 - [ ] One entry point for "open surah/ayah" from deep links and last read
-- [ ] Remove the `read` mode of `SurahListScreen` if it isn't planned; nothing uses it
-- [ ] Remove `ShowCase` and the `showcaseview` package if the guided tour isn't planned; nothing uses them
 - [ ] Optional: route guard for onboarding
 
 Dialogs and bottom sheets stay on `Navigator`.

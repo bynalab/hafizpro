@@ -1,1 +1,0 @@
-enum SurahSelectionAction { read, test }

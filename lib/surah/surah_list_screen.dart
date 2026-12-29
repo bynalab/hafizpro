@@ -2,24 +2,14 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/data/surah_list.dart';
-import 'package:hafiz_test/enum/surah_select_action.dart';
 import 'package:hafiz_test/main_menu/widgets.dart';
-import 'package:hafiz_test/model/surah.model.dart';
-import 'package:hafiz_test/features/quran/reader/presentation/screens/quran_reader_screen.dart';
 import 'package:hafiz_test/routes/app_router.dart';
-import 'package:hafiz_test/routes/reader_navigation.dart';
-import 'package:hafiz_test/surah/test_by_surah.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
 @RoutePage()
 class SurahListScreen extends StatefulWidget {
-  final SurahSelectionAction actionType;
-
-  const SurahListScreen({
-    super.key,
-    this.actionType = SurahSelectionAction.test,
-  });
+  const SurahListScreen({super.key});
 
   @override
   State<SurahListScreen> createState() => _SurahListScreenState();
@@ -29,7 +19,6 @@ class _SurahListScreenState extends State<SurahListScreen> {
   final _searchController = TextEditingController();
   final Set<int> _selectedSurahs = {};
   String _query = '';
-  Surah? selectedSurah;
 
   @override
   void initState() {
@@ -65,7 +54,6 @@ class _SurahListScreenState extends State<SurahListScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bool isWideScreen = MediaQuery.of(context).size.width >= 600;
-    final isTestMode = widget.actionType == SurahSelectionAction.test;
 
     final displaySurahs =
         _query.trim().isEmpty ? surahList : searchSurah(_query);
@@ -82,30 +70,12 @@ class _SurahListScreenState extends State<SurahListScreen> {
         return SurahCard(
           surah: surah,
           showPlayButton: false,
-          isSelectionMode: isTestMode,
+          isSelectionMode: true,
           isSelected: isSelected,
           onSelectChanged: (_) => _toggleSurah(surahNumber),
           onTap: () {
             AnalyticsService.trackSurahSelected(surah.englishName, surahNumber);
-
-            if (isTestMode) {
-              _toggleSurah(surahNumber);
-              return;
-            }
-
-            if (isWideScreen) {
-              setState(() => selectedSurah = surah);
-
-              return;
-            }
-
-            switch (widget.actionType) {
-              case SurahSelectionAction.read:
-                context.pushSurahReader(surah);
-                break;
-              default:
-                context.pushRoute(TestBySurahRoute(surahNumber: surahNumber));
-            }
+            _toggleSurah(surahNumber);
           },
         );
       },
@@ -123,7 +93,7 @@ class _SurahListScreenState extends State<SurahListScreen> {
       list: Stack(
         children: [
           list,
-          if (isTestMode && _selectedSurahs.isNotEmpty)
+          if (_selectedSurahs.isNotEmpty)
             Positioned(
               bottom: 24,
               left: 18,
@@ -177,26 +147,16 @@ class _SurahListScreenState extends State<SurahListScreen> {
                 color: isDark
                     ? Theme.of(context).colorScheme.surface
                     : Colors.white,
-                child: selectedSurah == null
-                    ? Center(
-                        child: Text(
-                          context.l10n.surahListDesktopPlaceholder,
-                          style: TextStyle(
-                            color: isDark
-                                ? Theme.of(context).colorScheme.onSurface
-                                : null,
-                          ),
-                        ),
-                      )
-                    : widget.actionType == SurahSelectionAction.read
-                        ? QuranView(
-                            key: ValueKey(selectedSurah?.number),
-                            surah: selectedSurah!,
-                          )
-                        : TestBySurah(
-                            key: ValueKey(selectedSurah?.number),
-                            surahNumber: selectedSurah?.number,
-                          ),
+                child: Center(
+                  child: Text(
+                    context.l10n.surahListDesktopPlaceholder,
+                    style: TextStyle(
+                      color: isDark
+                          ? Theme.of(context).colorScheme.onSurface
+                          : null,
+                    ),
+                  ),
+                ),
               ),
             ),
           ],

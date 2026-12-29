@@ -319,7 +319,7 @@ void main() {
   testWidgets('custom surah test gets the selected surahs, back keeps the list',
       (tester) async {
     await openHome(tester);
-    unawaited(router.push(SurahListRoute()));
+    unawaited(router.push(const SurahListRoute()));
     await settle(tester);
 
     await tester.tap(find.text('Al-Baqara'));
