@@ -8,8 +8,8 @@ class JuzReaderPage extends StatelessWidget {
   const JuzReaderPage({
     @PathParam() required this.juzNumber,
     this.initialAyahIndex,
-    this.initialSurahNumber,
-    this.initialAyahNumber,
+    @QueryParam('surah') this.initialSurahNumber,
+    @QueryParam('ayah') this.initialAyahNumber,
     super.key,
   });
 

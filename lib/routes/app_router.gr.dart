@@ -217,6 +217,10 @@ class JuzReaderRoute extends PageRouteInfo<JuzReaderRouteArgs> {
             key: key,
           ),
           rawPathParams: {'juzNumber': juzNumber},
+          rawQueryParams: {
+            'surah': initialSurahNumber,
+            'ayah': initialAyahNumber,
+          },
           initialChildren: children,
         );
 
@@ -226,9 +230,13 @@ class JuzReaderRoute extends PageRouteInfo<JuzReaderRouteArgs> {
     name,
     builder: (data) {
       final pathParams = data.inheritedPathParams;
+      final queryParams = data.queryParams;
       final args = data.argsAs<JuzReaderRouteArgs>(
-        orElse: () =>
-            JuzReaderRouteArgs(juzNumber: pathParams.getInt('juzNumber')),
+        orElse: () => JuzReaderRouteArgs(
+          juzNumber: pathParams.getInt('juzNumber'),
+          initialSurahNumber: queryParams.optInt('surah'),
+          initialAyahNumber: queryParams.optInt('ayah'),
+        ),
       );
       return JuzReaderPage(
         juzNumber: args.juzNumber,
@@ -333,6 +341,7 @@ class QuranReaderRoute extends PageRouteInfo<QuranReaderRouteArgs> {
             key: key,
           ),
           rawPathParams: {'surahNumber': surahNumber},
+          rawQueryParams: {'ayah': initialAyahNumber},
           initialChildren: children,
         );
 
@@ -342,9 +351,12 @@ class QuranReaderRoute extends PageRouteInfo<QuranReaderRouteArgs> {
     name,
     builder: (data) {
       final pathParams = data.inheritedPathParams;
+      final queryParams = data.queryParams;
       final args = data.argsAs<QuranReaderRouteArgs>(
-        orElse: () =>
-            QuranReaderRouteArgs(surahNumber: pathParams.getInt('surahNumber')),
+        orElse: () => QuranReaderRouteArgs(
+          surahNumber: pathParams.getInt('surahNumber'),
+          initialAyahNumber: queryParams.optInt('ayah'),
+        ),
       );
       return QuranReaderPage(
         surahNumber: args.surahNumber,

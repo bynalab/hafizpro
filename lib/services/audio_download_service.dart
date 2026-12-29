@@ -67,6 +67,9 @@ class AudioDownloadService {
   /// Checks if the audio file exists locally and returns the local file URI if it does.
   Future<String?> getLocalAudioUrlIfExists(String reciterId, int surahNumber,
       {int? ayahNumber}) async {
+    // Browsers have no downloads folder, so nothing is ever stored there.
+    if (kIsWeb) return null;
+
     final localPath =
         await getLocalAudioPath(reciterId, surahNumber, ayahNumber: ayahNumber);
     final file = File(localPath);
@@ -78,6 +81,8 @@ class AudioDownloadService {
 
   Future<bool> isSurahDownloaded(int surahNumber, String reciterId,
       TarteelSelection selection, Surah surah) async {
+    if (kIsWeb) return false;
+
     if (selection.mode == TarteelMode.surah) {
       final path = await getLocalAudioPath(reciterId, surahNumber);
       return await File(path).exists();

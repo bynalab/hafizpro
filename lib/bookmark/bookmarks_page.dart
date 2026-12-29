@@ -4,7 +4,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/locator.dart';
 import 'package:hafiz_test/model/bookmark.model.dart';
 import 'package:hafiz_test/routes/reader_navigation.dart';
-import 'package:hafiz_test/data/juz_list.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
@@ -63,29 +62,12 @@ class _BookmarksPageState extends State<BookmarksPage> {
                 final bookmark = _bookmarks[index];
                 return _BookmarkCard(
                   bookmark: bookmark,
-                  onTap: () => _navigateToBookmark(bookmark),
+                  onTap: () => context.pushBookmark(bookmark),
                   onDelete: () => _deleteBookmark(bookmark),
                 );
               },
             ),
     );
-  }
-
-  void _navigateToBookmark(Bookmark bookmark) {
-    if (bookmark.viewContext == BookmarkViewContext.juz &&
-        bookmark.juzNumber != null) {
-      final juz = findJuzByNumber(bookmark.juzNumber!);
-      context.pushJuzReader(
-        juz,
-        initialSurahNumber: bookmark.surah.number,
-        initialAyahNumber: bookmark.ayah.numberInSurah,
-      );
-    } else {
-      context.pushSurahReader(
-        bookmark.surah,
-        initialAyahNumber: bookmark.ayah.numberInSurah,
-      );
-    }
   }
 
   Future<void> _deleteBookmark(Bookmark bookmark) async {

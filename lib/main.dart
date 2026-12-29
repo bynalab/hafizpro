@@ -78,6 +78,8 @@ class _QuranHafizState extends State<QuranHafiz> with WidgetsBindingObserver {
   late final ThemeController _themeController;
   late final RouterConfig<Object> _routerConfig = appRouter.config(
     navigatorObservers: () => [AutoRouteObserver()],
+    // Puts home under a page opened from a web link, so back has somewhere to go.
+    includePrefixMatches: true,
   );
   bool _sessionEnded = false;
 
