@@ -4,6 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/data/reciters.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/extension/collection.dart';
+import 'package:hafiz_test/features/downloads/presentation/widgets/download_surah_tile.dart';
+import 'package:hafiz_test/features/downloads/presentation/widgets/no_surahs_found.dart';
 import 'package:hafiz_test/locator.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/services/audio_download_service.dart';
@@ -191,265 +193,46 @@ class _DownloadManagerScreenState extends State<DownloadManagerScreen> {
     }
   }
 
-  Widget _buildSurahTile(Surah surah) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final primaryAccent = theme.colorScheme.primary;
-    const goldAccent = Color(0xFFD4AF37);
-
-    final isDownloaded = _downloadedStatus[surah.number] ?? false;
-
-    return ValueListenableBuilder<Map<String, double>>(
-      valueListenable: _downloadService.downloadProgress,
-      builder: (context, progressMap, _) {
-        final key = '${surah.number}_$_selectedReciterId';
-        final progress = progressMap[key];
-        final isDownloading = progress != null;
-        final isDeleting = _deletingSurahs.contains(surah.number);
-
-        // Card backgrounds and borders optimized for zero drawing-lag
-        final cardBg = isDark ? const Color(0xFF131716) : Colors.white;
-        final cardBorder = isDark
-            ? (isDownloaded
-                ? primaryAccent.withValues(alpha: 0.25)
-                : Colors.white.withValues(alpha: 0.05))
-            : (isDownloaded
-                ? primaryAccent.withValues(alpha: 0.2)
-                : Colors.black.withValues(alpha: 0.03));
-
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          decoration: BoxDecoration(
-            color: cardBg,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: cardBorder,
-              width: 1.5,
-            ),
+  Future<void> _cancelDownload(Surah surah) async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor:
+            isDark ? const Color(0xFF161C1A) : const Color(0xFFF4F7F6),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(context.l10n.cancelDownloadTitle,
+            style: const TextStyle(fontWeight: FontWeight.bold)),
+        content: Text(context.l10n.cancelDownloadConfirm(surah.englishName)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(context.l10n.dialogNo,
+                style: TextStyle(
+                    color: isDark ? Colors.white38 : Colors.grey[600],
+                    fontWeight: FontWeight.bold)),
           ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            child: Row(
-              children: [
-                // Modern 8-Pointed Star (Rub el Hizb ۞) Index Badge
-                Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Transform.rotate(
-                      angle: 0.785398, // 45 degrees
-                      child: Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: isDownloaded
-                              ? primaryAccent.withValues(alpha: 0.1)
-                              : (isDark
-                                  ? Colors.white.withValues(alpha: 0.03)
-                                  : Colors.black.withValues(alpha: 0.02)),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: isDownloaded
-                                ? goldAccent.withValues(alpha: 0.4)
-                                : (isDark ? Colors.white12 : Colors.black12),
-                            width: 1,
-                          ),
-                        ),
-                      ),
-                    ),
-                    Text(
-                      '${surah.number}',
-                      style: GoogleFonts.cairo(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: isDownloaded
-                            ? primaryAccent
-                            : (isDark ? Colors.white60 : Colors.black54),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(width: 16),
-
-                // Surah Text & Progress
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        surah.englishName,
-                        style: GoogleFonts.inter(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15,
-                          color:
-                              isDark ? Colors.white : const Color(0xFF1F2937),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      if (isDownloading) ...[
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(4),
-                                child: LinearProgressIndicator(
-                                  value: progress,
-                                  backgroundColor: isDark
-                                      ? Colors.grey[850]
-                                      : Colors.grey[200],
-                                  color: primaryAccent,
-                                  minHeight: 5,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Text(
-                              '${(progress * 100).toInt()}%',
-                              style: GoogleFonts.inter(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: primaryAccent,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ] else if (isDownloaded) ...[
-                        // Ready Offline Badge Pill
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: primaryAccent.withValues(alpha: 0.08),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.check_circle_rounded,
-                                      size: 12, color: primaryAccent),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    context.l10n.readyOffline,
-                                    style: GoogleFonts.inter(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
-                                      color: primaryAccent,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ] else ...[
-                        Text(
-                          context.l10n.notDownloaded,
-                          style: GoogleFonts.inter(
-                            fontSize: 11,
-                            color: isDark ? Colors.white38 : Colors.black38,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-
-                // Actions Button Trigger
-                if (isDownloading)
-                  IconButton(
-                    icon: const Icon(Icons.cancel_rounded, size: 28),
-                    color: Colors.redAccent.withValues(alpha: 0.8),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                    onPressed: () async {
-                      final isDark =
-                          Theme.of(context).brightness == Brightness.dark;
-                      final confirm = await showDialog<bool>(
-                        context: context,
-                        builder: (context) => AlertDialog(
-                          backgroundColor: isDark
-                              ? const Color(0xFF161C1A)
-                              : const Color(0xFFF4F7F6),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20)),
-                          title: Text(context.l10n.cancelDownloadTitle,
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.bold)),
-                          content: Text(context.l10n
-                              .cancelDownloadConfirm(surah.englishName)),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(context, false),
-                              child: Text(context.l10n.dialogNo,
-                                  style: TextStyle(
-                                      color: isDark
-                                          ? Colors.white38
-                                          : Colors.grey[600],
-                                      fontWeight: FontWeight.bold)),
-                            ),
-                            TextButton(
-                              onPressed: () => Navigator.pop(context, true),
-                              child: Text(context.l10n.dialogYesCancel,
-                                  style: const TextStyle(
-                                      color: Colors.redAccent,
-                                      fontWeight: FontWeight.bold)),
-                            ),
-                          ],
-                        ),
-                      );
-
-                      if (confirm != true) return;
-
-                      if (_currentSelection == null) return;
-                      final fullSurah =
-                          await _surahSource.getSurah(surah.number);
-                      await _downloadService.cancelDownload(
-                        surah.number,
-                        _selectedReciterId,
-                        _currentSelection!,
-                        fullSurah,
-                      );
-                      if (mounted) setState(() {});
-                    },
-                  )
-                else if (isDownloaded)
-                  (isDeleting
-                      ? const Padding(
-                          padding: EdgeInsets.all(12.0),
-                          child: SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                        )
-                      : IconButton(
-                          icon: const Icon(Icons.delete_outline_rounded,
-                              size: 26),
-                          color: Colors.redAccent.withValues(alpha: 0.8),
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
-                          onPressed: () => _deleteSurah(surah),
-                        ))
-                else
-                  IconButton(
-                    icon: Icon(Icons.arrow_circle_down_rounded,
-                        size: 28, color: primaryAccent),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                    onPressed: () => _downloadSurah(surah),
-                  ),
-              ],
-            ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(context.l10n.dialogYesCancel,
+                style: const TextStyle(
+                    color: Colors.redAccent, fontWeight: FontWeight.bold)),
           ),
-        );
-      },
+        ],
+      ),
     );
+
+    if (confirm != true) return;
+
+    if (_currentSelection == null) return;
+    final fullSurah = await _surahSource.getSurah(surah.number);
+    await _downloadService.cancelDownload(
+      surah.number,
+      _selectedReciterId,
+      _currentSelection!,
+      fullSurah,
+    );
+    if (mounted) setState(() {});
   }
 
   @override
@@ -463,6 +246,13 @@ class _DownloadManagerScreenState extends State<DownloadManagerScreen> {
             .firstWhereOrNull((r) => r.identifier == _selectedReciterId)
             ?.englishName ??
         'Select Reciter';
+
+    final query = _searchQuery.toLowerCase().trim();
+    final filteredSurahs = surahList.where((surah) {
+      if (query.isEmpty) return true;
+      return surah.number.toString() == query ||
+          surah.englishName.toLowerCase().contains(query);
+    }).toList();
 
     // Premium Islamic themed canvas
     final canvasBgColor =
@@ -720,46 +510,32 @@ class _DownloadManagerScreenState extends State<DownloadManagerScreen> {
           Expanded(
             child: _isLoadingSelection
                 ? const Center(child: CircularProgressIndicator())
-                : (() {
-                    final filteredSurahs = surahList.where((surah) {
-                      final query = _searchQuery.toLowerCase().trim();
-                      if (query.isEmpty) return true;
-                      return surah.number.toString() == query ||
-                          surah.englishName.toLowerCase().contains(query);
-                    }).toList();
+                : filteredSurahs.isEmpty
+                    ? const NoSurahsFound()
+                    : ListView.builder(
+                        padding: const EdgeInsets.only(bottom: 24),
+                        itemCount: filteredSurahs.length,
+                        itemBuilder: (context, index) {
+                          final surah = filteredSurahs[index];
 
-                    if (filteredSurahs.isEmpty) {
-                      return Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.search_off_rounded,
-                              size: 48,
-                              color: isDark ? Colors.white24 : Colors.black26,
+                          return ValueListenableBuilder<Map<String, double>>(
+                            valueListenable: _downloadService.downloadProgress,
+                            builder: (context, progressMap, _) =>
+                                DownloadSurahTile(
+                              surah: surah,
+                              isDownloaded:
+                                  _downloadedStatus[surah.number] ?? false,
+                              isDeleting:
+                                  _deletingSurahs.contains(surah.number),
+                              progress: progressMap[
+                                  '${surah.number}_$_selectedReciterId'],
+                              onDownload: () => _downloadSurah(surah),
+                              onCancel: () => _cancelDownload(surah),
+                              onDelete: () => _deleteSurah(surah),
                             ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'No Surahs Found',
-                              style: GoogleFonts.cairo(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: isDark ? Colors.white38 : Colors.black45,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }
-
-                    return ListView.builder(
-                      padding: const EdgeInsets.only(bottom: 24),
-                      itemCount: filteredSurahs.length,
-                      itemBuilder: (context, index) {
-                        return _buildSurahTile(filteredSurahs[index]);
-                      },
-                    );
-                  }()),
+                          );
+                        },
+                      ),
           ),
         ],
       ),

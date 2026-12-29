@@ -3,28 +3,15 @@ import 'dart:math' as math;
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/features/takbeer/data/takbeer_audio_service.dart';
+import 'package:hafiz_test/features/takbeer/presentation/takbeer_colors.dart';
+import 'package:hafiz_test/features/takbeer/presentation/widgets/takbeer_arabic_text.dart';
+import 'package:hafiz_test/features/takbeer/presentation/widgets/takbeer_hint.dart';
+import 'package:hafiz_test/features/takbeer/presentation/widgets/takbeer_ornament_line.dart';
+import 'package:hafiz_test/features/takbeer/presentation/widgets/takbeer_play_button.dart';
+import 'package:hafiz_test/features/takbeer/presentation/widgets/takbeer_top_bar.dart';
+import 'package:hafiz_test/features/takbeer/presentation/widgets/takbeer_transliteration.dart';
 import 'package:hafiz_test/providers/audio_providers.dart';
-import 'package:hafiz_test/util/l10n_extensions.dart';
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Constants
-// ─────────────────────────────────────────────────────────────────────────────
-
-const _kArabic =
-    'اللهُ أَكْبَرُ، اللهُ أَكْبَرُ،\nلَا إِلَهَ إِلَّا اللهُ،\nوَاللهُ أَكْبَرُ، اللهُ أَكْبَرُ،\nوَلِلَّهِ الْحَمْدُ';
-
-const _kTranslit =
-    'Allahu Akbar, Allahu Akbar,\nLa Ilaha Illallah,\nWallahu Akbar, Allahu Akbar,\nWa Lillahil Hamd.';
-
-// Palette
-const _kBg = Color(0xFF080C14);
-const _kGold = Color(0xFFC9A84C);
-const _kGoldLight = Color(0xFFE8C97A);
-const _kCream = Color(0xFFF5EDD6);
-const _kSubtle = Color(0xFF9CA3AF);
-const _kDimText = Color(0xFF6B7280);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Screen
@@ -139,7 +126,7 @@ class _TakbeerScreenState extends ConsumerState<TakbeerScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _kBg,
+      backgroundColor: TakbeerColors.background,
       body: Stack(
         children: [
           // Layer 1 – tiled repeating Islamic star pattern (static)
@@ -167,295 +154,67 @@ class _TakbeerScreenState extends ConsumerState<TakbeerScreen>
           Positioned.fill(
             child: FadeTransition(
               opacity: _fadeAnim,
-              child: SafeArea(child: _buildContent()),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildContent() {
-    return Column(
-      children: [
-        _buildTopBar(),
-        Expanded(
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+              child: SafeArea(
+                  child: Column(
                 children: [
-                  _buildBrandingHeader(),
-                  const SizedBox(height: 16),
-                  _buildArabicText(),
-                  const SizedBox(height: 16),
-                  _buildDivider(),
-                  const SizedBox(height: 16),
-                  _buildTransliteration(),
-                ],
-              ),
-            ),
-          ),
-        ),
-        _buildPlayArea(),
-        const SizedBox(height: 16),
-        _buildHint(),
-        const SizedBox(height: 36),
-      ],
-    );
-  }
-
-  Widget _buildBrandingHeader() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 40),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Container(
-              height: 1,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    _kGold.withValues(alpha: 0),
-                    _kGold.withValues(alpha: 0.35),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Image.asset(
-              'assets/img/logo.png',
-              height: 44,
-              fit: BoxFit.contain,
-              filterQuality: FilterQuality.high,
-              errorBuilder: (_, __, ___) => const Icon(
-                Icons.star_rounded,
-                color: _kGold,
-                size: 20,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Container(
-              height: 1,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    _kGold.withValues(alpha: 0.35),
-                    _kGold.withValues(alpha: 0),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ── Sub-widgets ────────────────────────────────────────────────────────────
-
-  Widget _buildTopBar() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      child: Row(
-        children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: _kGold),
-            onPressed: () => Navigator.pop(context),
-          ),
-          const Spacer(),
-          Text(
-            'T A K B E E R   ·   ∞',
-            style: GoogleFonts.inter(
-              fontSize: 11,
-              letterSpacing: 2.5,
-              fontWeight: FontWeight.w500,
-              color: _kGold,
-            ),
-          ),
-          const Spacer(),
-          const SizedBox(width: 48),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildArabicText() {
-    return AnimatedBuilder(
-      animation: _floatAnim,
-      builder: (_, child) => Transform.translate(
-          offset: Offset(0, _floatAnim.value), child: child),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Text(
-          _kArabic,
-          textAlign: TextAlign.center,
-          textDirection: TextDirection.rtl,
-          style: GoogleFonts.amiri(
-            fontSize: 40,
-            height: 1.75,
-            color: _kCream,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDivider() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 40),
-      child: Row(
-        children: [
-          Expanded(
-            child: Container(
-              height: 1,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    _kGold.withValues(alpha: 0),
-                    _kGold.withValues(alpha: 0.5),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 14),
-            child: Text('✦', style: TextStyle(color: _kGold, fontSize: 14)),
-          ),
-          Expanded(
-            child: Container(
-              height: 1,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    _kGold.withValues(alpha: 0.5),
-                    _kGold.withValues(alpha: 0),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTransliteration() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 36),
-      child: Text(
-        _kTranslit,
-        textAlign: TextAlign.center,
-        style: GoogleFonts.poppins(
-          fontSize: 16,
-          height: 1.85,
-          color: _kSubtle,
-          fontWeight: FontWeight.w400,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPlayArea() {
-    final isPlaying = _svc.isPlaying;
-    final isLoading = _svc.isLoading;
-
-    return SizedBox(
-      width: 180,
-      height: 180,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          // Ripple rings
-          AnimatedBuilder(
-            animation: _rippleCtrl,
-            builder: (_, __) => CustomPaint(
-              size: const Size(180, 180),
-              painter: _RipplePainter(
-                progress: _rippleCtrl.value,
-                color: _kGold,
-                active: isPlaying,
-              ),
-            ),
-          ),
-
-          // Glow halo
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 600),
-            width: 96,
-            height: 96,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: _kGold.withValues(alpha: isPlaying ? 0.45 : 0.12),
-                  blurRadius: isPlaying ? 36 : 16,
-                  spreadRadius: isPlaying ? 6 : 2,
-                ),
-              ],
-            ),
-          ),
-
-          // Button
-          AnimatedBuilder(
-            animation: _pulseCtrl,
-            builder: (_, child) => Transform.scale(
-              scale: isPlaying ? _pulseAnim.value : 1.0,
-              child: child,
-            ),
-            child: GestureDetector(
-              onTap: () => _svc.toggle(ref.read(audioCenterProvider)),
-              child: Container(
-                width: 80,
-                height: 80,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [_kGoldLight, _kGold],
-                    stops: [0.0, 1.0],
-                  ),
-                ),
-                child: Center(
-                  child: isLoading
-                      ? const SizedBox(
-                          width: 28,
-                          height: 28,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            valueColor: AlwaysStoppedAnimation<Color>(_kBg),
-                          ),
-                        )
-                      : Icon(
-                          isPlaying
-                              ? Icons.pause_rounded
-                              : Icons.play_arrow_rounded,
-                          color: _kBg,
-                          size: 60,
+                  const TakbeerTopBar(),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            TakbeerOrnamentLine(
+                              lineOpacity: 0.35,
+                              spacing: 16,
+                              child: Image.asset(
+                                'assets/img/logo.png',
+                                height: 44,
+                                fit: BoxFit.contain,
+                                filterQuality: FilterQuality.high,
+                                errorBuilder: (_, __, ___) => const Icon(
+                                  Icons.star_rounded,
+                                  color: TakbeerColors.gold,
+                                  size: 20,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            TakbeerArabicText(offset: _floatAnim),
+                            const SizedBox(height: 16),
+                            const TakbeerOrnamentLine(
+                              lineOpacity: 0.5,
+                              spacing: 14,
+                              child: Text(
+                                '✦',
+                                style: TextStyle(
+                                    color: TakbeerColors.gold, fontSize: 14),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            const TakbeerTransliteration(),
+                          ],
                         ),
-                ),
-              ),
+                      ),
+                    ),
+                  ),
+                  TakbeerPlayButton(
+                    isPlaying: _svc.isPlaying,
+                    isLoading: _svc.isLoading,
+                    pulse: _pulseAnim,
+                    ripple: _rippleCtrl,
+                    onTap: () => _svc.toggle(ref.read(audioCenterProvider)),
+                  ),
+                  const SizedBox(height: 16),
+                  TakbeerHint(isPlaying: _svc.isPlaying),
+                  const SizedBox(height: 36),
+                ],
+              )),
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildHint() {
-    final isPlaying = _svc.isPlaying;
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 400),
-      child: Text(
-        key: ValueKey(isPlaying),
-        isPlaying ? context.l10n.takbeerLooping : context.l10n.takbeerPlayHint,
-        style: GoogleFonts.inter(fontSize: 12, color: _kDimText),
       ),
     );
   }
@@ -530,7 +289,7 @@ class _OrnamentPainter extends CustomPainter {
         Offset.zero,
         r * i * 0.2,
         Paint()
-          ..color = _kGold.withValues(alpha: 0.04)
+          ..color = TakbeerColors.gold.withValues(alpha: 0.04)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 0.7,
       );
@@ -563,47 +322,16 @@ class _OrnamentPainter extends CustomPainter {
     canvas.drawPath(
         path,
         Paint()
-          ..color = _kGold.withValues(alpha: fillAlpha)
+          ..color = TakbeerColors.gold.withValues(alpha: fillAlpha)
           ..style = PaintingStyle.fill);
     canvas.drawPath(
         path,
         Paint()
-          ..color = _kGold.withValues(alpha: strokeAlpha)
+          ..color = TakbeerColors.gold.withValues(alpha: strokeAlpha)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 0.8);
   }
 
   @override
   bool shouldRepaint(_OrnamentPainter old) => old.angle != angle;
-}
-
-class _RipplePainter extends CustomPainter {
-  final double progress;
-  final Color color;
-  final bool active;
-
-  const _RipplePainter(
-      {required this.progress, required this.color, required this.active});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (!active) return;
-    final center = Offset(size.width / 2, size.height / 2);
-    final maxR = size.width / 2;
-    for (var i = 0; i < 3; i++) {
-      final t = (progress + i / 3.0) % 1.0;
-      canvas.drawCircle(
-        center,
-        maxR * t,
-        Paint()
-          ..color = color.withValues(alpha: (1.0 - t) * 0.38)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.6,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_RipplePainter old) =>
-      old.progress != progress || old.active != active;
 }
