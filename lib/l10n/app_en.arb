@@ -140,10 +140,6 @@
   "@changesSaved": {
     "description": "Confirmation that settings were saved."
   },
-  "settingsLoadingTitle": "Loading Settings...",
-  "@settingsLoadingTitle": {
-    "description": "Shown while settings are loading."
-  },
   "notificationSubtitleEnabled": "Notification time: {time}",
   "@notificationSubtitleEnabled": {
     "description": "Subtitle when notifications are enabled, showing the chosen time.",

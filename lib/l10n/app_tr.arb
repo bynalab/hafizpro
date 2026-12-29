@@ -35,7 +35,6 @@
   "notificationsDailyMotivationSubtitle": "Her gün ilham verici mesajlar alın",
   "notificationTime": "Bildirim saati",
   "changesSaved": "Değişiklikler kaydedildi!",
-  "settingsLoadingTitle": "Ayarlar yükleniyor...",
   "notificationSubtitleEnabled": "Bildirim saati: {time}",
   "@notificationSubtitleEnabled": {
     "placeholders": {

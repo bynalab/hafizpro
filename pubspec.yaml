@@ -52,7 +52,9 @@ dependencies:
   background_downloader: ^9.5.4
   wakelock_plus: ^1.4.0
   flutter_riverpod: ^3.5.0
-  auto_route: ^11.2.0
+  # 11.2.0 moved to `material_ui`, which cannot see our `ThemeData`, so every
+  # page change flashed white in dark mode. Move the app to `material_ui` first.
+  auto_route: ">=11.1.0 <11.2.0"
   collection: ^1.19.0
 
 dev_dependencies:

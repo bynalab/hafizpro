@@ -19,8 +19,6 @@ class SettingsController extends ChangeNotifier {
   })  : _theme = theme ?? getIt<ThemeController>(),
         _notifications = notifications ?? getIt<NotificationService>();
 
-  bool isLoading = true;
-
   bool autoPlay = true;
   bool keepScreenAwake = false;
   String? reciter;
@@ -33,30 +31,38 @@ class SettingsController extends ChangeNotifier {
   String appVersion = '';
 
   Future<void> load() async {
-    try {
-      autoPlay = _settings.autoPlay;
-      keepScreenAwake = _settings.keepScreenAwake;
-      if (keepScreenAwake) {
-        try {
-          await WakelockPlus.enable();
-        } catch (e) {
-          debugPrint('Failed to enable Wakelock: $e');
-        }
+    // Everything before the first `await` is ready for the first frame.
+    autoPlay = _settings.autoPlay;
+    keepScreenAwake = _settings.keepScreenAwake;
+    reciter = _settings.reciterId;
+    translationId = _settings.translationId;
+    themeMode = ThemeMode.values.byName(_theme.mode);
+
+    notificationsEnabled = _settings.notificationsEnabled;
+    notificationTime = _settings.notificationTime;
+    progressTrackingMode = _settings.progressTrackingMode;
+
+    if (keepScreenAwake) {
+      try {
+        await WakelockPlus.enable();
+      } catch (e) {
+        debugPrint('Failed to enable Wakelock: $e');
       }
-      reciter = _settings.reciterId;
-      translationId = _settings.translationId;
-      themeMode = ThemeMode.values.byName(_theme.mode);
-
-      notificationsEnabled = _settings.notificationsEnabled;
-      notificationTime = _settings.notificationTime;
-      progressTrackingMode = _settings.progressTrackingMode;
-
-      final packageInfo = await PackageInfo.fromPlatform();
-      appVersion = '${packageInfo.version}+${packageInfo.buildNumber}';
-    } finally {
-      isLoading = false;
-      notifyListeners();
     }
+
+    final packageInfo = await PackageInfo.fromPlatform();
+    if (_disposed) return;
+
+    appVersion = '${packageInfo.version}+${packageInfo.buildNumber}';
+    notifyListeners();
+  }
+
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 
   Future<void> setAutoPlay(bool value) async {

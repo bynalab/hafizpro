@@ -35,7 +35,6 @@
   "notificationsDailyMotivationSubtitle": "استلام رسائل تحفيزية يومية",
   "notificationTime": "وقت الإشعار",
   "changesSaved": "تم حفظ التغييرات!",
-  "settingsLoadingTitle": "جارٍ تحميل الإعدادات...",
   "notificationSubtitleEnabled": "وقت الإشعار: {time}",
   "@notificationSubtitleEnabled": {
     "placeholders": {

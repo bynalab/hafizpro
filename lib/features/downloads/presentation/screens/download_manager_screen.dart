@@ -255,12 +255,7 @@ class _DownloadManagerScreenState extends ConsumerState<DownloadManagerScreen> {
           surah.englishName.toLowerCase().contains(query);
     }).toList();
 
-    // Premium Islamic themed canvas
-    final canvasBgColor =
-        isDark ? const Color(0xFF0E1211) : const Color(0xFFF7FAF9);
-
     return Scaffold(
-      backgroundColor: canvasBgColor,
       appBar: AppBar(
         backgroundColor: isDark ? const Color(0xFF131716) : Colors.white,
         elevation: 0,

@@ -1,0 +1,213 @@
+# Test cases
+
+Manual tests for the whole app as it works today. **Written from the code:** 2026-12-29, branch `dev`
+
+**Before a release:** run every case marked ★ on one Android phone and one iPhone. Run the full list after a big change.
+
+**Setups to cover:** Android, iPhone, web · light and dark · English and Arabic · online and offline · new install and update from the store version
+
+**Reporting a problem:** case number, device, app version, what happened, screenshot.
+
+---
+
+## 1. First start and onboarding
+
+- [ ] **1.1 ★ New install:** open the app → splash for about 3 seconds, then onboarding
+- [ ] **1.2 ★ Finish onboarding:** tap through the 3 pages → home opens
+- [ ] **1.3 ★ Open again:** close and reopen → splash, then home, no onboarding
+- [ ] **1.4 Close halfway:** close the app on page 2, reopen → onboarding starts again
+- [ ] **1.5 ★ Update:** install over the store version → progress, bookmarks and settings are kept
+- [ ] **1.6 Offline audio message:** first time on home → appears after about 2 seconds, and never again
+- [ ] **1.7 New install, offline:** onboarding, home and Quran text all work
+
+## 2. Home
+
+- [ ] **2.1 ★ Tabs:** Quran, Test and Adhkar each open, and the Quran tab keeps its scroll position
+- [ ] **2.2 ★ Surah/Juz switch:** the list changes, and the switch stays visible while scrolling
+- [ ] **2.3 ★ Open a surah and a juz:** the right one opens
+- [ ] **2.4 Play from a card:** audio starts, the button shows pause, and "Now Playing" appears
+- [ ] **2.5 Now Playing:** previous, pause and next work. Tapping the card opens the right surah or juz
+- [ ] **2.6 Progress card:** numbers match Reading Insights. Tapping opens it. Hidden when tracking is off
+- [ ] **2.7 Test card:** "Challenge yourself" before any test. After finishing a test verse, "Continue your last test" opens that verse
+- [ ] **2.8 Last Read card:** shows the newest bookmark, and opens it at that verse. Hidden without bookmarks
+- [ ] **2.9 Coming back:** read or bookmark something, go back → cards are up to date
+- [ ] **2.10 Light/dark button:** changes at once and is kept after a restart
+- [ ] **2.11 Back button (Android):** first press shows "Press back again to exit", the second within 2 seconds closes the app
+
+## 3. Search
+
+- [ ] **3.1 ★ By name:** "baq" → Al-Baqara
+- [ ] **3.2 ★ By number:** "2" → only Al-Baqara
+- [ ] **3.3 ★ By verse:** "2:255" → Al-Baqara, and tapping opens verse 255
+- [ ] **3.4 Not valid:** "2:300", "115" and "xyz" → no results, no crash
+- [ ] **3.5 Clear:** the full list and the cards come back
+- [ ] **3.6 Juz:** search on the Juz side finds the juz
+
+## 4. Reader: reading
+
+Run in **List, Focus and Mushaf**, for a surah and for a juz.
+
+- [ ] **4.1 ★ Opens:** right title, verse count and text
+- [ ] **4.2 ★ Change layout:** each layout opens on the same verse
+- [ ] **4.3 ★ Next and previous:** surah 1 has no previous, 114 has no next. The same for juz 1 and 30
+- [ ] **4.4 ★ Back:** one press returns home, even after several next or previous taps
+- [ ] **4.5 Jump to verse:** tap the title, pick a verse → it opens there
+- [ ] **4.6 Bismillah:** in List and Mushaf, shown above every surah except 1 and 9
+- [ ] **4.7 Surah change inside a juz (juz 30):** each surah has a title, and verse numbers restart
+- [ ] **4.8 Font size and font:** smallest and largest, all three fonts → nothing is cut off
+- [ ] **4.9 Translation and transliteration:** each turns on and off, and the choice is kept
+- [ ] **4.10 Long surah:** scroll Al-Baqara from top to bottom → smooth, no crash
+- [ ] **4.11 Rotate the phone:** the same verse stays in view
+
+## 5. Reader: audio
+
+- [ ] **5.1 ★ Play a surah:** bismillah first (not for 1 and 9), then verse 1, and the current verse is highlighted
+- [ ] **5.2 ★ Follows along:** List scrolls to the current verse, and Focus and Mushaf turn the page
+- [ ] **5.3 ★ Play one verse:** its play button starts there
+- [ ] **5.4 Pause and resume:** continues from the same place
+- [ ] **5.5 Player bar:** collapses and expands, the slider moves the audio, and text isn't hidden behind it
+- [ ] **5.6 Speed:** 1x → 1.5x → 2x → 1x
+- [ ] **5.7 Repeat:** off → surah → verse → off, and each one repeats correctly
+- [ ] **5.8 Repeat verses:** hold the repeat button, pick 3 to 5 → only those repeat. Turn repeat off → the surah continues after verse 5
+- [ ] **5.9 ★ End of surah:** the next surah starts and the reader moves to it
+- [ ] **5.10 Play a juz:** continues from one surah to the next
+- [ ] **5.11 ★ Screen off:** audio continues, and the lock screen controls work
+- [ ] **5.12 Interruptions:** a phone call, another audio app, unplugged headphones → no overlapping sound, no crash
+- [ ] **5.13 Leave the reader:** audio continues, and home shows Now Playing
+- [ ] **5.14 Change reciter while playing:** the new voice is used
+- [ ] **5.15 Reciter with whole-surah audio:** the surah plays, and "Repeat verses" isn't offered
+- [ ] **5.16 ★ Offline, not downloaded:** a clear message, no endless loading
+
+## 6. Reading progress
+
+- [ ] **6.1 ★ Smart:** read several verses slowly, go back → message with the last verse, and progress goes up
+- [ ] **6.2 Smart, too fast:** scroll quickly through and leave → nothing is saved
+- [ ] **6.3 ★ Undo:** tap it on the message → the verses are unread again
+- [ ] **6.4 Manual:** tap the double tick on verse 5 → verses 1 to 5 are read
+- [ ] **6.5 Off:** nothing is saved, and the progress card is hidden
+- [ ] **6.6 Skipped verses:** jump ahead, read, leave, return → "You skipped some verses". Continue goes there, and dismiss closes it
+- [ ] **6.7 Next surah:** read, tap next → progress of the first surah is saved
+- [ ] **6.8 Juz:** reading in a juz doesn't change progress (current behaviour)
+- [ ] **6.9 Reading Insights:** read, remaining and completed match. Each surah shows its own progress and date
+- [ ] **6.10 Reset a surah, reset all:** each asks first, and Cancel changes nothing
+
+## 7. Bookmarks
+
+- [ ] **7.1 ★ Add and remove:** in the surah and juz readers, and still there after a restart
+- [ ] **7.2 ★ Open:** from "See All" → right verse, in the surah or juz it was saved from
+- [ ] **7.3 Delete:** asks first. No keeps it, Yes removes it
+- [ ] **7.4 Empty:** shows a helpful message
+
+## 8. Sharing and copying
+
+- [ ] **8.1 ★ Share a verse:** the image has the Arabic, the reference and the logo, and the translation if it's shown
+- [ ] **8.2 Longest verse (2:282):** the Arabic is readable and not cut off
+- [ ] **8.3 Cancel sharing:** returns to the reader, no error
+- [ ] **8.4 Select and copy text:** works in List, Focus and Mushaf
+- [ ] **8.5 Web:** says sharing images isn't available in the browser
+
+## 9. Tests
+
+- [ ] **9.1 ★ By surah:** choose several, Continue → verses come only from those
+- [ ] **9.2 ★ By juz:** the verse is inside that juz
+- [ ] **9.3 ★ Random:** verses from anywhere
+- [ ] **9.4 ★ Next and previous:** buttons and swipes both work
+- [ ] **9.5 First and last verse:** shows "Beginning" or "End of Surah", or moves to the next chosen surah
+- [ ] **9.6 New verse:** the refresh button gives another one
+- [ ] **9.7 Auto play on and off:** the verse plays by itself, or waits
+- [ ] **9.8 Speed:** goes from 0.5x to 2.5x and round again
+- [ ] **9.9 Jump to a verse:** opens and plays that verse
+- [ ] **9.10 Read entire surah or juz:** opens the reader. Back returns to the test
+- [ ] **9.11 Reciter with whole-surah audio:** explains why, and lets you choose another reciter
+- [ ] **9.12 Recite the next verse:** allow the microphone, recite → a score and the recognised text. Audio stays silent while recording
+- [ ] **9.13 Microphone refused:** no crash, and the test still works
+- [ ] **9.14 Start a test while a surah plays:** the surah stops. After the test it's ready to resume at the same place
+- [ ] **9.15 Offline:** a clear error with Try Again
+
+## 10. Ayah Finder
+
+- [ ] **10.1 Recite a known verse:** the right verse is near the top, with a match percentage
+- [ ] **10.2 Open in reader:** opens at that verse
+- [ ] **10.3 Silence or other speech:** no crash, "No matches found yet"
+- [ ] **10.4 Microphone refused:** no crash, and listening can be stopped
+- [ ] **10.5 Leave while listening:** the microphone turns off
+
+## 11. Adhkar
+
+- [ ] **11.1 ★ Each category opens:** Morning and Evening show the same list (current behaviour)
+- [ ] **11.2 Details:** swipe and arrows both work, the counter is right, and arrows stop at the ends
+- [ ] **11.3 Read the translation aloud:** starts and stops, and stops on leaving
+- [ ] **11.4 Voice settings:** opens the phone's own voice settings
+- [ ] **11.5 Reminders:** **known problem**, the switch isn't saved and no reminder arrives
+
+## 12. Downloads (not on web)
+
+- [ ] **12.1 ★ Download a surah:** progress is shown, then "Ready Offline"
+- [ ] **12.2 ★ Play it offline:** turn on airplane mode → it plays
+- [ ] **12.3 Cancel:** asks first, and the surah is "Not Downloaded" again
+- [ ] **12.4 Delete:** asks first, then needs internet to play
+- [ ] **12.5 Another reciter:** downloads are separate for each reciter
+- [ ] **12.6 Lose internet halfway:** no crash, and it can be started again
+- [ ] **12.7 Leave the screen or the app:** the download continues or can be restarted
+- [ ] **12.8 Several at once:** each shows its own progress
+- [ ] **12.9 Restart the app:** downloaded surahs still show as ready
+
+## 13. Settings
+
+- [ ] **13.1 ★ Kept after a restart:** change every setting, close and reopen
+- [ ] **13.2 ★ Reciter:** search, choose → used in the reader and in tests
+- [ ] **13.3 First change away from Alafasy:** the WhatsApp message appears once only
+- [ ] **13.4 ★ Language:** all six, and Arabic reads right to left
+- [ ] **13.5 Translation:** the new one shows in the reader
+- [ ] **13.6 Keep screen awake:** on → the screen stays on. Off → it turns off as usual
+- [ ] **13.7 Links:** report a bug, website and community open the right page
+- [ ] **13.8 Rate Us:** opens the store page. Hidden on web
+- [ ] **13.9 Version:** matches the build being tested
+
+## 14. Notifications and rating
+
+- [ ] **14.1 ★ Daily notification:** set a time 2 minutes ahead → it arrives, app open or closed
+- [ ] **14.2 Test notification:** arrives at once
+- [ ] **14.3 Turn off:** nothing arrives
+- [ ] **14.4 Permission refused:** no crash
+- [ ] **14.5 Restart the phone:** the next notification still arrives
+- [ ] **14.6 Rating request:** at least 1 day after the first open, and after 1 finished surah, 3 test verses or 20 verses read → may appear on returning home. The store decides, so not seeing it isn't a failure
+- [ ] **14.7 Not again:** no second request within 30 days, and none after tapping Rate Us
+
+## 15. Links
+
+Need the store and website setup first.
+
+- [ ] **15.1 ★ App closed:** tap `https://app.hafizpro.com/surah/2?ayah=5` in a message → the app opens at verse 5
+- [ ] **15.2 ★ App running:** the same link opens that verse, and back goes home
+- [ ] **15.3 Juz link:** `/juz/30` opens juz 30
+- [ ] **15.4 Before onboarding:** onboarding comes first
+- [ ] **15.5 Wrong link:** `/surah/999` → no crash
+- [ ] **15.6 App not installed:** the website opens on the same page
+
+## 16. Web
+
+- [ ] **16.1 ★ Opens and reads:** home, a surah, a juz and audio work in Chrome and Safari
+- [ ] **16.2 ★ Refresh:** refreshing on `/surah/2` stays there
+- [ ] **16.3 Old address:** `/#/surah/2` opens surah 2
+- [ ] **16.4 Browser back and forward:** go to the right pages
+- [ ] **16.5 No phone-only features:** downloads and Rate Us are hidden, and `/downloads` goes home
+- [ ] **16.6 Narrow and wide window:** nothing is cut off
+
+## 17. Whole app
+
+- [ ] **17.1 ★ Every screen in dark mode:** all text is readable
+- [ ] **17.2 ★ Opening and closing screens:** smooth, no flash of another colour
+- [ ] **17.3 Largest system text size:** buttons can still be used
+- [ ] **17.4 Small phone and tablet:** nothing overlaps
+- [ ] **17.5 Internet lost and back:** the app recovers without a restart
+- [ ] **17.6 In the background for 30 minutes:** returns without a crash
+- [ ] **17.7 Fast tapping:** double-tapping a card opens one screen, not two
+- [ ] **17.8 Screen reader (TalkBack or VoiceOver):** main buttons say what they do
+- [ ] **17.9 Low storage:** a download fails without a crash
+
+---
+
+## What the automatic tests already cover
+
+`flutter test` runs 150 checks: opening and moving between readers, links, progress and Undo, bookmarks, saved settings, reader layouts, repeat and finished audio, downloads, rating rules, and the Quran and juz data. They don't cover real audio, the microphone, notifications, or how screens look, so check those by hand.

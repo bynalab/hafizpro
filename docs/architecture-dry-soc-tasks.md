@@ -12,7 +12,7 @@ Aligning the codebase with [code-style-guide.md](../code-style-guide.md) in smal
 | 4. `core/` and `shared/` folders | Done |
 | 5. Repositories | Done |
 
-Planned features have their own lists: [guided tour](guided-tour-tasks.md) and [big screens](big-screen-tasks.md).
+Planned features have their own lists: [next features](next-features-tasks.md), [guided tour](guided-tour-tasks.md) and [big screens](big-screen-tasks.md). Manual tests are in [test-cases.md](test-cases.md).
 
 ---
 
