@@ -2,13 +2,13 @@
 
 What to build next, in order, with what each idea needs and what we leave out.
 
-**Status:** step 1 in progress. The flash, Mushaf scroll and bismillah are done. One small gap is left, unticked below. **Last checked against the code:** 2026-12-29
+**Status:** steps 1 and 2 in progress. The flash, Mushaf scroll, bismillah and "Continue reading" are done. What is left is unticked below. **Last checked against the code:** 2026-12-30
 
 | Step | Verdict | Status |
 |------|---------|--------|
 | 1. Reader fixes: Mushaf scroll, bismillah, flash | Do as asked | In progress |
-| 2. Simpler home screen | Do | Next |
-| 3. Grouped settings | Do | Next |
+| 2. Simpler home screen | Do | In progress |
+| 3. Grouped settings | Do | After 2 |
 | 4. Download from the surah card | Do, with a small icon | After 3 |
 | 5. Share several verses, then part of a verse | Do, with limits | After 4 |
 | 6. Streak and badges | Do, but gentle and small | Last |
@@ -26,6 +26,9 @@ Test list for the whole app: [test-cases.md](test-cases.md). Small PRs, one per 
 - [x] Works in the surah and juz readers, at every font size, and after changing the font size. Checked by `test/features/quran/mushaf_scroll_test.dart`
 - [x] Changing the reader settings keeps the current verse. It used to go back to the start of the page or surah when nothing was playing
 - [ ] Choosing the verse that is already current in "Jump to verse" doesn't scroll back to it
+- [ ] Mushaf shows each surah as one long page, because the Quran text in the app has no page numbers. Turning real Mushaf pages needs the page of all 6,236 verses
+- [ ] Smart progress in Mushaf counts a surah's verses only when 60% of its whole text is on screen, so a long surah probably never counts. Found in the code, not tried yet
+- [ ] Focus on Android: a quick flick that starts on the verse text doesn't turn the page. The selectable text takes the swipe first
 
 ### Bismillah is highlighted while it plays
 
@@ -63,13 +66,14 @@ Reciters with one file for the whole surah aren't covered: we can't tell when th
 | Green Quran button, top left, on all three tabs | Tapping it does nothing | Remove |
 | Light/dark button on all three tabs | Rarely used, takes the best spot | Move to Settings. Put Bookmarks there |
 | "Challenge yourself" / "Continue your last test" | Repeats the Test tab | Move to the Test tab |
-| "Last Read" card | Shows the newest **bookmark**, not where you stopped reading | Show the real last position |
+| "Last Read" card | Showed the newest **bookmark**, not where you stopped reading | Done: "Continue reading" shows the real last position |
 | "Now Playing" card | Large, and pushes the surah list down | Small player bar above the bottom menu |
 | Progress card | Shows the percentage twice | Show it once. The streak goes here later |
 
 Result: search, progress, continue reading, then the surah and juz list.
 
-- [ ] Save the last verse open in the surah and juz readers, and use it for "Continue reading"
+- [x] Save the last verse open in the surah and juz readers, and use it for "Continue reading". Saved when you leave the reader or the app, in all three layouts. Checked by `test/features/quran/reading_place_test.dart`
+- [ ] Until a place is saved, the card shows the newest bookmark. Remove that once home has its own Bookmarks button
 - [ ] The other changes in the table
 - [ ] **Keep:** search, progress, Surah/Juz switch
 - [ ] The Takbeer card is switched off in code and nothing else in the app opens that screen. Decide: show it only around Eid, or delete it

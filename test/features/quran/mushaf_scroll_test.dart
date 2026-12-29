@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/mushaf_surah_layout.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/mushaf_verses_on_screen.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_mushaf_panel.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
@@ -43,6 +44,7 @@ void main() {
           body: QuranMushafPanel(
             lines: lines,
             slices: buildMushafSlicesForSurah([for (final l in lines) l.ayah]),
+            versesOnScreen: MushafVersesOnScreen(),
             pageController: pages,
             prefs: ReadingPreferences(
               showTranslation: false,

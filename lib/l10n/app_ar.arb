@@ -181,7 +181,7 @@
       }
     }
   },
-  "lastReadTitle": "آخر موضع قراءة",
+  "continueReadingTitle": "متابعة القراءة",
   "lastReadDescription": "يُظهر آخر سورة وآية قرأتها.",
   "lastReadContinue": "تابع",
   "lastReadNone": "لا يوجد آخر موضع قراءة",

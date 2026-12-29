@@ -179,7 +179,7 @@
       }
     }
   },
-  "lastReadTitle": "Последнее чтение",
+  "continueReadingTitle": "Продолжить чтение",
   "lastReadDescription": "Показаны последняя сура и аят.",
   "lastReadContinue": "Продолжить",
   "lastReadNone": "Нет сохранённого места",

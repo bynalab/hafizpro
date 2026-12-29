@@ -569,9 +569,9 @@
       }
     }
   },
-  "lastReadTitle": "Last Read",
-  "@lastReadTitle": {
-    "description": "Title for the last-read section."
+  "continueReadingTitle": "Continue reading",
+  "@continueReadingTitle": {
+    "description": "Title of the home card that reopens the last verse read."
   },
   "lastReadDescription": "This shows your last read Surah and Ayah.",
   "@lastReadDescription": {

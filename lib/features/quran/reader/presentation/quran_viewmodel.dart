@@ -252,6 +252,11 @@ class QuranViewModel {
     _scrollToRow(index + _bismillahListOffset, isAnimated: isAnimated);
   }
 
+  /// The verse at a list row. The rows before and after the verses count as the
+  /// nearest verse.
+  int verseAtRow(int row) =>
+      (row - _bismillahListOffset).clamp(0, surah!.ayahs.length - 1);
+
   void scrollToBismillah() => _scrollToRow(0, isAnimated: true);
 
   void _scrollToRow(int targetIndex, {required bool isAnimated}) {

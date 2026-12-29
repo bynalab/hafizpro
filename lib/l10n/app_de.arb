@@ -179,7 +179,7 @@
       }
     }
   },
-  "lastReadTitle": "Zuletzt gelesen",
+  "continueReadingTitle": "Weiterlesen",
   "lastReadDescription": "Zeigt Ihre zuletzt gelesene Sure und den Vers.",
   "lastReadContinue": "Fortsetzen",
   "lastReadNone": "Kein Lesefortschritt",

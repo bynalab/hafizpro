@@ -29,10 +29,12 @@ Manual tests for the whole app as it works today. **Written from the code:** 202
 - [ ] **2.5 Now Playing:** previous, pause and next work. Tapping the card opens the right surah or juz
 - [ ] **2.6 Progress card:** numbers match Reading Insights. Tapping opens it. Hidden when tracking is off
 - [ ] **2.7 Test card:** "Challenge yourself" before any test. After finishing a test verse, "Continue your last test" opens that verse
-- [ ] **2.8 Last Read card:** shows the newest bookmark, and opens it at that verse. Hidden without bookmarks
+- [ ] **2.8 ★ Continue reading:** in List, Focus and Mushaf, scroll or swipe to another verse and go back → the card shows that verse, and opens it there. The same for a juz
 - [ ] **2.9 Coming back:** read or bookmark something, go back → cards are up to date
 - [ ] **2.10 Light/dark button:** changes at once and is kept after a restart
 - [ ] **2.11 Back button (Android):** first press shows "Press back again to exit", the second within 2 seconds closes the app
+- [ ] **2.12 Continue reading after closing the app:** move to another verse, close the app from the reader, open it again → the card shows that verse
+- [ ] **2.13 Continue reading, first time:** shows the newest bookmark until something has been read. Hidden without bookmarks
 
 ## 3. Search
 
@@ -62,7 +64,7 @@ Run in **List, Focus and Mushaf**, for a surah and for a juz.
 ## 5. Reader: audio
 
 - [ ] **5.1 ★ Play a surah:** bismillah first (not for 1 and 9), highlighted while it plays, then verse 1. After that the current verse is highlighted
-- [ ] **5.2 ★ Follows along:** List scrolls to the current verse, Focus turns the page, and Mushaf turns the page and scrolls to the verse
+- [ ] **5.2 ★ Follows along:** List scrolls to the current verse, Focus turns the page, and Mushaf scrolls to the verse
 - [ ] **5.3 ★ Play one verse:** its play button starts there, also while another verse is playing, in a surah and in a juz
 - [ ] **5.4 Pause and resume:** continues from the same place
 - [ ] **5.5 Player bar:** collapses and expands, the slider moves the audio, and text isn't hidden behind it

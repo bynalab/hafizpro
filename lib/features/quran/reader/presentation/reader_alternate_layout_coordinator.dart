@@ -1,7 +1,11 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/mushaf_surah_layout.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/mushaf_verses_on_screen.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
+import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 /// Manages page controllers for non-list Quran reader layouts.
 ///
@@ -22,6 +26,8 @@ class ReaderAlternateLayoutCoordinator {
   ///
   /// Non-null only while mushaf mode is active.
   PageController? mushafPageController;
+
+  final mushafVersesOnScreen = MushafVersesOnScreen();
 
   /// Last known page index in verse-focus mode (0-based).
   int focusPageIndex = 0;
@@ -117,6 +123,36 @@ class ReaderAlternateLayoutCoordinator {
 
     disposeFocus();
     disposeMushaf();
+  }
+
+  /// The verse being read: the top one in the list, the one in focus, or in the
+  /// Mushaf the current one if it is on screen, else the top one.
+  ///
+  /// [verseAtRow] turns a list row into a verse. Null if nothing is shown yet.
+  int? verseOnScreen({
+    required QuranReaderViewMode mode,
+    required int? currentVerse,
+    required Iterable<ItemPosition> listPositions,
+    required int Function(int row) verseAtRow,
+  }) {
+    switch (mode) {
+      case QuranReaderViewMode.verseFocus:
+        return focusPageIndex;
+
+      case QuranReaderViewMode.mushaf:
+        final verses = mushafVersesOnScreen.get();
+        if (verses.contains(currentVerse)) return currentVerse;
+        return verses.isEmpty ? null : verses.reduce(min);
+
+      case QuranReaderViewMode.normal:
+        // The list opens at a verse with the end of the one before it still
+        // showing in the top tenth.
+        final rows = [
+          for (final position in listPositions)
+            if (position.itemTrailingEdge > 0.1) position.index,
+        ];
+        return rows.isEmpty ? null : verseAtRow(rows.reduce(min));
+    }
   }
 
   /// Moves the visible page when the audio/list [index] changes.

@@ -73,6 +73,7 @@ class JuzReaderBody extends StatelessWidget {
               ),
           ],
           slices: slices,
+          versesOnScreen: layout.mushafVersesOnScreen,
           pageController: pageController,
           prefs: prefs,
           onPageChanged: (page) {

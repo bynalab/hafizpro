@@ -62,6 +62,7 @@ class SurahReaderBody extends StatelessWidget {
         return QuranMushafPanel(
           lines: mushafLinesForSurah(surah, showBismillah: showBismillah),
           slices: slices,
+          versesOnScreen: layout.mushafVersesOnScreen,
           pageController: pageController,
           prefs: prefs,
           onPageChanged: (page) {

@@ -18,7 +18,9 @@ import 'package:hafiz_test/data/juz_list.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/features/quran/data/quran_repository.dart';
+import 'package:hafiz_test/features/quran/data/reading_place_repository.dart';
 import 'package:hafiz_test/model/juz.model.dart';
+import 'package:hafiz_test/model/reading_place.model.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/surah_loader.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/bottom_audio_controls.dart';
 import 'package:hafiz_test/shared/widgets/error.dart';
@@ -51,6 +53,8 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
   late final JuzReaderViewModel _viewModel;
   late final AudioCenter _audioCenter;
   late final QuranRepository _quran;
+  late final ReadingPlaceRepository _places;
+  late final AppLifecycleListener _lifecycle;
   late final SettingsRepository _settings;
 
   JuzReaderViewModel get viewModel => _viewModel;
@@ -178,6 +182,8 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
     _viewModel = ref.read(juzReaderViewModelProvider(widget.juz.number));
     _audioCenter = ref.read(audioCenterProvider);
     _quran = ref.read(quranRepositoryProvider);
+    _places = ref.read(readingPlaceRepositoryProvider);
+    _lifecycle = AppLifecycleListener(onInactive: _savePlace);
     _settings = ref.read(settingsRepositoryProvider);
 
     _viewModelSubscription = ref.listenManual(
@@ -194,8 +200,36 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
     _load();
   }
 
+  /// Remembers the verse on screen for "Continue reading". Called when leaving
+  /// the reader or the app, which may be closed from there.
+  void _savePlace() {
+    if (_ayahs.isEmpty) return;
+
+    final verse = _layout.verseOnScreen(
+      mode: ReadingPreferences.fromStorage(_storage).readerViewMode,
+      currentVerse: viewModel.playingIndexNotifier.value ??
+          viewModel.currentBismillahNotifier.value,
+      listPositions: viewModel.itemPositionsListener.itemPositions.value,
+      // A title or bismillah counts as the verse after it.
+      verseAtRow: (row) =>
+          (_entries.skip(row).whereType<JuzAyah>().firstOrNull ?? _ayahs.last)
+              .index,
+    );
+    if (verse == null) return;
+
+    final JuzAyah(:surah, :ayah) = _ayahs[verse];
+    _places.save(
+      ReadingPlace(
+        surahNumber: surah.number,
+        ayahNumber: ayah.numberInSurah,
+        juzNumber: widget.juz.number,
+      ),
+    );
+  }
+
   @override
   void dispose() {
+    _lifecycle.dispose();
     _viewModel.playingIndexNotifier
         .removeListener(_onPlayingIndexChangedForReader);
     _viewModel.currentBismillahNotifier
@@ -281,81 +315,88 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
 
     final juzNumber = widget.juz.number;
 
-    return ReaderScaffoldBody(
-      isDark: isDark,
-      topBar: ReaderTopBar(
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) _savePlace();
+      },
+      child: ReaderScaffoldBody(
         isDark: isDark,
-        onBack: () => context.router.maybePop(),
-        center: ReaderJuzTitleCenter(
-          juzNumber: widget.juz.number,
-          rangeSubtitle: _rangeText,
-          ayahCount: widget.juz.ayahCount,
+        topBar: ReaderTopBar(
           isDark: isDark,
+          onBack: () => context.router.maybePop(),
+          center: ReaderJuzTitleCenter(
+            juzNumber: widget.juz.number,
+            rangeSubtitle: _rangeText,
+            ayahCount: widget.juz.ayahCount,
+            isDark: isDark,
+          ),
+          storage: _storage,
+          onSettingsChanged: () {
+            ReaderSettingsRefresh.apply(
+              isMounted: () => mounted,
+              storage: _storage,
+              playingIndex: () => viewModel.playingIndexNotifier.value,
+              syncLayout: _syncReaderModeWithView,
+              rebuild: () => setState(() {}),
+              scrollToPlayingIndex: (i, {required animated}) => _showPosition(
+                (verseIndex: i, isBismillah: false),
+                animated: animated,
+              ),
+            );
+          },
         ),
-        storage: _storage,
-        onSettingsChanged: () {
-          ReaderSettingsRefresh.apply(
-            isMounted: () => mounted,
-            storage: _storage,
-            playingIndex: () => viewModel.playingIndexNotifier.value,
-            syncLayout: _syncReaderModeWithView,
-            rebuild: () => setState(() {}),
-            scrollToPlayingIndex: (i, {required animated}) => _showPosition(
-              (verseIndex: i, isBismillah: false),
-              animated: animated,
-            ),
-          );
-        },
+        body: _isLoading
+            ? SurahLoader(
+                title: context.l10n.juzLoadingTitle,
+                subtitle: context.l10n.juzLoadingSubtitle,
+              )
+            : _hasError
+                ? CustomErrorWidget(
+                    title: context.l10n.juzErrorTitle,
+                    message: '${context.l10n.juzErrorMessage} $_error',
+                    icon: Icons.menu_book_outlined,
+                    color: Colors.purple.shade700,
+                    onRetry: _load,
+                  )
+                : Stack(
+                    children: [
+                      JuzReaderBody(
+                        juzNumber: juzNumber,
+                        entries: _entries,
+                        viewModel: viewModel,
+                        layout: _layout,
+                        prefs: prefs,
+                        audioUiState: audioUiState,
+                        onPlayPressed: _onPlayPressed,
+                        onChanged: () {
+                          if (mounted) setState(() {});
+                        },
+                        onPreviousJuz: juzNumber > 1
+                            ? () => _openAdjacentJuz(juzNumber - 1)
+                            : null,
+                        onNextJuz: juzNumber < juzList.length
+                            ? () => _openAdjacentJuz(juzNumber + 1)
+                            : null,
+                      ),
+                      if (prefs.readerViewMode == QuranReaderViewMode.normal)
+                        ReaderPinnedSurahHeader(
+                            title: _currentStickySurahTitle),
+                      BottomAudioControls(
+                        playingIndexListenable: viewModel.playingIndexNotifier,
+                        titleBuilder: _titleForGlobalIndex,
+                        isContextActive:
+                            _audioCenter.isCurrentJuz(widget.juz.number),
+                        onTogglePlayPause: () async {
+                          await _audioCenter.toggleJuz(
+                            widget.juz,
+                            startIndex:
+                                viewModel.playingIndexNotifier.value ?? 0,
+                          );
+                        },
+                      ),
+                    ],
+                  ),
       ),
-      body: _isLoading
-          ? SurahLoader(
-              title: context.l10n.juzLoadingTitle,
-              subtitle: context.l10n.juzLoadingSubtitle,
-            )
-          : _hasError
-              ? CustomErrorWidget(
-                  title: context.l10n.juzErrorTitle,
-                  message: '${context.l10n.juzErrorMessage} $_error',
-                  icon: Icons.menu_book_outlined,
-                  color: Colors.purple.shade700,
-                  onRetry: _load,
-                )
-              : Stack(
-                  children: [
-                    JuzReaderBody(
-                      juzNumber: juzNumber,
-                      entries: _entries,
-                      viewModel: viewModel,
-                      layout: _layout,
-                      prefs: prefs,
-                      audioUiState: audioUiState,
-                      onPlayPressed: _onPlayPressed,
-                      onChanged: () {
-                        if (mounted) setState(() {});
-                      },
-                      onPreviousJuz: juzNumber > 1
-                          ? () => _openAdjacentJuz(juzNumber - 1)
-                          : null,
-                      onNextJuz: juzNumber < juzList.length
-                          ? () => _openAdjacentJuz(juzNumber + 1)
-                          : null,
-                    ),
-                    if (prefs.readerViewMode == QuranReaderViewMode.normal)
-                      ReaderPinnedSurahHeader(title: _currentStickySurahTitle),
-                    BottomAudioControls(
-                      playingIndexListenable: viewModel.playingIndexNotifier,
-                      titleBuilder: _titleForGlobalIndex,
-                      isContextActive:
-                          _audioCenter.isCurrentJuz(widget.juz.number),
-                      onTogglePlayPause: () async {
-                        await _audioCenter.toggleJuz(
-                          widget.juz,
-                          startIndex: viewModel.playingIndexNotifier.value ?? 0,
-                        );
-                      },
-                    ),
-                  ],
-                ),
     );
   }
 }

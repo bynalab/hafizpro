@@ -179,7 +179,7 @@
       }
     }
   },
-  "lastReadTitle": "সর্বশেষ পড়া",
+  "continueReadingTitle": "পড়া চালিয়ে যান",
   "lastReadDescription": "এখানে আপনার সর্বশেষ পড়া সূরা ও আয়াত দেখানো হবে।",
   "lastReadContinue": "চালিয়ে যান",
   "lastReadNone": "সাম্প্রতিক কোনো পড়া নেই",
