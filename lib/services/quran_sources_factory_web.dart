@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hafiz_test/model/surah.model.dart';
@@ -21,8 +23,25 @@ class NetworkSurahSource implements SurahSource {
 
   QuranDb? get quranDb => null;
 
+  /// One download per surah, shared by the readers and the ayah finder.
+  final _downloads = <int, Future<Surah>>{};
+
   @override
-  Future<Surah> getSurah(int surahNumber) async {
+  Future<Surah> getSurah(int surahNumber) async =>
+      _withTextOverlay(await getArabicText(surahNumber));
+
+  /// The surah without translation or transliteration.
+  Future<Surah> getArabicText(int surahNumber) async {
+    try {
+      return await (_downloads[surahNumber] ??= _download(surahNumber));
+    } catch (_) {
+      // Forget a failed download, so the next call tries again.
+      _downloads.remove(surahNumber);
+      rethrow;
+    }
+  }
+
+  Future<Surah> _download(int surahNumber) async {
     final path = 'surah/$surahNumber/quran-uthmani';
     final candidates =
         kIsWeb ? const <String?>[null] : QuranApiProviders.baseUrls;
@@ -60,7 +79,7 @@ class NetworkSurahSource implements SurahSource {
       throw Exception('Failed to load surah $surahNumber');
     }
 
-    return _withTextOverlay(surah);
+    return surah;
   }
 
   Future<Surah> _withTextOverlay(Surah surah) async {
@@ -105,13 +124,10 @@ Future<QuranSources> createQuranSources({
   );
 
   final searchService = QuranSearchService.network(
-    networkServices: networkServices,
+    loadSurah: source.getArabicText,
   );
-  try {
-    await searchService.init();
-  } catch (e, st) {
-    debugPrint('QuranSearchService web init failed: $e\n$st');
-  }
+  // Not awaited: it downloads the whole Quran, and the app can open without it.
+  unawaited(searchService.init());
 
   return QuranSources(
     surahSource: source,

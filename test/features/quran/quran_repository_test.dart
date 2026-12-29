@@ -48,6 +48,29 @@ void main() {
       );
     });
 
+    test('getSurahs loads up to eight at once and keeps their order', () async {
+      var running = 0;
+      var mostAtOnce = 0;
+      when(() => mockStorageServices.getReciterId()).thenReturn('unknown');
+      when(() => mockAudioDownloadService.isSurahDownloaded(
+          any(), any(), any(), any())).thenAnswer((_) async => false);
+      when(() => mockSurahSource.getSurah(any())).thenAnswer((call) async {
+        final number = call.positionalArguments.first as int;
+        running++;
+        if (running > mostAtOnce) mostAtOnce = running;
+        // Later surahs answer first.
+        await Future<void>.delayed(Duration(milliseconds: 115 - number));
+        running--;
+        return Surah(number: number);
+      });
+      final numbers = [for (var n = 78; n <= 114; n++) n];
+
+      final surahs = await repository.getSurahs(numbers);
+
+      expect(surahs.map((s) => s.number), numbers);
+      expect(mostAtOnce, 8);
+    });
+
     group('getSurah', () {
       test('should return Surah on successful response without local audio',
           () async {

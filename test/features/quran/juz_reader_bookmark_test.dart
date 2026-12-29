@@ -34,14 +34,17 @@ void main() {
 
     // Like the web API, these verses don't say which surah they belong to.
     quran = MockQuranRepository();
-    when(() => quran.getSurah(any())).thenAnswer((call) async {
-      final surah = findSurahByNumber(call.positionalArguments.first as int);
-      return surah.copyWith(
-        ayahs: [
-          for (var i = 1; i <= surah.numberOfAyahs; i++)
-            Ayah(numberInSurah: i, text: 'verse $i'),
-        ],
-      );
+    when(() => quran.getSurahs(any())).thenAnswer((call) async {
+      final numbers = call.positionalArguments.first as List<int>;
+      return [
+        for (final surah in numbers.map(findSurahByNumber))
+          surah.copyWith(
+            ayahs: [
+              for (var i = 1; i <= surah.numberOfAyahs; i++)
+                Ayah(numberInSurah: i, text: 'verse $i'),
+            ],
+          ),
+      ];
     });
 
     final audioPlayer = AudioPlayer();

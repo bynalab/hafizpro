@@ -75,6 +75,8 @@ void main() {
     quran = MockQuranRepository();
     when(() => quran.getSurah(any()))
         .thenAnswer((_) => Completer<Surah>().future);
+    when(() => quran.getSurahs(any()))
+        .thenAnswer((_) => Completer<List<Surah>>().future);
 
     audioPlayer = AudioPlayer();
     final audio = getIt<AudioServices>() as MockAudioServices;
