@@ -8,6 +8,7 @@ import 'package:hafiz_test/data/juz_list.dart';
 import 'package:hafiz_test/data/surah_dashboard_search.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/core/di/locator.dart';
+import 'package:hafiz_test/features/bookmark/data/bookmark_repository.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/model/juz.model.dart';
 import 'package:hafiz_test/routes/app_router.dart';
@@ -79,8 +80,7 @@ class _QuranDashboardPageState extends ConsumerState<QuranDashboardPage>
 
     final storage = getIt<IStorageService>();
     final lastRead = storage.getLastRead();
-    final bookmarks = storage.getBookmarks();
-    final bookmark = bookmarks.isNotEmpty ? bookmarks.first : null;
+    final bookmark = ref.watch(bookmarkRepositoryProvider).getAll().firstOrNull;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18),
