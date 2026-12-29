@@ -75,7 +75,7 @@ Run in **List, Focus and Mushaf**, for a surah and for a juz.
 - [ ] **5.12 Interruptions:** a phone call, another audio app, unplugged headphones → no overlapping sound, no crash
 - [ ] **5.13 Leave the reader:** audio continues, and home shows Now Playing
 - [ ] **5.14 Change reciter while playing:** the new voice is used
-- [ ] **5.15 Reciter with whole-surah audio:** the surah plays, and "Repeat verses" isn't offered
+- [ ] **5.15 Reciter with whole-surah audio:** the surah plays, and "Repeat verses" isn't offered. In a juz, each surah plays once, then the next one starts
 - [ ] **5.16 ★ Offline, not downloaded:** a clear message, no endless loading
 
 ## 6. Reading progress

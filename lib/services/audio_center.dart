@@ -646,6 +646,12 @@ class AudioCenter extends ChangeNotifier {
     await toggleSurah(surah, startIndex: index);
   }
 
+  /// The track that contains a verse. With one file per surah, that is the
+  /// surah's track.
+  int _juzTrackOf(int verseIndex) => _juzTracks.lastIndexWhere(
+        (track) => !track.isBismillah && track.verseIndex <= verseIndex,
+      );
+
   /// Plays from a verse, counted from the start of the juz, and carries on.
   Future<void> playJuzFromVerse(JuzModel juz, int verseIndex) async {
     if (isLoading) return;
@@ -655,14 +661,14 @@ class AudioCenter extends ChangeNotifier {
         audioPlayer.sequence.isNotEmpty;
     if (!isLoaded) return toggleJuz(juz, startIndex: verseIndex);
 
-    final track =
-        _juzTracks.indexOf((verseIndex: verseIndex, isBismillah: false));
+    final track = _juzTrackOf(verseIndex);
     if (track < 0) return;
 
     if (_uiState == AudioPlayerUiState.hidden) {
       _uiState = AudioPlayerUiState.expanded;
     }
     await audioPlayer.seek(Duration.zero, index: track);
+    juzPositionNotifier.value = _juzTracks[track];
     isPlaying = true;
     notifyListeners();
     unawaited(_audioServices.play(audioName: currentSurahName));
@@ -744,10 +750,13 @@ class AudioCenter extends ChangeNotifier {
           playlist.add(bismillah.audioSource);
           tracks.add((verseIndex: verseIndex, isBismillah: true));
         }
-        for (final ayah in slice) {
-          playlist.add(ayah.audioSource);
-          tracks.add((verseIndex: verseIndex++, isBismillah: false));
+        // One file for the whole surah is one track, not one per verse.
+        final trackCount = full.isSurahLevelAudio ? 1 : slice.length;
+        for (var i = 0; i < trackCount; i++) {
+          playlist.add(slice[i].audioSource);
+          tracks.add((verseIndex: verseIndex + i, isBismillah: false));
         }
+        verseIndex += slice.length;
       }
 
       if (playlist.isEmpty) {
@@ -760,9 +769,14 @@ class AudioCenter extends ChangeNotifier {
 
       await _audioServices.setPlaylistAudio(playlist);
       _juzTracks = tracks;
-      // The first track for a verse is its bismillah, if it has one.
-      final firstTrack = tracks.indexWhere((t) => t.verseIndex == startIndex);
-      await audioPlayer.seek(Duration.zero, index: max(0, firstTrack));
+      var firstTrack = max(0, _juzTrackOf(startIndex));
+      if (firstTrack > 0 &&
+          tracks[firstTrack - 1] ==
+              (verseIndex: startIndex, isBismillah: true)) {
+        firstTrack--;
+      }
+      await audioPlayer.seek(Duration.zero, index: firstTrack);
+      juzPositionNotifier.value = tracks[firstTrack];
 
       await _indexSub?.cancel();
       _indexSub = audioPlayer.currentIndexStream.listen((idx) {

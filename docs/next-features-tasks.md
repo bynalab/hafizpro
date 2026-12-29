@@ -2,7 +2,7 @@
 
 What to build next, in order, with what each idea needs and what we leave out.
 
-**Status:** step 1 in progress. The flash, Mushaf scroll and bismillah are done. Two small gaps are left, unticked below. **Last checked against the code:** 2026-12-29
+**Status:** step 1 in progress. The flash, Mushaf scroll and bismillah are done. One small gap is left, unticked below. **Last checked against the code:** 2026-12-29
 
 | Step | Verdict | Status |
 |------|---------|--------|
@@ -36,7 +36,10 @@ Test list for the whole app: [test-cases.md](test-cases.md). Small PRs, one per 
 - [x] Juz reader: play it before each surah that starts in the juz, and highlight it in all three layouts
 - [x] Tapping another verse while a juz plays goes to that verse. It used to pause
 - [x] Offline without Al-Fatihah downloaded, leave the bismillah out so downloaded surahs still play
-- [ ] Juz with a reciter who has one file per surah: the whole file is queued once for every verse, so the surah would repeat. Found by reading the code, not tried yet
+- [x] Juz with a reciter who has one file per surah: each surah plays once. It used to repeat once for every verse
+- [x] The player bar starts a juz from the current verse, or from its surah with those reciters. It used to start the juz over
+
+With one file per surah, a juz that starts partway through a surah still plays that surah from its beginning, because we don't know where each verse is in the file.
 
 Reciters with one file for the whole surah aren't covered: we can't tell when their bismillah ends. Checked by `test/features/quran/bismillah_test.dart`.
 

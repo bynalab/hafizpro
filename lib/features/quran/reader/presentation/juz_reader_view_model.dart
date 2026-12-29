@@ -27,6 +27,8 @@ class JuzReaderViewModel {
   final itemScrollController = ItemScrollController();
   final itemPositionsListener = ItemPositionsListener.create();
 
+  bool _isDisposed = false;
+
   /// The current verse. Null while a bismillah is current.
   final playingIndexNotifier = ValueNotifier<int?>(null);
 
@@ -161,9 +163,17 @@ class JuzReaderViewModel {
 
     isPlayingNotifier.value = true;
     await audioCenter.playJuzFromVerse(juz, globalIndex);
+    if (_isDisposed) return;
+
+    // One file per surah plays from the surah's start, not from the verse.
+    final position = audioCenter.juzPositionNotifier.value;
+    if (position != null && position.verseIndex != globalIndex) {
+      showPosition(position, animated: true, scrollList: true);
+    }
   }
 
   void dispose() {
+    _isDisposed = true;
     _playerStateSub?.cancel();
     playingIndexNotifier.dispose();
     currentBismillahNotifier.dispose();
