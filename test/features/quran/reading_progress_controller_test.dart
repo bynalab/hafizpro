@@ -1,97 +1,176 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/reading_progress_controller.dart';
-import 'package:mocktail/mocktail.dart';
 
 import '../../test_helper.dart';
 
-void main() {
-  late MockIStorageService storage;
+/// Verses are given by index, so `[0, 1]` is verses 1 and 2.
+extension on ReadingProgressController {
+  void show(Iterable<int> indexes) {
+    for (final index in indexes) {
+      onVerseVisibilityChanged(index, 1);
+    }
+  }
 
-  setUp(() {
-    storage = MockIStorageService();
-    when(() => storage.getSurahReadCount(any())).thenReturn(0);
-    when(() => storage.isAyahCompleted(any(), any())).thenReturn(false);
-    when(() => storage.markSpecificAyahsAsRead(any(), any()))
-        .thenAnswer((_) async {});
+  void hide(Iterable<int> indexes) {
+    for (final index in indexes) {
+      onVerseVisibilityChanged(index, 0);
+    }
+  }
+}
+
+void main() {
+  late ReadingProgressRepository progress;
+  late List<int> reported;
+
+  setUp(() async {
+    await setupTestStorage();
+    // The controller doesn't wait for its saves, so let them finish first.
+    addTearDown(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    progress = ReadingProgressRepository(await openTestStorage());
+    reported = [];
   });
 
-  ReadingProgressController smartController() => ReadingProgressController(
+  ReadingProgressController controller([String mode = 'smart']) =>
+      ReadingProgressController(
         surahNumber: 2,
-        repository: ReadingProgressRepository(storage),
-        onProgressSaved: (_) {},
-        trackingMode: 'smart',
+        repository: progress,
+        onProgressSaved: reported.add,
+        trackingMode: mode,
       );
 
   // The controller reads the real clock, so these tests wait for real.
-  test('saves a session of two verses in a long surah', () async {
-    final controller = smartController()
-      ..onVerseVisibilityChanged(0, 1)
-      ..onVerseVisibilityChanged(1, 1);
-    await Future<void>.delayed(const Duration(milliseconds: 1600));
+  Future<void> wait(int milliseconds) =>
+      Future<void>.delayed(Duration(milliseconds: milliseconds));
 
-    controller.saveProgress();
+  group('smart', () {
+    test('saves a session of two verses in a long surah', () async {
+      final reader = controller()..show([0, 1]);
+      await wait(1600);
+      reader.saveProgress();
 
-    verify(() => storage.markSpecificAyahsAsRead(2, {1, 2})).called(1);
+      expect(progress.readAyahs(2), {1, 2});
+      expect(reported, [2]);
+    });
+
+    test('saves a single verse once the session lasts five seconds', () async {
+      final reader = controller()..show([0]);
+      await wait(5100);
+      reader.saveProgress();
+
+      expect(progress.readAyahs(2), {1});
+    });
+
+    test('ignores a single verse in a shorter session', () async {
+      final reader = controller()..show([0]);
+      await wait(1600);
+      reader.saveProgress();
+
+      expect(progress.readAyahs(2), isEmpty);
+    });
+
+    test('ignores verses that were only skimmed past', () {
+      controller()
+        ..show([0, 1])
+        ..saveProgress();
+
+      expect(progress.readAyahs(2), isEmpty);
+    });
+
+    test('adds up the time a verse is on screen', () async {
+      final reader = controller()..show([0, 1]);
+      await wait(900);
+      reader.hide([0, 1]);
+      await wait(100);
+      reader.show([0, 1]);
+      await wait(900);
+      reader.saveProgress();
+
+      expect(progress.readAyahs(2), {1, 2});
+    });
+
+    test('reports the furthest verse when reading starts partway', () async {
+      final reader = controller()..show([49, 50]);
+      await wait(1600);
+      reader.saveProgress();
+
+      expect(reported, [51]);
+      expect(progress.resumeAyah(2), 1);
+    });
+
+    test('saves verses before the ones read earlier', () async {
+      await progress.markRead(2, {50, 51, 52, 53, 54, 55});
+      await progress.setResumeAyah(2, 1);
+
+      final reader = controller()..show([0, 1]);
+      await wait(1600);
+      reader.saveProgress();
+
+      expect(progress.readAyahs(2), {1, 2, 50, 51, 52, 53, 54, 55});
+      expect(reported, [2]);
+      expect(progress.resumeAyah(2), isNull);
+    });
+
+    test('keeps saving what is read after tapping the button', () async {
+      final reader = controller()..markAsReadUpTo(4);
+      reader.show([5, 6]);
+      await wait(1600);
+      reader.saveProgress();
+
+      expect(progress.readAyahs(2), {1, 2, 3, 4, 5, 6, 7});
+      expect(reported, [5, 7]);
+    });
+
+    test('undo takes back an automatic save, and closing keeps it that way',
+        () async {
+      await progress.markRead(2, {1});
+      await progress.setResumeAyah(2, 9);
+      final reader = controller()..show([49, 50]);
+      await wait(1600);
+      reader.saveProgress();
+      expect(progress.readAyahs(2), {1, 50, 51});
+
+      reader.undoLastSave();
+      reader.dispose();
+
+      expect(progress.readAyahs(2), {1});
+      expect(progress.resumeAyah(2), 9);
+    });
   });
 
-  test('saves a single verse once the session lasts five seconds', () async {
-    final controller = smartController()..onVerseVisibilityChanged(0, 1);
-    await Future<void>.delayed(const Duration(milliseconds: 5100));
+  group('manual', () {
+    test('marks the tapped verse and everything before it', () async {
+      await progress.markRead(2, {15, 20});
+      controller('manual')
+        ..markAsReadUpTo(9)
+        ..markAsReadUpTo(19);
 
-    controller.saveProgress();
+      expect(progress.readAyahs(2), {for (var n = 1; n <= 20; n++) n});
+      expect(reported, [10, 20]);
+    });
 
-    verify(() => storage.markSpecificAyahsAsRead(2, {1})).called(1);
+    test('undo only unmarks the last tap', () async {
+      await progress.markRead(2, {15});
+      controller('manual')
+        ..markAsReadUpTo(9)
+        ..markAsReadUpTo(19)
+        ..undoLastSave();
+
+      expect(progress.readAyahs(2), {for (var n = 1; n <= 10; n++) n, 15});
+    });
+
+    test('does not track what is on screen', () async {
+      final reader = controller('manual')..show([0, 1]);
+      await wait(1600);
+      reader.saveProgress();
+
+      expect(progress.readAyahs(2), isEmpty);
+    });
   });
 
-  test('ignores a single verse in a shorter session', () async {
-    final controller = smartController()..onVerseVisibilityChanged(0, 1);
-    await Future<void>.delayed(const Duration(milliseconds: 1600));
+  test('off saves nothing', () {
+    controller('off').markAsReadUpTo(9);
 
-    controller.saveProgress();
-
-    verifyNever(() => storage.markSpecificAyahsAsRead(any(), any()));
-  });
-
-  test('ignores verses that were only skimmed past', () {
-    smartController()
-      ..onVerseVisibilityChanged(0, 1)
-      ..onVerseVisibilityChanged(1, 1)
-      ..saveProgress();
-
-    verifyNever(() => storage.markSpecificAyahsAsRead(any(), any()));
-  });
-
-  test('reports the furthest verse when reading starts partway', () async {
-    when(() => storage.setSurahGap(any(), any())).thenAnswer((_) async {});
-    int? reported;
-    final controller = ReadingProgressController(
-      surahNumber: 2,
-      repository: ReadingProgressRepository(storage),
-      onProgressSaved: (ayah) => reported = ayah,
-      trackingMode: 'smart',
-    )
-      ..onVerseVisibilityChanged(49, 1)
-      ..onVerseVisibilityChanged(50, 1);
-    await Future<void>.delayed(const Duration(milliseconds: 1600));
-
-    controller.saveProgress();
-
-    expect(reported, 51);
-  });
-
-  test('reports the verse that was tapped in manual mode', () {
-    when(() => storage.setSurahGap(any(), any())).thenAnswer((_) async {});
-    final reported = <int>[];
-    ReadingProgressController(
-      surahNumber: 2,
-      repository: ReadingProgressRepository(storage),
-      onProgressSaved: reported.add,
-      trackingMode: 'manual',
-    )
-      ..markAsReadUpTo(9)
-      ..markAsReadUpTo(19);
-
-    expect(reported, [10, 20]);
+    expect(progress.readAyahs(2), isEmpty);
   });
 }

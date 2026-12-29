@@ -180,8 +180,12 @@ class _QuranViewState extends ConsumerState<QuranView> {
   }
 
   void _showPremiumToast(int ayahNumber) {
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
+    // The toast can outlive this reader, so Undo can't use its context or ref.
+    final messenger = ScaffoldMessenger.of(context);
+    final providers = ProviderScope.containerOf(context, listen: false);
+
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
       SnackBar(
         content: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -250,9 +254,10 @@ class _QuranViewState extends ConsumerState<QuranView> {
               ),
               TextButton(
                 onPressed: () {
-                  _progressController?.undoMarkAsRead();
-                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                  if (mounted) setState(() {});
+                  _progressController?.undoLastSave();
+                  // Rebuilds the screens that show progress.
+                  providers.invalidate(readingProgressRepositoryProvider);
+                  messenger.hideCurrentSnackBar();
                 },
                 style: TextButton.styleFrom(
                   foregroundColor: const Color(0xFF78B7C6),

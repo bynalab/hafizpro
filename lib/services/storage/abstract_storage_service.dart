@@ -32,6 +32,9 @@ abstract class IStorageService {
   Future<void> markSpecificAyahsAsRead(int surahNumber, Set<int> ayahNumbers);
   Future<void> unmarkSpecificAyahsAsRead(int surahNumber, Set<int> ayahNumbers);
 
+  /// Every completed ayah number in a Surah.
+  Set<int> getReadAyahs(int surahNumber);
+
   /// Checks if a specific ayah has been marked as completed.
   bool isAyahCompleted(int surahNumber, int ayahNumber);
 
