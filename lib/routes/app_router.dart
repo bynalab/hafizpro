@@ -11,11 +11,11 @@ import 'package:hafiz_test/features/ayah_finder/presentation/screens/ayah_finder
 import 'package:hafiz_test/features/downloads/presentation/screens/download_manager_screen.dart';
 import 'package:hafiz_test/features/home/presentation/screens/reading_insights_page.dart';
 import 'package:hafiz_test/features/takbeer/presentation/screens/takbeer_screen.dart';
-import 'package:hafiz_test/onboarding_screen.dart';
+import 'package:hafiz_test/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:hafiz_test/routes/pages/juz_reader_page.dart';
 import 'package:hafiz_test/routes/pages/quran_reader_page.dart';
 import 'package:hafiz_test/features/settings/presentation/screens/settings_screen.dart';
-import 'package:hafiz_test/splash_screen.dart';
+import 'package:hafiz_test/features/onboarding/presentation/screens/splash_screen.dart';
 import 'package:hafiz_test/features/quran/lists/presentation/screens/surah_list_screen.dart';
 import 'package:hafiz_test/features/quran/test/presentation/screens/test_by_surah.dart';
 

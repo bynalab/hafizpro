@@ -21,7 +21,7 @@ import 'package:hafiz_test/shared/widgets/juz_card.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/bookmark.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
-import 'package:hafiz_test/onboarding_screen.dart';
+import 'package:hafiz_test/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/routes/reader_navigation.dart';
 import 'package:hafiz_test/services/audio_download_service.dart';

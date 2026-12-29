@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:hafiz_test/features/home/presentation/screens/main_menu.dart';
-import 'package:hafiz_test/onboarding_screen.dart';
+import 'package:hafiz_test/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/util/app_messenger.dart';
