@@ -1,0 +1,279 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:hafiz_test/data/surah_list.dart';
+import 'package:hafiz_test/features/quran/data/quran_repository.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/quran_viewmodel.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/screens/quran_reader_screen.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/bismillah_line.dart';
+import 'package:hafiz_test/features/quran/reader/providers/reader_service_providers.dart';
+import 'package:hafiz_test/l10n/app_localizations.dart';
+import 'package:hafiz_test/model/ayah.model.dart';
+import 'package:hafiz_test/providers/audio_providers.dart';
+import 'package:hafiz_test/services/audio_center.dart';
+import 'package:hafiz_test/services/audio_services.dart';
+import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
+import 'package:hafiz_test/services/storage/shared_prefs_storage_service.dart';
+import 'package:hafiz_test/util/reading_preferences.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:visibility_detector/visibility_detector.dart';
+
+import '../../test_helper.dart';
+
+class MockQuranRepository extends Mock implements QuranRepository {}
+
+class MockAudioPlayer extends Mock implements AudioPlayer {}
+
+void main() {
+  late IStorageService storage;
+  late StreamController<int?> tracks;
+  late MockQuranRepository quran;
+  late ProviderContainer container;
+  late AudioCenter audio;
+
+  /// The playlist and track the fake player has loaded.
+  late List<AudioSource> playlist;
+  int? track;
+
+  setUpAll(() {
+    registerFallbackValue(Duration.zero);
+    GoogleFonts.config.allowRuntimeFetching = false;
+    VisibilityDetectorController.instance.updateInterval = Duration.zero;
+  });
+
+  setUp(() async {
+    await GetIt.instance.reset();
+    SharedPreferences.setMockInitialValues({});
+    storage = SharedPrefsStorageService(await SharedPreferences.getInstance());
+    tracks = StreamController<int?>.broadcast(sync: true);
+    addTearDown(tracks.close);
+    playlist = [];
+    track = null;
+
+    final player = MockAudioPlayer();
+    when(() => player.playerStateStream)
+        .thenAnswer((_) => const Stream.empty());
+    when(() => player.currentIndexStream).thenAnswer((_) => tracks.stream);
+    when(() => player.positionStream).thenAnswer((_) => const Stream.empty());
+    when(() => player.durationStream).thenAnswer((_) => const Stream.empty());
+    when(() => player.loopModeStream).thenAnswer((_) => const Stream.empty());
+    when(() => player.speedStream).thenAnswer((_) => const Stream.empty());
+    when(() => player.sequenceStateStream)
+        .thenAnswer((_) => const Stream.empty());
+    when(() => player.hasNext).thenReturn(true);
+    when(() => player.hasPrevious).thenReturn(true);
+    when(() => player.loopMode).thenReturn(LoopMode.off);
+    when(() => player.speed).thenReturn(1);
+    when(() => player.duration).thenReturn(null);
+    when(() => player.playing).thenReturn(true);
+    when(() => player.currentIndex).thenAnswer((_) => track);
+    when(() => player.sequence)
+        .thenAnswer((_) => playlist.whereType<IndexedAudioSource>().toList());
+    when(() => player.seek(any(), index: any(named: 'index')))
+        .thenAnswer((call) async {
+      track = call.namedArguments[#index] as int?;
+      tracks.add(track);
+    });
+
+    final services = MockAudioServices();
+    when(() => services.audioPlayer).thenReturn(player);
+    when(() => services.setPlaylistAudio(any())).thenAnswer((call) async {
+      playlist = call.positionalArguments.first as List<AudioSource>;
+    });
+    when(() => services.play(audioName: any(named: 'audioName')))
+        .thenAnswer((_) async {});
+
+    quran = MockQuranRepository();
+    when(() => quran.getSurah(any(), forPlayback: any(named: 'forPlayback')))
+        .thenAnswer((call) async {
+      final surah = findSurahByNumber(call.positionalArguments.first as int);
+      return surah.copyWith(
+        ayahs: [
+          for (var i = 1; i <= surah.numberOfAyahs; i++)
+            Ayah(
+              numberInSurah: i,
+              text: 'verse $i ${'word ' * 12}',
+              page: 582,
+              audio: 'https://example.com/${surah.number}/$i.mp3',
+            ),
+        ],
+      );
+    });
+
+    GetIt.instance
+      ..registerSingleton<IStorageService>(storage)
+      ..registerSingleton<AudioServices>(services);
+    container = ProviderContainer(
+      overrides: [quranRepositoryProvider.overrideWithValue(quran)],
+    );
+    addTearDown(container.dispose);
+    audio = container.read(audioCenterProvider);
+  });
+
+  tearDown(GetIt.instance.reset);
+
+  void goToTrack(int index) {
+    track = index;
+    tracks.add(index);
+  }
+
+  group('what is current', () {
+    Future<QuranViewModel> openSurah(int number) async {
+      final reader = container
+          .listen(quranReaderViewModelProvider(number), (_, __) {})
+          .read();
+      reader.initiateListeners();
+      await reader.initialize(number);
+      return reader;
+    }
+
+    void expectBismillah(QuranViewModel reader) {
+      expect(reader.isBismillahCurrentNotifier.value, isTrue);
+      expect(reader.playingIndexNotifier.value, isNull);
+    }
+
+    void expectVerse(QuranViewModel reader, int index) {
+      expect(reader.isBismillahCurrentNotifier.value, isFalse);
+      expect(reader.playingIndexNotifier.value, index);
+    }
+
+    test('the bismillah first, then the verses, and again on repeat', () async {
+      final reader = await openSurah(78);
+      expect(reader.isBismillahCurrentNotifier.value, isFalse);
+
+      await reader.togglePlayPause();
+      expectBismillah(reader);
+
+      goToTrack(1);
+      expectVerse(reader, 0);
+      goToTrack(40);
+      expectVerse(reader, 39);
+
+      goToTrack(0);
+      expectBismillah(reader);
+    });
+
+    test('opening a surah while its bismillah plays', () async {
+      await audio.toggleSurah(findSurahByNumber(78));
+
+      expectBismillah(await openSurah(78));
+    });
+
+    test('opening a surah that is still loading', () async {
+      final playing = audio.toggleSurah(findSurahByNumber(78));
+      final reader = await openSurah(78);
+      await playing;
+
+      expectBismillah(reader);
+    });
+
+    test('tapping verse 1 plays the bismillah first', () async {
+      final reader = await openSurah(78);
+
+      reader.onAyahControlPressed(0);
+      await pumpEventQueue();
+
+      expectBismillah(reader);
+    });
+
+    test('playing from a later verse skips it', () async {
+      final reader = await openSurah(78);
+
+      reader.onAyahControlPressed(20);
+      await pumpEventQueue();
+
+      expectVerse(reader, 20);
+    });
+
+    test('Al-Fatihah and At-Tawbah start at verse 1', () async {
+      for (final number in [1, 9]) {
+        final reader = await openSurah(number);
+        await reader.togglePlayPause();
+
+        expectVerse(reader, 0);
+      }
+    });
+
+    test('choosing a verse, or playing another surah, clears it', () async {
+      final reader = await openSurah(78);
+      await reader.togglePlayPause();
+      reader.playingIndexNotifier.value = 10;
+      expectVerse(reader, 10);
+
+      goToTrack(0);
+      expectBismillah(reader);
+      await audio.toggleSurah(findSurahByNumber(112));
+      expect(reader.isBismillahCurrentNotifier.value, isFalse);
+    });
+
+    test('verse 1 is current when the bismillah audio is missing', () async {
+      when(() => quran.getSurah(1)).thenThrow(Exception('offline'));
+      final reader = await openSurah(78);
+
+      await reader.togglePlayPause();
+
+      expectVerse(reader, 0);
+    });
+  });
+
+  for (final mode in QuranReaderViewMode.values) {
+    testWidgets('${mode.name} layout highlights it, and returns to it',
+        (tester) async {
+      await setQuranReaderViewModePreference(storage, mode);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: QuranView(surah: findSurahByNumber(78)),
+          ),
+        ),
+      );
+      Future<void> settle() async {
+        for (var i = 0; i < 20; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      bool isHighlighted() {
+        final box = tester.widget<DecoratedBox>(
+          find
+              .descendant(
+                of: find.byType(BismillahLine),
+                matching: find.byType(DecoratedBox),
+              )
+              .first,
+        );
+        return (box.decoration as BoxDecoration).color != null;
+      }
+
+      await settle();
+      expect(isHighlighted(), isFalse);
+
+      await audio.toggleSurah(findSurahByNumber(78));
+      await settle();
+      expect(isHighlighted(), isTrue);
+
+      goToTrack(1);
+      await settle();
+      expect(isHighlighted(), isFalse);
+
+      goToTrack(30);
+      await settle();
+      expect(find.byType(BismillahLine).hitTestable(), findsNothing);
+
+      goToTrack(0);
+      await settle();
+      expect(find.byType(BismillahLine).hitTestable(), findsOneWidget);
+      expect(isHighlighted(), isTrue);
+      expect(tester.takeException(), isNull);
+    });
+  }
+}

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +11,7 @@ import 'package:hafiz_test/features/quran/reader/presentation/reading_progress_c
 import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:hafiz_test/util/bismillah.dart';
 import 'package:hafiz_test/util/quran_arabic_display.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/bismillah_line.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_adjacent_reader_nav_bar.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
 import 'package:visibility_detector/visibility_detector.dart';
@@ -25,6 +27,7 @@ class QuranMushafPanel extends StatelessWidget {
     required this.prefs,
     required this.onPageChanged,
     required this.playingIndexNotifier,
+    this.isBismillahCurrent,
     required this.dark,
     required this.contentBottomInset,
     this.readingProgressController,
@@ -41,6 +44,9 @@ class QuranMushafPanel extends StatelessWidget {
   final ReadingPreferences prefs;
   final ValueChanged<int> onPageChanged;
   final ValueNotifier<int?> playingIndexNotifier;
+
+  /// Leave null where the audio doesn't play the bismillah.
+  final ValueListenable<bool>? isBismillahCurrent;
   final bool dark;
 
   /// Clears [BottomAudioControls] when visible; 0 when hidden (see
@@ -93,6 +99,7 @@ class QuranMushafPanel extends StatelessWidget {
                         prefs: prefs,
                         dark: dark,
                         playingIndexNotifier: playingIndexNotifier,
+                        isBismillahCurrent: isBismillahCurrent,
                         readingProgressController: readingProgressController,
                         showSurahBoundaries: showSurahBoundaries,
                       ),
@@ -288,6 +295,63 @@ class _MushafSurahBoundaryHeader extends StatelessWidget {
   }
 }
 
+/// The bismillah on a Mushaf page. Scrolls the page to it when it is recited.
+class _MushafBismillah extends StatefulWidget {
+  const _MushafBismillah({
+    required this.isCurrent,
+    required this.prefs,
+    required this.textColor,
+  });
+
+  final ValueListenable<bool>? isCurrent;
+  final ReadingPreferences prefs;
+  final Color textColor;
+
+  @override
+  State<_MushafBismillah> createState() => _MushafBismillahState();
+}
+
+class _MushafBismillahState extends State<_MushafBismillah> {
+  @override
+  void initState() {
+    super.initState();
+    widget.isCurrent?.addListener(_scrollIfCurrent);
+  }
+
+  @override
+  void didUpdateWidget(_MushafBismillah oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isCurrent == widget.isCurrent) return;
+    oldWidget.isCurrent?.removeListener(_scrollIfCurrent);
+    widget.isCurrent?.addListener(_scrollIfCurrent);
+  }
+
+  @override
+  void dispose() {
+    widget.isCurrent?.removeListener(_scrollIfCurrent);
+    super.dispose();
+  }
+
+  void _scrollIfCurrent() {
+    if (widget.isCurrent?.value != true) return;
+    Scrollable.of(context).position.ensureVisible(
+          context.findRenderObject()!,
+          alignment: 0.2,
+          duration: const Duration(milliseconds: 350),
+          curve: Curves.easeOutCubic,
+        );
+  }
+
+  @override
+  Widget build(BuildContext context) => BismillahLine(
+        isCurrent: widget.isCurrent,
+        style: _mushafArabicTextStyle(widget.prefs, widget.textColor).copyWith(
+          fontSize: 31,
+          height: 2.3,
+        ),
+      );
+}
+
 /// Continuous Arabic text for a run of verses. Highlights the current verse and
 /// scrolls the page to it.
 class _MushafAyahBlock extends StatefulWidget {
@@ -426,6 +490,7 @@ class _MushafSlicePage extends StatelessWidget {
     required this.prefs,
     required this.dark,
     required this.playingIndexNotifier,
+    required this.isBismillahCurrent,
     required this.readingProgressController,
     required this.showSurahBoundaries,
   });
@@ -435,6 +500,7 @@ class _MushafSlicePage extends StatelessWidget {
   final ReadingPreferences prefs;
   final bool dark;
   final ValueNotifier<int?> playingIndexNotifier;
+  final ValueListenable<bool>? isBismillahCurrent;
   final ReadingProgressController? readingProgressController;
   final bool showSurahBoundaries;
 
@@ -471,14 +537,10 @@ class _MushafSlicePage extends StatelessWidget {
           children.add(
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: Text(
-                Bismillah.glyph,
-                textAlign: TextAlign.center,
-                textDirection: TextDirection.rtl,
-                style: _mushafArabicTextStyle(prefs, textColor).copyWith(
-                  fontSize: 31,
-                  height: 2.3,
-                ),
+              child: _MushafBismillah(
+                isCurrent: isBismillahCurrent,
+                prefs: prefs,
+                textColor: textColor,
               ),
             ),
           );
@@ -511,14 +573,10 @@ class _MushafSlicePage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (showBismillahLine) ...[
-                Text(
-                  Bismillah.glyph,
-                  textAlign: TextAlign.center,
-                  textDirection: TextDirection.rtl,
-                  style: _mushafArabicTextStyle(prefs, textColor).copyWith(
-                    fontSize: 31,
-                    height: 2.3,
-                  ),
+                _MushafBismillah(
+                  isCurrent: isBismillahCurrent,
+                  prefs: prefs,
+                  textColor: textColor,
                 ),
                 const SizedBox(height: 10),
               ],

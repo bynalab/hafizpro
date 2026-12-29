@@ -52,7 +52,7 @@ Run in **List, Focus and Mushaf**, for a surah and for a juz.
 - [ ] **4.3 ★ Next and previous:** surah 1 has no previous, 114 has no next. The same for juz 1 and 30
 - [ ] **4.4 ★ Back:** one press returns home, even after several next or previous taps
 - [ ] **4.5 Jump to verse:** tap the title, pick a verse → it opens there
-- [ ] **4.6 Bismillah:** in List and Mushaf, shown above every surah except 1 and 9
+- [ ] **4.6 Bismillah:** in List, Focus and Mushaf, shown above every surah except 1 and 9
 - [ ] **4.7 Surah change inside a juz (juz 30):** each surah has a title, and verse numbers restart
 - [ ] **4.8 Font size and font:** smallest and largest, all three fonts → nothing is cut off
 - [ ] **4.9 Translation and transliteration:** each turns on and off, and the choice is kept
@@ -61,8 +61,8 @@ Run in **List, Focus and Mushaf**, for a surah and for a juz.
 
 ## 5. Reader: audio
 
-- [ ] **5.1 ★ Play a surah:** bismillah first (not for 1 and 9), then verse 1, and the current verse is highlighted
-- [ ] **5.2 ★ Follows along:** List scrolls to the current verse, and Focus and Mushaf turn the page
+- [ ] **5.1 ★ Play a surah:** bismillah first (not for 1 and 9), highlighted while it plays, then verse 1. After that the current verse is highlighted
+- [ ] **5.2 ★ Follows along:** List scrolls to the current verse, Focus turns the page, and Mushaf turns the page and scrolls to the verse
 - [ ] **5.3 ★ Play one verse:** its play button starts there
 - [ ] **5.4 Pause and resume:** continues from the same place
 - [ ] **5.5 Player bar:** collapses and expands, the slider moves the audio, and text isn't hidden behind it

@@ -6,10 +6,10 @@ import 'package:hafiz_test/features/quran/reader/presentation/juz_entry.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/juz_reader_view_model.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/verse_share_controller.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/ayah_card.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/bismillah_line.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_adjacent_reader_nav_bar.dart';
 import 'package:hafiz_test/features/settings/data/settings_repository.dart';
 import 'package:hafiz_test/model/bookmark.model.dart';
-import 'package:hafiz_test/util/bismillah.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
 import 'package:hafiz_test/util/tarteel_audio.dart';
@@ -73,10 +73,7 @@ class JuzAyahList extends ConsumerWidget {
             return Padding(
               key: const ValueKey('bismillah'),
               padding: const EdgeInsets.fromLTRB(18, 6, 18, 12),
-              child: Text(
-                Bismillah.glyph,
-                textAlign: TextAlign.center,
-                textDirection: TextDirection.rtl,
+              child: BismillahLine(
                 style: GoogleFonts.amiri(
                   fontSize: 24,
                   height: 2,

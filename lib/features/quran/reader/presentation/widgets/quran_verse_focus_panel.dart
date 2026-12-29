@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/features/settings/data/settings_repository.dart';
 import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
 import 'package:hafiz_test/features/bookmark/data/bookmark_repository.dart';
@@ -9,9 +11,11 @@ import 'package:hafiz_test/features/quran/reader/presentation/verse_focus_item.d
 import 'package:hafiz_test/features/quran/reader/presentation/reading_progress_controller.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/verse_share_controller.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/ayah_card.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/bismillah_line.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_adjacent_reader_nav_bar.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/core/constants/app_colors.dart';
+import 'package:hafiz_test/util/bismillah.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
 import 'package:hafiz_test/util/tarteel_audio.dart';
@@ -30,6 +34,7 @@ class QuranVerseFocusPanel extends StatelessWidget {
     required this.onPageChanged,
     required this.onControlPressed,
     required this.playingIndexNotifier,
+    this.isBismillahCurrent,
     required this.isPlayingNotifier,
     required this.audioCenter,
     required this.dark,
@@ -52,6 +57,9 @@ class QuranVerseFocusPanel extends StatelessWidget {
   final ValueChanged<int> onPageChanged;
   final void Function(int playingIndex) onControlPressed;
   final ValueNotifier<int?> playingIndexNotifier;
+
+  /// Leave null where the audio doesn't play the bismillah.
+  final ValueListenable<bool>? isBismillahCurrent;
   final ValueNotifier<bool> isPlayingNotifier;
   final AudioCenter audioCenter;
   final bool dark;
@@ -103,6 +111,7 @@ class QuranVerseFocusPanel extends StatelessWidget {
                         prefs: prefs,
                         dark: dark,
                         playingIndexNotifier: playingIndexNotifier,
+                        isBismillahCurrent: isBismillahCurrent,
                         isPlayingNotifier: isPlayingNotifier,
                         audioCenter: audioCenter,
                         onControlPressed: onControlPressed,
@@ -177,6 +186,7 @@ class _AyahFocusPage extends ConsumerWidget {
     required this.prefs,
     required this.dark,
     required this.playingIndexNotifier,
+    this.isBismillahCurrent,
     required this.isPlayingNotifier,
     required this.audioCenter,
     required this.onControlPressed,
@@ -192,6 +202,9 @@ class _AyahFocusPage extends ConsumerWidget {
   final ReadingPreferences prefs;
   final bool dark;
   final ValueNotifier<int?> playingIndexNotifier;
+
+  /// Leave null where the audio doesn't play the bismillah.
+  final ValueListenable<bool>? isBismillahCurrent;
   final ValueNotifier<bool> isPlayingNotifier;
   final AudioCenter audioCenter;
   final void Function(int playingIndex) onControlPressed;
@@ -210,6 +223,8 @@ class _AyahFocusPage extends ConsumerWidget {
     final ayah = item.ayah;
     final pi = item.playingIndex;
     final displayAyah = ayah.copyWith(text: item.displayArabic);
+    final showBismillah =
+        ayah.numberInSurah == 1 && Bismillah.shouldShow(surah.number);
 
     final isCompleted = progress.isRead(surah.number, ayah.numberInSurah);
     final isEven = pi % 2 == 0;
@@ -285,7 +300,25 @@ class _AyahFocusPage extends ConsumerWidget {
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: viewportHeight),
                   child: Center(
-                    child: card,
+                    child: showBismillah
+                        ? Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              BismillahLine(
+                                isCurrent: isBismillahCurrent,
+                                style: GoogleFonts.amiri(
+                                  fontSize: 28,
+                                  height: 2.2,
+                                  color:
+                                      dark ? Colors.white : AppColors.black500,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              card,
+                            ],
+                          )
+                        : card,
                   ),
                 ),
               ),

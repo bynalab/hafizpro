@@ -2,7 +2,7 @@
 
 What to build next, in order, with what each idea needs and what we leave out.
 
-**Status:** step 1 in progress. The flash and Mushaf scroll are done, the bismillah is next. **Last checked against the code:** 2026-12-29
+**Status:** step 1 in progress. The flash, Mushaf scroll and surah bismillah are done. The juz bismillah is next. **Last checked against the code:** 2026-12-29
 
 | Step | Verdict | Status |
 |------|---------|--------|
@@ -29,12 +29,13 @@ Test list for the whole app: [test-cases.md](test-cases.md). Small PRs, one per 
 
 ### Bismillah is highlighted while it plays
 
-The surah audio plays the bismillah first, but nothing is highlighted then. The juz audio never plays the bismillah between surahs, although the text shows it. The Focus view doesn't show it at all.
+- [x] Surah reader: highlight it while it plays, in all three layouts, instead of verse 1
+- [x] Go back to it when the surah repeats
+- [x] Opening a surah while its bismillah is playing highlights the bismillah, not verse 1
+- [x] Show it above verse 1 in the Focus view, in both readers
+- [ ] Juz reader: play it between surahs, then highlight it there too. The juz audio skips it today, although the text shows it. This shifts the verse positions in the playlist, so do it as its own PR
 
-- [ ] Highlight it and scroll to it in the List and Mushaf views while it plays
-- [ ] Show it above verse 1 in the Focus view
-- [ ] Play it between surahs in a juz. This shifts the verse positions in the playlist, so do it as its own PR
-- [ ] Opening a surah while its bismillah is playing highlights the bismillah, not verse 1
+Reciters with one file for the whole surah aren't covered: we can't tell when their bismillah ends. Checked by `test/features/quran/bismillah_test.dart`.
 
 ### No flash when opening and closing screens
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:hafiz_test/extension/quran_extension.dart';
 import 'package:hafiz_test/features/quran/data/quran_repository.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/services/audio_center.dart';
@@ -18,7 +19,14 @@ class QuranViewModel {
   QuranViewModel({
     required this.audioCenter,
     required this.quran,
-  });
+  }) {
+    // The bismillah and a verse are never current together.
+    playingIndexNotifier.addListener(() {
+      if (playingIndexNotifier.value != null) {
+        isBismillahCurrentNotifier.value = false;
+      }
+    });
+  }
 
   Surah? surah;
   bool isLoading = true;
@@ -28,8 +36,11 @@ class QuranViewModel {
 
   StreamSubscription<PlayerState>? _playerStateSub;
   StreamSubscription<int?>? _currentIndexSub;
+  bool _wasAudioLoading = false;
 
+  /// The current verse. Null while the bismillah before verse 1 is current.
   final playingIndexNotifier = ValueNotifier<int?>(null);
+  final isBismillahCurrentNotifier = ValueNotifier<bool>(false);
   final isPlayingNotifier = ValueNotifier<bool>(false);
 
   static const Set<int> _noBismillahPreSurahs = {1, 9};
@@ -56,7 +67,7 @@ class QuranViewModel {
       if (audioCenter.isCurrentSurah(surahNumber)) {
         if (audioCenter.isLoading) {
           isPlaylist = true;
-          playingIndexNotifier.value = 0;
+          _showSurahStart();
           isPlayingNotifier.value = false;
         } else {
           final seqLen = audioPlayer.sequence.length;
@@ -71,7 +82,7 @@ class QuranViewModel {
               if (mapped >= 0) {
                 playingIndexNotifier.value = mapped;
               } else {
-                playingIndexNotifier.value = 0;
+                _showBismillah();
               }
             }
           }
@@ -92,7 +103,46 @@ class QuranViewModel {
     }
   }
 
+  void _showBismillah() {
+    playingIndexNotifier.value = null;
+    isBismillahCurrentNotifier.value = true;
+  }
+
+  /// Shows what is heard first when the surah plays from its start.
+  void _showSurahStart() {
+    final startsWithBismillah =
+        shouldShowBismillah(surah?.number) && surah?.isSurahLevelAudio == false;
+    if (startsWithBismillah) {
+      _showBismillah();
+    } else {
+      playingIndexNotifier.value = 0;
+    }
+  }
+
+  void _onAudioCenterChanged() {
+    final wasLoading = _wasAudioLoading;
+    _wasAudioLoading = audioCenter.isLoading;
+
+    final number = surah?.number;
+    if (number == null || !audioCenter.isCurrentSurah(number)) {
+      isBismillahCurrentNotifier.value = false;
+      return;
+    }
+
+    // Track changes are ignored while loading, so catch up once it is done.
+    if (!wasLoading || audioCenter.isLoading) return;
+    if (audioCenter.isAtBismillah) {
+      _showBismillah();
+    } else if (isBismillahCurrentNotifier.value) {
+      // The bismillah audio wasn't available.
+      playingIndexNotifier.value = 0;
+    }
+  }
+
   void initiateListeners() {
+    _wasAudioLoading = audioCenter.isLoading;
+    audioCenter.addListener(_onAudioCenterChanged);
+
     _playerStateSub = audioPlayer.playerStateStream.listen((state) {
       final currentSurah = surah;
       if (currentSurah == null) return;
@@ -130,6 +180,7 @@ class QuranViewModel {
         if (playingIndexNotifier.value != null) {
           playingIndexNotifier.value = null;
         }
+        isBismillahCurrentNotifier.value = false;
         return;
       }
 
@@ -145,7 +196,10 @@ class QuranViewModel {
 
       if (isPlaylist) {
         final mapped = index - audioCenter.readingPlaylistIndexOffset;
-        if (mapped < 0) return;
+        if (mapped < 0) {
+          _showBismillah();
+          return;
+        }
         playingIndexNotifier.value = mapped;
         scrollToVerse(mapped);
       }
@@ -185,7 +239,7 @@ class QuranViewModel {
     );
 
     isPlaylist = true;
-    playingIndexNotifier.value = 0;
+    _showSurahStart();
 
     await audioCenter.toggleSurah(currentSurah, startIndex: 0);
   }
@@ -193,9 +247,13 @@ class QuranViewModel {
   void scrollToVerse(int? index, {bool isAnimated = true}) {
     if (index == null) return;
 
-    if (!itemScrollController.isAttached) return;
+    _scrollToRow(index + _bismillahListOffset, isAnimated: isAnimated);
+  }
 
-    final targetIndex = index + _bismillahListOffset;
+  void scrollToBismillah() => _scrollToRow(0, isAnimated: true);
+
+  void _scrollToRow(int targetIndex, {required bool isAnimated}) {
+    if (!itemScrollController.isAttached) return;
 
     if (isAnimated) {
       itemScrollController.scrollTo(
@@ -234,6 +292,7 @@ class QuranViewModel {
   }
 
   void dispose() {
+    audioCenter.removeListener(_onAudioCenterChanged);
     _playerStateSub?.cancel();
     _currentIndexSub?.cancel();
   }
