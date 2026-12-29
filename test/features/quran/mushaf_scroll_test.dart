@@ -53,6 +53,7 @@ void main() {
             ),
             onPageChanged: (_) {},
             playingIndexNotifier: current,
+            currentBismillah: ValueNotifier(null),
             dark: false,
             contentBottomInset: 0,
             showSurahBoundaries: showSurahBoundaries,

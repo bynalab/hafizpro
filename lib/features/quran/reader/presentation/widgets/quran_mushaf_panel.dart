@@ -27,7 +27,7 @@ class QuranMushafPanel extends StatelessWidget {
     required this.prefs,
     required this.onPageChanged,
     required this.playingIndexNotifier,
-    this.isBismillahCurrent,
+    required this.currentBismillah,
     required this.dark,
     required this.contentBottomInset,
     this.readingProgressController,
@@ -45,8 +45,8 @@ class QuranMushafPanel extends StatelessWidget {
   final ValueChanged<int> onPageChanged;
   final ValueNotifier<int?> playingIndexNotifier;
 
-  /// Leave null where the audio doesn't play the bismillah.
-  final ValueListenable<bool>? isBismillahCurrent;
+  /// The verse that the bismillah being recited comes before.
+  final ValueListenable<int?> currentBismillah;
   final bool dark;
 
   /// Clears [BottomAudioControls] when visible; 0 when hidden (see
@@ -99,7 +99,7 @@ class QuranMushafPanel extends StatelessWidget {
                         prefs: prefs,
                         dark: dark,
                         playingIndexNotifier: playingIndexNotifier,
-                        isBismillahCurrent: isBismillahCurrent,
+                        currentBismillah: currentBismillah,
                         readingProgressController: readingProgressController,
                         showSurahBoundaries: showSurahBoundaries,
                       ),
@@ -298,12 +298,14 @@ class _MushafSurahBoundaryHeader extends StatelessWidget {
 /// The bismillah on a Mushaf page. Scrolls the page to it when it is recited.
 class _MushafBismillah extends StatefulWidget {
   const _MushafBismillah({
-    required this.isCurrent,
+    required this.verseIndex,
+    required this.current,
     required this.prefs,
     required this.textColor,
   });
 
-  final ValueListenable<bool>? isCurrent;
+  final int verseIndex;
+  final ValueListenable<int?> current;
   final ReadingPreferences prefs;
   final Color textColor;
 
@@ -315,41 +317,62 @@ class _MushafBismillahState extends State<_MushafBismillah> {
   @override
   void initState() {
     super.initState();
-    widget.isCurrent?.addListener(_scrollIfCurrent);
+    widget.current.addListener(_scrollAfterLayout);
+    _scrollAfterLayout();
   }
 
   @override
   void didUpdateWidget(_MushafBismillah oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.isCurrent == widget.isCurrent) return;
-    oldWidget.isCurrent?.removeListener(_scrollIfCurrent);
-    widget.isCurrent?.addListener(_scrollIfCurrent);
+    if (oldWidget.current == widget.current) return;
+    oldWidget.current.removeListener(_scrollAfterLayout);
+    widget.current.addListener(_scrollAfterLayout);
   }
 
   @override
   void dispose() {
-    widget.isCurrent?.removeListener(_scrollIfCurrent);
+    widget.current.removeListener(_scrollAfterLayout);
     super.dispose();
   }
 
-  void _scrollIfCurrent() {
-    if (widget.isCurrent?.value != true) return;
-    Scrollable.of(context).position.ensureVisible(
-          context.findRenderObject()!,
-          alignment: 0.2,
-          duration: const Duration(milliseconds: 350),
-          curve: Curves.easeOutCubic,
-        );
+  void _scrollAfterLayout() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || widget.current.value != widget.verseIndex) return;
+      _scrollPageTo(context, context.findRenderObject()!);
+    });
   }
 
   @override
   Widget build(BuildContext context) => BismillahLine(
-        isCurrent: widget.isCurrent,
+        verseIndex: widget.verseIndex,
+        current: widget.current,
         style: _mushafArabicTextStyle(widget.prefs, widget.textColor).copyWith(
           fontSize: 31,
           height: 2.3,
         ),
       );
+}
+
+/// Scrolls the Mushaf page to [target], or to [rect] inside it. Does nothing
+/// when that is already fully visible.
+void _scrollPageTo(BuildContext context, RenderObject target, {Rect? rect}) {
+  final viewport = RenderAbstractViewport.of(target);
+  double offsetFor(double alignment) =>
+      viewport.getOffsetToReveal(target, alignment, rect: rect).offset;
+
+  final position = Scrollable.of(context).position;
+  final atTop = offsetFor(0);
+  final atBottom = offsetFor(1);
+  if (position.pixels >= atBottom && position.pixels <= atTop) return;
+
+  // Leaves some earlier text above it. A verse taller than the screen starts
+  // at the top.
+  final offset = math.min(offsetFor(0.2), atTop);
+  position.animateTo(
+    offset.clamp(position.minScrollExtent, position.maxScrollExtent),
+    duration: const Duration(milliseconds: 350),
+    curve: Curves.easeOutCubic,
+  );
 }
 
 /// Continuous Arabic text for a run of verses. Highlights the current verse and
@@ -420,25 +443,7 @@ class _MushafAyahBlockState extends State<_MushafAyahBlock> {
         .map((box) => box.toRect())
         .reduce((all, box) => all.expandToInclude(box));
 
-    final viewport = RenderAbstractViewport.of(text);
-    double offsetFor(double alignment) =>
-        viewport.getOffsetToReveal(text, alignment, rect: verse).offset;
-
-    final position = Scrollable.of(context).position;
-    final verseAtTop = offsetFor(0);
-    final verseAtBottom = offsetFor(1);
-    final isFullyVisible =
-        position.pixels >= verseAtBottom && position.pixels <= verseAtTop;
-    if (isFullyVisible) return;
-
-    // Leaves some earlier text above it. A verse taller than the screen starts
-    // at the top.
-    final target = math.min(offsetFor(0.2), verseAtTop);
-    position.animateTo(
-      target.clamp(position.minScrollExtent, position.maxScrollExtent),
-      duration: const Duration(milliseconds: 350),
-      curve: Curves.easeOutCubic,
-    );
+    _scrollPageTo(context, text, rect: verse);
   }
 
   RenderEditable? _findEditable(RenderObject? object) {
@@ -490,7 +495,7 @@ class _MushafSlicePage extends StatelessWidget {
     required this.prefs,
     required this.dark,
     required this.playingIndexNotifier,
-    required this.isBismillahCurrent,
+    required this.currentBismillah,
     required this.readingProgressController,
     required this.showSurahBoundaries,
   });
@@ -500,7 +505,7 @@ class _MushafSlicePage extends StatelessWidget {
   final ReadingPreferences prefs;
   final bool dark;
   final ValueNotifier<int?> playingIndexNotifier;
-  final ValueListenable<bool>? isBismillahCurrent;
+  final ValueListenable<int?> currentBismillah;
   final ReadingProgressController? readingProgressController;
   final bool showSurahBoundaries;
 
@@ -538,7 +543,8 @@ class _MushafSlicePage extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: _MushafBismillah(
-                isCurrent: isBismillahCurrent,
+                verseIndex: line.playingIndex,
+                current: currentBismillah,
                 prefs: prefs,
                 textColor: textColor,
               ),
@@ -574,7 +580,8 @@ class _MushafSlicePage extends StatelessWidget {
             children: [
               if (showBismillahLine) ...[
                 _MushafBismillah(
-                  isCurrent: isBismillahCurrent,
+                  verseIndex: lines[slice.ayahIndices.first].playingIndex,
+                  current: currentBismillah,
                   prefs: prefs,
                   textColor: textColor,
                 ),

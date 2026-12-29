@@ -23,7 +23,7 @@ class QuranViewModel {
     // The bismillah and a verse are never current together.
     playingIndexNotifier.addListener(() {
       if (playingIndexNotifier.value != null) {
-        isBismillahCurrentNotifier.value = false;
+        currentBismillahNotifier.value = null;
       }
     });
   }
@@ -40,7 +40,9 @@ class QuranViewModel {
 
   /// The current verse. Null while the bismillah before verse 1 is current.
   final playingIndexNotifier = ValueNotifier<int?>(null);
-  final isBismillahCurrentNotifier = ValueNotifier<bool>(false);
+
+  /// 0 while the bismillah before verse 1 is current, otherwise null.
+  final currentBismillahNotifier = ValueNotifier<int?>(null);
   final isPlayingNotifier = ValueNotifier<bool>(false);
 
   static const Set<int> _noBismillahPreSurahs = {1, 9};
@@ -105,7 +107,7 @@ class QuranViewModel {
 
   void _showBismillah() {
     playingIndexNotifier.value = null;
-    isBismillahCurrentNotifier.value = true;
+    currentBismillahNotifier.value = 0;
   }
 
   /// Shows what is heard first when the surah plays from its start.
@@ -125,7 +127,7 @@ class QuranViewModel {
 
     final number = surah?.number;
     if (number == null || !audioCenter.isCurrentSurah(number)) {
-      isBismillahCurrentNotifier.value = false;
+      currentBismillahNotifier.value = null;
       return;
     }
 
@@ -133,7 +135,7 @@ class QuranViewModel {
     if (!wasLoading || audioCenter.isLoading) return;
     if (audioCenter.isAtBismillah) {
       _showBismillah();
-    } else if (isBismillahCurrentNotifier.value) {
+    } else if (currentBismillahNotifier.value != null) {
       // The bismillah audio wasn't available.
       playingIndexNotifier.value = 0;
     }
@@ -180,7 +182,7 @@ class QuranViewModel {
         if (playingIndexNotifier.value != null) {
           playingIndexNotifier.value = null;
         }
-        isBismillahCurrentNotifier.value = false;
+        currentBismillahNotifier.value = null;
         return;
       }
 

@@ -16,7 +16,10 @@ class JuzSurahTitle extends JuzEntry {
 }
 
 class JuzBismillah extends JuzEntry {
-  const JuzBismillah();
+  const JuzBismillah({required this.verseIndex});
+
+  /// The verse it comes before.
+  final int verseIndex;
 }
 
 class JuzAyah extends JuzEntry {
@@ -52,7 +55,7 @@ List<JuzEntry> buildJuzEntries(JuzModel juz, List<Surah> surahs) {
     final showBismillah = first == 1 && Bismillah.shouldShow(range.surahNumber);
 
     entries.add(JuzSurahTitle(surah.englishName));
-    if (showBismillah) entries.add(const JuzBismillah());
+    if (showBismillah) entries.add(JuzBismillah(verseIndex: index));
 
     for (final ayah in surah.ayahs.sublist(first - 1, last)) {
       final isFirstVerse = ayah == surah.ayahs.first;

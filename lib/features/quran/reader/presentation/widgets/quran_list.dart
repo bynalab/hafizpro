@@ -28,7 +28,7 @@ class QuranAyahList extends ConsumerWidget {
   final Surah surah;
   final bool showBismillah;
   final ValueNotifier<int?> playingIndexNotifier;
-  final ValueListenable<bool> isBismillahCurrent;
+  final ValueListenable<int?> currentBismillah;
   final ValueNotifier<bool> isPlayingNotifier;
   final ItemScrollController scrollController;
   final ItemPositionsListener itemPositionsListener;
@@ -47,7 +47,7 @@ class QuranAyahList extends ConsumerWidget {
     required this.surah,
     required this.showBismillah,
     required this.playingIndexNotifier,
-    required this.isBismillahCurrent,
+    required this.currentBismillah,
     required this.isPlayingNotifier,
     required this.audioCenter,
     required this.scrollController,
@@ -106,7 +106,8 @@ class QuranAyahList extends ConsumerWidget {
               key: const ValueKey('bismillah'),
               padding: const EdgeInsets.fromLTRB(18, 6, 18, 12),
               child: BismillahLine(
-                isCurrent: isBismillahCurrent,
+                verseIndex: 0,
+                current: currentBismillah,
                 style: GoogleFonts.amiri(
                   fontSize: 24,
                   height: 2,
