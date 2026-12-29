@@ -1,7 +1,8 @@
 import 'dart:math';
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hafiz_test/main_menu/reading_insights_page.dart';
+import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/util/util.dart';
 
 class QuranProgressCard extends StatelessWidget {
@@ -20,10 +21,7 @@ class QuranProgressCard extends StatelessWidget {
 
     return InkWell(
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const ReadingInsightsPage()),
-        );
+        context.pushRoute(const ReadingInsightsRoute());
       },
       borderRadius: BorderRadius.circular(16),
       child: Container(

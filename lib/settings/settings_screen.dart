@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hafiz_test/providers/audio_providers.dart';
@@ -17,7 +18,7 @@ import 'package:hafiz_test/settings/widgets/settings_tile.dart';
 import 'package:hafiz_test/settings/sheets/translation_picker_sheet.dart';
 import 'package:hafiz_test/model/translation.model.dart';
 import 'package:hafiz_test/services/quran_db.dart';
-import 'package:hafiz_test/main_menu/download_manager_screen.dart';
+import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 import 'package:hafiz_test/util/locale_notifier.dart';
@@ -25,6 +26,7 @@ import 'package:hafiz_test/widget/app_switch.dart';
 import 'package:hafiz_test/widget/quran_loader.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+@RoutePage()
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
@@ -394,11 +396,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       color: isDark ? Colors.white : const Color(0xFF111827),
                     ),
                     onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => const DownloadManagerScreen(),
-                        ),
-                      );
+                      context.pushRoute(const DownloadManagerRoute());
                     },
                   ),
                   const SizedBox(height: 10),

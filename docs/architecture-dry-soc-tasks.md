@@ -2,33 +2,30 @@
 
 Aligning the codebase with [code-style-guide.md](../code-style-guide.md) in small steps.
 
-**Last checked against the code:** 2026-12-29, branch `feature/architecture-riverpod-reader`
+**Last checked against the code:** 2026-12-29, branch `dev`
 
 | Step | Status |
 |------|--------|
-| 1. Ship the current branch | **Now** |
-| 2. Routes for the remaining screens | Next |
+| 1. Ship the reader branch | Done |
+| 2. Finish the routes | **Now** |
 | 3. Feature folders | Later |
 | 4. `core/` and `shared/` folders | Later |
 | 5. Repositories | Later |
-| Riverpod readers, shared reader code, auto_route pilot | Code done, waiting on step 1 |
 
 ---
 
-## 1. Now: ship the current branch
-
-Do these in order. Step 2 work can start on branches stacked on this one.
+## 1. Done: ship the reader branch
 
 - [x] **Device QA** (checklist below), passed 2026-12-29
 - [x] **Format the code** so the CI format check passes
 - [x] **Fix the style guides** so they describe `auto_route`
 - [x] **Reading-progress rule:** in smart mode, sessions of 1–2 verses count. A verse needs 1.5 seconds on screen, and the session needs 2 verses or 5 seconds
 - [x] **Commit and open a PR into `dev`:** [#71](https://github.com/bynalab/hafizpro/pull/71)
-- [ ] **Merge into `dev`** after device QA. GitHub CI is blocked by account billing, so run `dart format .`, `flutter analyze` and `flutter test` locally until that's fixed
+- [x] **Merge into `dev`**, 2026-12-29
+
+GitHub CI is blocked by account billing, so run `dart format .`, `flutter analyze` and `flutter test` locally until that's fixed
 
 ### Device QA
-
-The earlier reader QA was done before the readers moved to the shared widgets, `JuzReaderViewModel` and auto_route, so it needs repeating.
 
 Navigation:
 
@@ -50,28 +47,25 @@ Reader:
 
 ---
 
-## 2. Next: routes for the remaining screens
+## 2. Now: finish the routes
 
-Readers, splash, onboarding, home, bookmarks and the test screens use auto_route. The unticked screens still open with `Navigator` + `MaterialPageRoute`. One group per PR:
+Every screen now opens with auto_route:
 
-- [x] **Bookmarks** (branch `feature/bookmarks-route`, stacked on the step 1 PR). The dashboard now refreshes when you come back from an auto_route screen
-- [x] **Tests:** test by surah, test by juz, surah list, juz list, ayah finder (branch `feature/test-routes`, stacked on the bookmarks PR)
-- [ ] **Settings and downloads**, including the links in `lib/util/app_messenger.dart`
-- [ ] **Adhkar:** list and detail
-- [ ] **Reading insights and Takbeer**
+- [x] **Bookmarks** ([#72](https://github.com/bynalab/hafizpro/pull/72)). The dashboard now refreshes when you come back from an auto_route screen
+- [x] **Tests:** test by surah, test by juz, surah list, juz list, ayah finder ([#73](https://github.com/bynalab/hafizpro/pull/73))
+- [x] **Settings and downloads**, including the links in `lib/util/app_messenger.dart` (branch `feature/settings-routes`)
+- [x] **Adhkar:** list and detail (same branch)
+- [x] **Reading insights and Takbeer** (same branch). `TakbeerCard` stays commented out on the dashboard until Eid
+- [x] **Deleted unused widgets:** `LastReadCard`, `SurahListWidget`, `JuzListWidget`, `TestMenuCard`, `SearchableDropdown`, `LinkButton`
 
-Then:
+Still to do:
 
 - [ ] One entry point for "open surah/ayah" from deep links and last read
+- [ ] Remove the `read` mode of `SurahListScreen` if it isn't planned; nothing uses it
+- [ ] Remove `ShowCase` and the `showcaseview` package if the guided tour isn't planned; nothing uses them
 - [ ] Optional: route guard for onboarding
 
 Dialogs and bottom sheets stay on `Navigator`.
-
-**Clean up first**, so unused code isn't migrated. Nothing in `lib` uses these; confirm they aren't planned before deleting:
-
-- [ ] `LastReadCard`, `SurahListWidget`, `JuzListWidget`, `TestMenuCard`, `SearchableDropdown`, `LinkButton`
-- [ ] The `read` mode of `SurahListScreen`
-- [ ] `TakbeerCard` is commented out on the dashboard: keep it if it's seasonal
 
 ---
 
@@ -111,7 +105,7 @@ Moves only, no behaviour change.
 
 ## Done
 
-Checked in the code. `flutter analyze` is clean and all 62 tests pass. Not merged yet.
+Checked in the code. Merged into `dev`.
 
 **Riverpod readers**
 

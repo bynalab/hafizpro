@@ -1,10 +1,10 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/main_menu/widgets.dart';
+import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/util/app_colors.dart';
-import 'package:hafiz_test/adhkar/adhkar_list_page.dart';
-import 'package:adhkar/adhkar.dart';
 import 'package:hafiz_test/adhkar/adhkar_service.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
@@ -104,40 +104,37 @@ class AdhkarHomePage extends StatelessWidget {
                       title: context.l10n.adhkarCategoryMorning,
                       imagePath: 'assets/img/morning_adhkar.webp',
                       isDark: isDark,
-                      onTap: () {
-                        final adhkar = AdhkarService.getMorningEvening();
-                        _navToDetail(context, adhkar);
-                      },
+                      onTap: () => _openList(
+                        context,
+                        AdhkarService.idMorningEvening,
+                      ),
                     ),
                     _AdhkarCard(
                       title: context.l10n.adhkarCategoryEvening,
                       imagePath: 'assets/img/evening_adhkar.webp',
                       isDark: isDark,
-                      onTap: () {
-                        final adhkar = AdhkarService.getMorningEvening();
-                        _navToDetail(context, adhkar);
-                      },
+                      onTap: () => _openList(
+                        context,
+                        AdhkarService.idMorningEvening,
+                      ),
                     ),
                     _AdhkarCard(
                       title: context.l10n.adhkarCategoryBeforeSleeping,
                       imagePath: 'assets/img/sleep_adhkar.webp',
                       isDark: isDark,
-                      onTap: () {
-                        final adhkar = AdhkarService.getBeforeSleeping(
-                          fallbackTitle:
-                              context.l10n.adhkarCategoryBeforeSleeping,
-                        );
-                        _navToDetail(context, adhkar);
-                      },
+                      onTap: () => _openList(
+                        context,
+                        AdhkarService.idBeforeSleeping,
+                      ),
                     ),
                     _AdhkarCard(
                       title: context.l10n.adhkarCategoryWakingUp,
                       imagePath: 'assets/img/wake_adhkar.webp',
                       isDark: isDark,
-                      onTap: () {
-                        final adhkar = AdhkarService.getWakingUp();
-                        _navToDetail(context, adhkar);
-                      },
+                      onTap: () => _openList(
+                        context,
+                        AdhkarService.idWakingUp,
+                      ),
                     ),
                   ],
                 ),
@@ -149,11 +146,8 @@ class AdhkarHomePage extends StatelessWidget {
     );
   }
 
-  void _navToDetail(BuildContext context, Adhkar adhkar) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => AdhkarListPage(adhkarCategory: adhkar)),
-    );
+  void _openList(BuildContext context, String adhkarId) {
+    context.pushRoute(AdhkarListRoute(adhkarId: adhkarId));
   }
 }
 

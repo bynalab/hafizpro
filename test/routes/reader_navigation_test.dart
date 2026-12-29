@@ -2,9 +2,13 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hafiz_test/adhkar/adhkar_detail_page.dart';
+import 'package:hafiz_test/adhkar/adhkar_list_page.dart';
+import 'package:hafiz_test/adhkar/adhkar_service.dart';
 import 'package:hafiz_test/bookmark/bookmarks_page.dart';
 import 'package:hafiz_test/data/juz_list.dart';
 import 'package:hafiz_test/data/surah_list.dart';
@@ -20,21 +24,35 @@ import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/onboarding_screen.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/routes/reader_navigation.dart';
+import 'package:hafiz_test/services/audio_download_service.dart';
 import 'package:hafiz_test/services/audio_services.dart';
 import 'package:hafiz_test/services/ayah.services.dart';
+import 'package:hafiz_test/services/notification_service.dart';
 import 'package:hafiz_test/services/recitation_verification_service.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/services/surah.services.dart';
+import 'package:hafiz_test/services/surah_source.dart';
+import 'package:hafiz_test/services/tarteel_audio_resolver.dart';
 import 'package:hafiz_test/surah/test_by_surah.dart';
+import 'package:hafiz_test/util/app_messenger.dart';
 import 'package:hafiz_test/util/theme_controller.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../test_helper.dart';
 
 class MockSurahServices extends Mock implements SurahServices {}
 
 class MockAyahServices extends Mock implements AyahServices {}
+
+class MockNotificationService extends Mock implements NotificationService {}
+
+class MockAudioDownloadService extends Mock implements AudioDownloadService {}
+
+class FakeTarteelSelection extends Fake implements TarteelSelection {}
+
+class MockSurahSource extends Mock implements SurahSource {}
 
 void main() {
   late AudioPlayer audioPlayer;
@@ -78,7 +96,7 @@ void main() {
     getIt.registerSingleton<RecitationVerificationService>(
       RecitationVerificationService(),
     );
-    router = AppRouter();
+    router = AppRouter(navigatorKey: appNavigatorKey);
   });
 
   tearDown(() async {
@@ -352,5 +370,162 @@ void main() {
     await router.maybePop();
     await settle(tester);
     expect(find.text('Verse 9'), findsOneWidget);
+  });
+
+  group('adhkar', () {
+    setUp(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+        const MethodChannel('flutter_tts'),
+        (_) async => 1,
+      );
+    });
+
+    for (final (card, title) in [
+      ('Morning', 'morning and evening'),
+      ('Before sleeping', 'before sleeping'),
+      ('Waking up', 'waking up'),
+    ]) {
+      testWidgets('$card opens its own list and verse, back returns home',
+          (tester) async {
+        // Phone-sized, with smaller text because the test font is extra wide.
+        tester.view.physicalSize = const Size(430, 932);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = 0.6;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+        await openHome(tester);
+        await tester.tap(find.byIcon(Icons.spa_outlined));
+        await settle(tester);
+
+        await tester.ensureVisible(find.text(card));
+        await tester.tap(find.text(card));
+        await settle(tester);
+        final list = tester.widget<AdhkarListPage>(find.byType(AdhkarListPage));
+        final adhkar = AdhkarService.getById(list.adhkarId);
+        expect(adhkar.title.toLowerCase(), contains(title));
+        expect(find.text(adhkar.title), findsOneWidget);
+
+        await tester.tap(find.text('2'));
+        await settle(tester);
+        final detail =
+            tester.widget<AdhkarDetailPage>(find.byType(AdhkarDetailPage));
+        expect(detail.adhkarId, list.adhkarId);
+        expect(detail.initialIndex, 1);
+
+        await router.maybePop();
+        await settle(tester);
+        expect(router.current.name, AdhkarListRoute.name);
+
+        await router.maybePop();
+        await settle(tester);
+        expect(router.current.name, MainMenuRoute.name);
+        expect(find.text(card), findsOneWidget);
+      });
+    }
+  });
+
+  testWidgets('dashboard shows cleared progress after leaving insights',
+      (tester) async {
+    final storage = GetIt.instance<IStorageService>() as MockIStorageService;
+    var read = 7;
+    when(() => storage.getProgressTrackingMode()).thenReturn('smart');
+    when(() => storage.getCompletionPercentage()).thenReturn(0);
+    when(() => storage.getCompletedSurahsCount()).thenReturn(0);
+    when(() => storage.getSurahReadCount(any())).thenReturn(0);
+    when(() => storage.getTotalReadCount()).thenAnswer((_) => read);
+    when(() => storage.clearAllProgress()).thenAnswer((_) async => read = 0);
+    await openHome(tester);
+
+    await tester.tap(find.textContaining('7 of'));
+    await settle(tester);
+    expect(router.current.name, ReadingInsightsRoute.name);
+    await tester.tap(find.byIcon(Icons.delete_sweep_rounded));
+    await settle(tester);
+    await tester.tap(find.text('Reset All'));
+    await settle(tester);
+
+    await router.maybePop();
+    await settle(tester);
+    expect(router.current.name, MainMenuRoute.name);
+    expect(find.textContaining('0 of'), findsOneWidget);
+  });
+
+  group('settings and downloads', () {
+    setUp(() {
+      final getIt = GetIt.instance;
+      final storage = getIt<IStorageService>() as MockIStorageService;
+      when(() => storage.getReciterId()).thenReturn('ar.alafasy');
+      when(() => storage.getBool('keep_screen_awake')).thenReturn(false);
+      when(() => storage.setString(any(), any())).thenAnswer((_) async => true);
+      PackageInfo.setMockInitialValues(
+        appName: 'Hafiz Pro',
+        packageName: 'test',
+        version: '1.0.0',
+        buildNumber: '1',
+        buildSignature: '',
+      );
+
+      final downloads = MockAudioDownloadService();
+      when(() => downloads.downloadProgress).thenReturn(ValueNotifier({}));
+      when(() => downloads.completedDownloads).thenReturn(ValueNotifier({}));
+      registerFallbackValue(FakeTarteelSelection());
+      registerFallbackValue(Surah());
+      when(() => downloads.isSurahDownloaded(any(), any(), any(), any()))
+          .thenAnswer((_) async => false);
+      getIt.registerSingleton<AudioDownloadService>(downloads);
+      getIt.registerSingleton<NotificationService>(MockNotificationService());
+      getIt.registerSingleton<SurahSource>(MockSurahSource());
+    });
+
+    testWidgets('back from downloads returns to settings, then home',
+        (tester) async {
+      await openHome(tester);
+
+      await tester.tap(find.byIcon(Icons.settings).first);
+      await settle(tester);
+      expect(router.current.name, SettingsRoute.name);
+
+      await tester.ensureVisible(find.text('Audio Downloads'));
+      await tester.tap(find.text('Audio Downloads'));
+      await settle(tester);
+      expect(router.current.name, DownloadManagerRoute.name);
+
+      await router.maybePop();
+      await settle(tester);
+      expect(router.current.name, SettingsRoute.name);
+
+      await router.maybePop();
+      await settle(tester);
+      expect(router.current.name, MainMenuRoute.name);
+    });
+
+    for (final (name, show, button) in [
+      ('offline sheet', AppMessenger.showOfflineAudioDialog, 'Go to Downloads'),
+      (
+        'downloads prompt',
+        AppMessenger.showOfflineOnboardingPrompt,
+        'Manage Downloads',
+      ),
+    ]) {
+      testWidgets('$name closes and opens downloads, back returns home',
+          (tester) async {
+        await openHome(tester);
+        show();
+        await settle(tester);
+
+        await tester.ensureVisible(find.text(button));
+        await tester.tap(find.text(button));
+        await settle(tester);
+        expect(find.text(button), findsNothing);
+        expect(router.current.name, DownloadManagerRoute.name);
+
+        await router.maybePop();
+        await settle(tester);
+        expect(router.current.name, MainMenuRoute.name);
+        expect(find.text(button), findsNothing);
+      });
+    }
   });
 }

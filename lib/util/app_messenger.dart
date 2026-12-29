@@ -1,7 +1,8 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
-import 'package:hafiz_test/main_menu/download_manager_screen.dart';
+import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
 final GlobalKey<ScaffoldMessengerState> appScaffoldMessengerKey =
@@ -326,14 +327,9 @@ class AppMessenger {
                           elevation: 0,
                         ),
                         onPressed: () {
-                          final navigator = Navigator.of(context);
-                          navigator.pop();
-                          navigator.push(
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  const DownloadManagerScreen(),
-                            ),
-                          );
+                          final router = context.router;
+                          Navigator.of(context).pop();
+                          router.push(const DownloadManagerRoute());
                         },
                         child: const Text(
                           'Go to Downloads',
@@ -548,13 +544,9 @@ class AppMessenger {
                         ),
                       ),
                       onPressed: () {
-                        final navigator = Navigator.of(context);
-                        navigator.pop();
-                        navigator.push(
-                          MaterialPageRoute(
-                            builder: (context) => const DownloadManagerScreen(),
-                          ),
-                        );
+                        final router = context.router;
+                        Navigator.of(context).pop();
+                        router.push(const DownloadManagerRoute());
                       },
                       child: const Text(
                         'Manage Downloads',
