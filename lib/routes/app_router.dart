@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:hafiz_test/features/adhkar/presentation/screens/adhkar_detail_page.dart';
 import 'package:hafiz_test/features/adhkar/presentation/screens/adhkar_list_page.dart';
 import 'package:hafiz_test/features/bookmark/presentation/screens/bookmarks_page.dart';
-import 'package:hafiz_test/juz/juz_list_screen.dart';
-import 'package:hafiz_test/juz/test_by_juz.dart';
+import 'package:hafiz_test/features/quran/lists/presentation/screens/juz_list_screen.dart';
+import 'package:hafiz_test/features/quran/test/presentation/screens/test_by_juz.dart';
 import 'package:hafiz_test/features/home/presentation/screens/main_menu.dart';
 import 'package:hafiz_test/features/ayah_finder/presentation/screens/ayah_finder_page.dart';
 import 'package:hafiz_test/features/downloads/presentation/screens/download_manager_screen.dart';
@@ -16,8 +16,8 @@ import 'package:hafiz_test/routes/pages/juz_reader_page.dart';
 import 'package:hafiz_test/routes/pages/quran_reader_page.dart';
 import 'package:hafiz_test/features/settings/presentation/screens/settings_screen.dart';
 import 'package:hafiz_test/splash_screen.dart';
-import 'package:hafiz_test/surah/surah_list_screen.dart';
-import 'package:hafiz_test/surah/test_by_surah.dart';
+import 'package:hafiz_test/features/quran/lists/presentation/screens/surah_list_screen.dart';
+import 'package:hafiz_test/features/quran/test/presentation/screens/test_by_surah.dart';
 
 part 'app_router.gr.dart';
 

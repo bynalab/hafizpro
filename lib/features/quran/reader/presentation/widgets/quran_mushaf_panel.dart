@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/model/surah.model.dart';
-import 'package:hafiz_test/quran/focus_read/mushaf_surah_layout.dart';
-import 'package:hafiz_test/quran/reading_progress_controller.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/mushaf_surah_layout.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/reading_progress_controller.dart';
 import 'package:hafiz_test/util/app_colors.dart';
 import 'package:hafiz_test/util/bismillah.dart';
 import 'package:hafiz_test/util/quran_arabic_display.dart';
-import 'package:hafiz_test/quran/widgets/quran_adjacent_reader_nav_bar.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_adjacent_reader_nav_bar.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 

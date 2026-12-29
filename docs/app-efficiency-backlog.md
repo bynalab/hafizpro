@@ -82,7 +82,7 @@ Work items to reduce RAM usage, improve cold-start UX after OS kills, and keep p
 ## References in this repo (starting points)
 
 - `lib/main.dart` — `WidgetsBindingObserver` / lifecycle (analytics only today).
-- `lib/quran/quran_list.dart` — long list of ayahs.
+- `lib/features/quran/reader/presentation/widgets/quran_list.dart` — long list of ayahs.
 - `lib/services/audio_center.dart` — central audio ownership.
 - `lib/quran/quran_view.dart` — read screen composition.
 

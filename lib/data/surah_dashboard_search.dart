@@ -1,5 +1,5 @@
 import 'package:hafiz_test/model/surah.model.dart';
-import 'package:hafiz_test/quran/quran_surah_ayah_reference.dart';
+import 'package:hafiz_test/data/quran_surah_ayah_reference.dart';
 
 import 'surah_list.dart';
 

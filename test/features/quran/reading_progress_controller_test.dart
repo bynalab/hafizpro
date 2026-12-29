@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hafiz_test/quran/reading_progress_controller.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/reading_progress_controller.dart';
 import 'package:mocktail/mocktail.dart';
 
-import '../test_helper.dart';
+import '../../test_helper.dart';
 
 void main() {
   late MockIStorageService storage;
