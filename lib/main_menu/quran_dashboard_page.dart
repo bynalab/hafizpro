@@ -490,29 +490,7 @@ class _ContinueReadingCard extends StatelessWidget {
           ),
         ),
       ),
-      onTap: () {
-        if (isJuzContext) {
-          final juz = findJuzByNumber(bookmark!.juzNumber!);
-          // We need an "initialAyahIndex" for JuzView.
-          // Since we save the bookmark which includes the ayah, we can calculate its index in the juz.
-          // For now, let's just use 0 if not easily available, but better to implement the logic.
-
-          // Actually, we can calculate the global ayah index in the juz if we have the surah and ayah.
-          // But a simpler way is to pass the surah/ayah to JuzView and let it find the index.
-          // However, my updated JuzView expects initialAyahIndex.
-
-          context.pushJuzReader(
-            juz,
-            initialSurahNumber: surah.number,
-            initialAyahNumber: ayah.numberInSurah,
-          );
-        } else {
-          context.pushSurahReader(
-            surah,
-            initialAyahNumber: ayah.numberInSurah,
-          );
-        }
-      },
+      onTap: () => context.pushBookmark(bookmark!),
       right: Image.asset(
         'assets/img/open_book_glass_icon.png',
         width: 64,

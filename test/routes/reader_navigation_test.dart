@@ -242,6 +242,57 @@ void main() {
     expect(router.current.name, MainMenuRoute.name);
   });
 
+  testWidgets('a juz bookmark opens the juz reader at its verse',
+      (tester) async {
+    final storage = GetIt.instance<IStorageService>() as MockIStorageService;
+    when(() => storage.getBookmarks()).thenReturn([
+      Bookmark(
+        surah: findSurahByNumber(114),
+        ayah: Ayah(numberInSurah: 2),
+        juzNumber: 30,
+        viewContext: BookmarkViewContext.juz,
+        timestamp: DateTime(2026),
+      ),
+    ]);
+    await openHome(tester);
+
+    await tester.ensureVisible(find.textContaining('Juz 30, '));
+    await tester.tap(find.textContaining('Juz 30, '));
+    await settle(tester);
+    final reader = tester.widget<JuzQuranView>(find.byType(JuzQuranView));
+    expect(reader.juz.number, 30);
+    expect(reader.initialSurahNumber, 114);
+    expect(reader.initialAyahNumber, 2);
+  });
+
+  for (final (link, surah, ayah) in [
+    ('/surah/2', 2, null),
+    ('/surah/2?ayah=5', 2, 5),
+    ('/surah/1?ayah=300', 1, 7),
+    ('/surah/1?ayah=0', 1, 1),
+  ]) {
+    testWidgets('link $link opens surah $surah at verse $ayah', (tester) async {
+      await openHome(tester);
+      unawaited(router.pushPath(link));
+      await settle(tester);
+
+      final reader = tester.widget<QuranView>(find.byType(QuranView));
+      expect(reader.surah.number, surah);
+      expect(reader.initialAyahNumber, ayah);
+    });
+  }
+
+  testWidgets('a juz link opens at its verse', (tester) async {
+    await openHome(tester);
+    unawaited(router.pushPath('/juz/30?surah=114&ayah=2'));
+    await settle(tester);
+
+    final reader = tester.widget<JuzQuranView>(find.byType(JuzQuranView));
+    expect(reader.juz.number, 30);
+    expect(reader.initialSurahNumber, 114);
+    expect(reader.initialAyahNumber, 2);
+  });
+
   testWidgets('dashboard drops a bookmark deleted on the bookmarks page',
       (tester) async {
     final storage = GetIt.instance<IStorageService>() as MockIStorageService;

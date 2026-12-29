@@ -1,5 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:hafiz_test/data/juz_list.dart';
+import 'package:hafiz_test/model/bookmark.model.dart';
 import 'package:hafiz_test/model/juz.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/routes/app_router.dart';
@@ -34,6 +36,22 @@ extension ReaderNavigation on BuildContext {
         initialAyahNumber: initialAyahNumber,
       ),
     );
+  }
+
+  /// Opens the reader the bookmark was saved in, at the bookmarked verse.
+  Future<T?> pushBookmark<T extends Object?>(Bookmark bookmark) {
+    final juzNumber = bookmark.juzNumber;
+    final ayahNumber = bookmark.ayah.numberInSurah;
+
+    if (bookmark.viewContext == BookmarkViewContext.juz && juzNumber != null) {
+      return pushJuzReader(
+        findJuzByNumber(juzNumber),
+        initialSurahNumber: bookmark.surah.number,
+        initialAyahNumber: ayahNumber,
+      );
+    }
+
+    return pushSurahReader(bookmark.surah, initialAyahNumber: ayahNumber);
   }
 
   /// Always starts a fresh reader, even when [surah] is already open.

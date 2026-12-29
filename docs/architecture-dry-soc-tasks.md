@@ -7,8 +7,8 @@ Aligning the codebase with [code-style-guide.md](../code-style-guide.md) in smal
 | Step | Status |
 |------|--------|
 | 1. Ship the reader branch | Done |
-| 2. Finish the routes | **Now** |
-| 3. Feature folders | Later |
+| 2. Finish the routes | Done, waiting for PRs to merge |
+| 3. Feature folders | **Next** |
 | 4. `core/` and `shared/` folders | Later |
 | 5. Repositories | Later |
 
@@ -49,7 +49,7 @@ Reader:
 
 ---
 
-## 2. Now: finish the routes
+## 2. Done: finish the routes
 
 Every screen now opens with auto_route:
 
@@ -63,16 +63,20 @@ Every screen now opens with auto_route:
 
 `ShowCase` and the `showcaseview` package stay for the [guided tour](guided-tour-tasks.md).
 
-Still to do:
+- [x] **One way to open a surah or verse** (branch `feature/reader-links`). Everything uses `reader_navigation.dart`, bookmarks open with `pushBookmark`, and web links carry the verse: `/surah/2?ayah=5`, `/juz/30?surah=114&ayah=2`. Back from a web link goes home
+- [x] **Fixed: surahs didn't load on web**, because the download check needs a folder browsers don't have (same branch)
 
-- [ ] One entry point for "open surah/ayah" from deep links and last read
-- [ ] Optional: route guard for onboarding
+Left for later:
+
+- [ ] Links that open the phone app. Needs link settings in the Android and iOS projects and two files hosted on the website. Add an onboarding guard at the same time, so a link can't skip onboarding
+- [ ] The "Progress updated to Ayah 0" message: it shows the last verse read without gaps, which is 0 when reading starts partway through a surah
+- [ ] Hide Audio Downloads on web, where downloading can't work
 
 Dialogs and bottom sheets stay on `Navigator`.
 
 ---
 
-## 3. Later: feature folders
+## 3. Next: feature folders
 
 Use `git mv`, one feature per PR. Combine with step 2 when it's the same feature.
 

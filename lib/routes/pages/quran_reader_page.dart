@@ -7,7 +7,7 @@ import 'package:hafiz_test/features/quran/reader/presentation/screens/quran_read
 class QuranReaderPage extends StatelessWidget {
   const QuranReaderPage({
     @PathParam() required this.surahNumber,
-    this.initialAyahNumber,
+    @QueryParam('ayah') this.initialAyahNumber,
     super.key,
   });
 
@@ -16,9 +16,11 @@ class QuranReaderPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final surah = findSurahByNumber(surahNumber);
+
     return QuranView(
-      surah: findSurahByNumber(surahNumber),
-      initialAyahNumber: initialAyahNumber,
+      surah: surah,
+      initialAyahNumber: initialAyahNumber?.clamp(1, surah.numberOfAyahs),
     );
   }
 }
