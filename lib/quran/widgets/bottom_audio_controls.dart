@@ -1,18 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
+import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/util/app_colors.dart';
 import 'package:hafiz_test/util/app_messenger.dart';
 import 'package:just_audio/just_audio.dart';
 
-class BottomAudioControls extends StatelessWidget {
+class BottomAudioControls extends ConsumerWidget {
   final ValueListenable<int?> playingIndexListenable;
   final String Function(int? index) titleBuilder;
-  final AudioCenter audioCenter;
-  final AudioPlayer audioPlayer;
 
   /// Whether this bottom control bar should currently reflect/drive the shared
   /// global player state.
@@ -29,8 +29,6 @@ class BottomAudioControls extends StatelessWidget {
     super.key,
     required this.playingIndexListenable,
     required this.titleBuilder,
-    required this.audioCenter,
-    required this.audioPlayer,
     required this.isContextActive,
     required this.speed,
     required this.onSpeedChanged,
@@ -70,24 +68,26 @@ class BottomAudioControls extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: audioCenter,
-      builder: (context, _) {
-        if (audioCenter.uiState == AudioPlayerUiState.hidden) {
-          return const SizedBox.shrink();
-        }
+  Widget build(BuildContext context, WidgetRef ref) {
+    final audioCenter = ref.watch(audioCenterProvider);
+    final audioPlayer = audioCenter.audioPlayer;
 
-        if (audioCenter.uiState == AudioPlayerUiState.collapsed) {
-          return _buildCollapsed(context);
-        }
+    if (audioCenter.uiState == AudioPlayerUiState.hidden) {
+      return const SizedBox.shrink();
+    }
 
-        return _buildExpanded(context);
-      },
-    );
+    if (audioCenter.uiState == AudioPlayerUiState.collapsed) {
+      return _buildCollapsed(context, audioCenter, audioPlayer);
+    }
+
+    return _buildExpanded(context, audioCenter, audioPlayer);
   }
 
-  Widget _buildCollapsed(BuildContext context) {
+  Widget _buildCollapsed(
+    BuildContext context,
+    AudioCenter audioCenter,
+    AudioPlayer audioPlayer,
+  ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final barBg = isDark ? const Color(0xFF1D353B) : const Color(0xFF78B7C6);
     final onBar = isDark ? Colors.white : AppColors.black500;
@@ -172,8 +172,13 @@ class BottomAudioControls extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 12),
-                            _buildPlayPauseButton(context, onBar,
-                                isCollapsed: true),
+                            _buildPlayPauseButton(
+                              context,
+                              audioCenter,
+                              audioPlayer,
+                              onBar,
+                              isCollapsed: true,
+                            ),
                           ],
                         );
                       },
@@ -188,7 +193,11 @@ class BottomAudioControls extends StatelessWidget {
     );
   }
 
-  Widget _buildExpanded(BuildContext context) {
+  Widget _buildExpanded(
+    BuildContext context,
+    AudioCenter audioCenter,
+    AudioPlayer audioPlayer,
+  ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final barBg = isDark ? const Color(0xFF1D353B) : const Color(0xFF78B7C6);
     final onBar = isDark ? Colors.white : AppColors.black500;
@@ -255,9 +264,21 @@ class BottomAudioControls extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 16),
-                        _buildProgressSlider(context, onBar, isDark),
+                        _buildProgressSlider(
+                          context,
+                          audioPlayer,
+                          onBar,
+                          isDark,
+                        ),
                         const SizedBox(height: 16),
-                        _buildMainControls(context, onBar, mutedOnBar, isDark),
+                        _buildMainControls(
+                          context,
+                          audioCenter,
+                          audioPlayer,
+                          onBar,
+                          mutedOnBar,
+                          isDark,
+                        ),
                       ],
                     );
                   },
@@ -270,7 +291,12 @@ class BottomAudioControls extends StatelessWidget {
     );
   }
 
-  Widget _buildProgressSlider(BuildContext context, Color onBar, bool isDark) {
+  Widget _buildProgressSlider(
+    BuildContext context,
+    AudioPlayer audioPlayer,
+    Color onBar,
+    bool isDark,
+  ) {
     return StreamBuilder<Duration>(
       stream: isContextActive
           ? audioPlayer.positionStream
@@ -355,7 +381,13 @@ class BottomAudioControls extends StatelessWidget {
   }
 
   Widget _buildMainControls(
-      BuildContext context, Color onBar, Color mutedOnBar, bool isDark) {
+    BuildContext context,
+    AudioCenter audioCenter,
+    AudioPlayer audioPlayer,
+    Color onBar,
+    Color mutedOnBar,
+    bool isDark,
+  ) {
     return StreamBuilder<SequenceState?>(
       stream: audioPlayer.sequenceStateStream,
       builder: (context, _) {
@@ -398,7 +430,13 @@ class BottomAudioControls extends StatelessWidget {
                   ),
                 ),
               ),
-              _buildPlayPauseButton(context, onBar, isCollapsed: false),
+              _buildPlayPauseButton(
+                context,
+                audioCenter,
+                audioPlayer,
+                onBar,
+                isCollapsed: false,
+              ),
               IconButton(
                 onPressed: hasNext ? audioPlayer.seekToNext : null,
                 padding: EdgeInsets.zero,
@@ -416,7 +454,14 @@ class BottomAudioControls extends StatelessWidget {
                   ),
                 ),
               ),
-              _buildLoopButton(context, onBar, mutedOnBar, isDark),
+              _buildLoopButton(
+                context,
+                audioCenter,
+                audioPlayer,
+                onBar,
+                mutedOnBar,
+                isDark,
+              ),
             ],
           ),
         );
@@ -424,85 +469,88 @@ class BottomAudioControls extends StatelessWidget {
     );
   }
 
-  Widget _buildPlayPauseButton(BuildContext context, Color onBar,
-      {required bool isCollapsed}) {
+  Widget _buildPlayPauseButton(
+    BuildContext context,
+    AudioCenter audioCenter,
+    AudioPlayer audioPlayer,
+    Color onBar, {
+    required bool isCollapsed,
+  }) {
     return StreamBuilder<PlayerState>(
       stream: audioPlayer.playerStateStream,
       builder: (context, snap) {
         final isActuallyPlaying = snap.data?.playing ?? false;
         final playing = isContextActive && isActuallyPlaying;
+        final isLoading = isContextActive && audioCenter.isLoading;
 
-        return AnimatedBuilder(
-          animation: audioCenter,
-          builder: (context, _) {
-            final isLoading = isContextActive && audioCenter.isLoading;
-
-            if (isCollapsed) {
-              return GestureDetector(
-                onTap: isLoading ? null : () => onTogglePlayPause(),
-                child: Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: onBar, width: 1.5),
-                  ),
-                  child: isLoading
-                      ? Padding(
-                          padding: const EdgeInsets.all(6),
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: onBar,
-                          ),
-                        )
-                      : Icon(
-                          playing
-                              ? Icons.pause_rounded
-                              : Icons.play_arrow_rounded,
-                          size: 20,
-                          color: onBar,
-                        ),
-                ),
-              );
-            }
-
-            return Container(
-              width: 50,
-              height: 50,
+        if (isCollapsed) {
+          return GestureDetector(
+            onTap: isLoading ? null : () => onTogglePlayPause(),
+            child: Container(
+              width: 28,
+              height: 28,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Theme.of(context).brightness == Brightness.dark
-                    ? const Color(0xFF0E0E0E)
-                    : const Color(0xFF111827),
+                border: Border.all(color: onBar, width: 1.5),
               ),
-              child: IconButton(
-                onPressed: isLoading ? null : () => onTogglePlayPause(),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints.expand(),
-                icon: isLoading
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: Colors.white,
-                        ),
-                      )
-                    : Icon(
-                        playing ? Icons.pause : Icons.play_arrow,
-                        size: 28,
-                        color: Colors.white,
+              child: isLoading
+                  ? Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: onBar,
                       ),
-              ),
-            );
-          },
+                    )
+                  : Icon(
+                      playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                      size: 20,
+                      color: onBar,
+                    ),
+            ),
+          );
+        }
+
+        return Container(
+          width: 50,
+          height: 50,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Theme.of(context).brightness == Brightness.dark
+                ? const Color(0xFF0E0E0E)
+                : const Color(0xFF111827),
+          ),
+          child: IconButton(
+            onPressed: isLoading ? null : () => onTogglePlayPause(),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints.expand(),
+            icon: isLoading
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: Colors.white,
+                    ),
+                  )
+                : Icon(
+                    playing ? Icons.pause : Icons.play_arrow,
+                    size: 28,
+                    color: Colors.white,
+                  ),
+          ),
         );
       },
     );
   }
 
   Widget _buildLoopButton(
-      BuildContext context, Color onBar, Color mutedOnBar, bool isDark) {
+    BuildContext context,
+    AudioCenter audioCenter,
+    AudioPlayer audioPlayer,
+    Color onBar,
+    Color mutedOnBar,
+    bool isDark,
+  ) {
     return StreamBuilder<LoopMode>(
       stream: audioPlayer.loopModeStream,
       builder: (context, snap) {
@@ -586,7 +634,8 @@ class _LoopCountBadge extends StatelessWidget {
       top: 2,
       right: isSingle ? 2 : 0,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: isSingle ? 2 : 3, vertical: 2),
+        padding:
+            EdgeInsets.symmetric(horizontal: isSingle ? 2 : 3, vertical: 2),
         decoration: BoxDecoration(
           color: background,
           shape: isSingle ? BoxShape.circle : BoxShape.rectangle,

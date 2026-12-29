@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/data/reciters.dart';
 import 'package:hafiz_test/extension/collection.dart';
@@ -23,14 +25,14 @@ import 'package:hafiz_test/widget/app_switch.dart';
 import 'package:hafiz_test/widget/quran_loader.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class SettingsScreen extends StatefulWidget {
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
   @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final SettingsController controller = SettingsController();
 
   static const String _whatsAppFeedbackGroupUrl =
@@ -373,6 +375,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ).openBottomSheet(context);
                       if (selected == null) return;
                       await controller.setReciter(selected.identifier);
+                      await ref.read(audioCenterProvider).onReciterChanged();
 
                       await _maybeShowReciterWhatsAppPrompt(
                         previousReciterId: previous,

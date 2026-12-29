@@ -54,7 +54,12 @@ A Flutter application designed to help Muslims test and improve their Quran memo
    flutter gen-l10n
    ```
 
-4. **Run the app**
+4. **Generate routes** (after changing `@RoutePage` or `app_router.dart`)
+   ```bash
+   dart run build_runner build
+   ```
+
+5. **Run the app**
    ```bash
    flutter run
    ```

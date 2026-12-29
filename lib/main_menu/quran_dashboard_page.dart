@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:just_audio/just_audio.dart';
@@ -11,9 +12,8 @@ import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/juz.model.dart';
 import 'package:hafiz_test/model/bookmark.model.dart';
-import 'package:hafiz_test/juz/juz_quran_view.dart';
-import 'package:hafiz_test/quran/quran_view.dart';
-import 'package:hafiz_test/services/audio_center.dart';
+import 'package:hafiz_test/routes/reader_navigation.dart';
+import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/surah/test_by_surah.dart';
@@ -28,7 +28,7 @@ import 'package:hafiz_test/main_menu/widgets.dart';
 import 'package:hafiz_test/main_menu/widgets/quran_progress_card.dart';
 // import 'package:hafiz_test/main_menu/widgets/takbeer_card.dart';
 
-class QuranDashboardPage extends StatefulWidget {
+class QuranDashboardPage extends ConsumerStatefulWidget {
   const QuranDashboardPage({
     super.key,
     required this.segmentIndex,
@@ -47,16 +47,15 @@ class QuranDashboardPage extends StatefulWidget {
   final VoidCallback onToggleTheme;
 
   @override
-  State<QuranDashboardPage> createState() => _QuranDashboardPageState();
+  ConsumerState<QuranDashboardPage> createState() => _QuranDashboardPageState();
 }
 
-class _QuranDashboardPageState extends State<QuranDashboardPage> {
+class _QuranDashboardPageState extends ConsumerState<QuranDashboardPage> {
   bool get _isSearching => widget.query.trim().isNotEmpty;
-
-  final _audioCenter = getIt<AudioCenter>();
 
   @override
   Widget build(BuildContext context) {
+    final audioCenter = ref.watch(audioCenterProvider);
     final bottomInset = MediaQuery.of(context).padding.bottom;
     const pillOuterBottomPadding = 18.0;
     const pillHeight = 44.0;
@@ -76,297 +75,269 @@ class _QuranDashboardPageState extends State<QuranDashboardPage> {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18),
-      child: AnimatedBuilder(
-        animation: _audioCenter,
-        builder: (context, _) => CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      CircleIconButton(
-                        background: AppColors.green500,
-                        icon: SvgPicture.asset(
-                          'assets/img/quran-01.svg',
-                          width: 20,
-                          height: 20,
-                          colorFilter: const ColorFilter.mode(
-                            Colors.white,
-                            BlendMode.srcIn,
-                          ),
+      child: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    CircleIconButton(
+                      background: AppColors.green500,
+                      icon: SvgPicture.asset(
+                        'assets/img/quran-01.svg',
+                        width: 20,
+                        height: 20,
+                        colorFilter: const ColorFilter.mode(
+                          Colors.white,
+                          BlendMode.srcIn,
                         ),
-                        onTap: () {},
                       ),
-                      const Spacer(),
-                      CircleIconButton(
-                        background: DashboardPalette.iconButtonBg(context),
-                        icon: Icon(
-                          Theme.of(context).brightness == Brightness.dark
-                              ? Icons.light_mode
-                              : Icons.dark_mode,
-                          color: DashboardPalette.primaryText(context),
-                        ),
-                        onTap: widget.onToggleTheme,
-                      ),
-                      const SizedBox(width: 10),
-                      CircleIconButton(
-                        background: DashboardPalette.iconButtonBg(context),
-                        icon: const Icon(
-                          Icons.settings,
-                          color: null,
-                        ),
-                        onTap: widget.onOpenSettings,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  SearchField(
-                    controller: widget.searchController,
-                    hintText: widget.segmentIndex == 0
-                        ? context.l10n.searchBySurahOrVerseHint
-                        : context.l10n.searchByJuzHint,
-                  ),
-                  const SizedBox(height: 10),
-                  if (!_isSearching) ...[
-                    if (storage.getProgressTrackingMode() != 'off') ...[
-                      const QuranProgressCard(),
-                      const SizedBox(height: 10),
-                    ],
-                    if (lastRead == null)
-                      DashboardFeatureCard(
-                        background: DashboardPalette.cardTeal(context),
-                        title: context.l10n.dashboardChallengeTitle,
-                        onTap: () {
-                          AnalyticsService.trackButtonClick(
-                              'Challenge Yourself',
-                              screen: 'Main Menu');
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const TestBySurah(),
-                            ),
-                          );
-                        },
-                        right: Image.asset(
-                          'assets/img/quran_question_icon.png',
-                          width: 56,
-                          height: 56,
-                          fit: BoxFit.contain,
-                        ),
-                        child: Row(
-                          children: [
-                            SvgPicture.asset(
-                              'assets/img/brain.svg',
-                              width: 18,
-                              height: 18,
-                              colorFilter: ColorFilter.mode(
-                                DashboardPalette.primaryText(context),
-                                BlendMode.srcIn,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                context.l10n.dashboardChallengeDescription,
-                                style: GoogleFonts.inter(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: DashboardPalette.primaryText(context),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              size: 14,
-                              color: DashboardPalette.primaryText(context),
-                            ),
-                          ],
-                        ),
-                      )
-                    else
-                      _ContinueLastTestCard(lastRead: lastRead),
-                    const SizedBox(height: 10),
-                    _ContinueReadingCard(bookmark: bookmark),
-                    // const SizedBox(height: 10),
-                    // const TakbeerCard(),
-                    ListenableBuilder(
-                      listenable: _audioCenter,
-                      builder: (context, _) {
-                        final currentSurahNumber =
-                            _audioCenter.currentSurahNumber;
-                        final currentSurahName = _audioCenter.currentSurahName;
-                        final currentJuzNumber = _audioCenter.currentJuzNumber;
-
-                        if (currentJuzNumber == null &&
-                            (currentSurahNumber == null ||
-                                currentSurahName == null)) {
-                          return const SizedBox.shrink();
-                        }
-
-                        final title = currentJuzNumber != null
-                            ? context.l10n.juzNumberLabel(currentJuzNumber)
-                            : (currentSurahName ?? '');
-
-                        return Column(
-                          children: [
-                            const SizedBox(height: 10),
-                            _NowPlayingCard(
-                              audioPlayer: _audioCenter.audioPlayer,
-                              title: title,
-                              isLoading: _audioCenter.isLoading,
-                              onTap: () {
-                                final juzNumber = currentJuzNumber;
-                                if (juzNumber != null) {
-                                  final juz = findJuzByNumber(juzNumber);
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => JuzQuranView(juz: juz),
-                                    ),
-                                  );
-                                  return;
-                                }
-
-                                final surahNumber = currentSurahNumber;
-                                final surahName = currentSurahName;
-                                if (surahNumber == null || surahName == null) {
-                                  return;
-                                }
-
-                                final surah = Surah(
-                                  number: surahNumber,
-                                  englishName: surahName,
-                                );
-
-                                AnalyticsService.trackSurahSelected(
-                                  surah.englishName,
-                                  surah.number,
-                                );
-
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => QuranView(surah: surah),
-                                  ),
-                                );
-                              },
-                            ),
-                            const SizedBox(height: 14),
-                          ],
-                        );
-                      },
+                      onTap: () {},
                     ),
-                    // _ContinueReadingCard(lastRead: lastRead),
-                    const SizedBox(height: 16),
-                    Text(
-                      context.l10n.dashboardListenReadHeader,
-                      style: GoogleFonts.cairo(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
+                    const Spacer(),
+                    CircleIconButton(
+                      background: DashboardPalette.iconButtonBg(context),
+                      icon: Icon(
+                        Theme.of(context).brightness == Brightness.dark
+                            ? Icons.light_mode
+                            : Icons.dark_mode,
                         color: DashboardPalette.primaryText(context),
                       ),
+                      onTap: widget.onToggleTheme,
                     ),
+                    const SizedBox(width: 10),
+                    CircleIconButton(
+                      background: DashboardPalette.iconButtonBg(context),
+                      icon: const Icon(
+                        Icons.settings,
+                        color: null,
+                      ),
+                      onTap: widget.onOpenSettings,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                SearchField(
+                  controller: widget.searchController,
+                  hintText: widget.segmentIndex == 0
+                      ? context.l10n.searchBySurahOrVerseHint
+                      : context.l10n.searchByJuzHint,
+                ),
+                const SizedBox(height: 10),
+                if (!_isSearching) ...[
+                  if (storage.getProgressTrackingMode() != 'off') ...[
+                    const QuranProgressCard(),
                     const SizedBox(height: 10),
                   ],
-                ],
-              ),
-            ),
-            if (!_isSearching)
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _PinnedSegmentHeaderDelegate(
-                  minExtent: 58,
-                  maxExtent: 58,
-                  child: Container(
-                    color: DashboardPalette.pinnedHeaderBg(context),
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: SegmentedSwitch(
-                      leftLabel: context.l10n.segmentSurah,
-                      rightLabel: context.l10n.segmentJuz,
-                      index: widget.segmentIndex,
-                      onChanged: widget.onSegmentChanged,
+                  if (lastRead == null)
+                    DashboardFeatureCard(
+                      background: DashboardPalette.cardTeal(context),
+                      title: context.l10n.dashboardChallengeTitle,
+                      onTap: () {
+                        AnalyticsService.trackButtonClick('Challenge Yourself',
+                            screen: 'Main Menu');
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const TestBySurah(),
+                          ),
+                        );
+                      },
+                      right: Image.asset(
+                        'assets/img/quran_question_icon.png',
+                        width: 56,
+                        height: 56,
+                        fit: BoxFit.contain,
+                      ),
+                      child: Row(
+                        children: [
+                          SvgPicture.asset(
+                            'assets/img/brain.svg',
+                            width: 18,
+                            height: 18,
+                            colorFilter: ColorFilter.mode(
+                              DashboardPalette.primaryText(context),
+                              BlendMode.srcIn,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              context.l10n.dashboardChallengeDescription,
+                              style: GoogleFonts.inter(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: DashboardPalette.primaryText(context),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            size: 14,
+                            color: DashboardPalette.primaryText(context),
+                          ),
+                        ],
+                      ),
+                    )
+                  else
+                    _ContinueLastTestCard(lastRead: lastRead),
+                  const SizedBox(height: 10),
+                  _ContinueReadingCard(bookmark: bookmark),
+                  // const SizedBox(height: 10),
+                  // const TakbeerCard(),
+                  Builder(
+                    builder: (context) {
+                      final currentSurahNumber = audioCenter.currentSurahNumber;
+                      final currentSurahName = audioCenter.currentSurahName;
+                      final currentJuzNumber = audioCenter.currentJuzNumber;
+
+                      if (currentJuzNumber == null &&
+                          (currentSurahNumber == null ||
+                              currentSurahName == null)) {
+                        return const SizedBox.shrink();
+                      }
+
+                      final title = currentJuzNumber != null
+                          ? context.l10n.juzNumberLabel(currentJuzNumber)
+                          : (currentSurahName ?? '');
+
+                      return Column(
+                        children: [
+                          const SizedBox(height: 10),
+                          _NowPlayingCard(
+                            audioPlayer: audioCenter.audioPlayer,
+                            title: title,
+                            isLoading: audioCenter.isLoading,
+                            onTap: () {
+                              final juzNumber = currentJuzNumber;
+                              if (juzNumber != null) {
+                                final juz = findJuzByNumber(juzNumber);
+                                context.pushJuzReader(juz);
+                                return;
+                              }
+
+                              final surahNumber = currentSurahNumber;
+                              final surahName = currentSurahName;
+                              if (surahNumber == null || surahName == null) {
+                                return;
+                              }
+
+                              final surah = Surah(
+                                number: surahNumber,
+                                englishName: surahName,
+                              );
+
+                              AnalyticsService.trackSurahSelected(
+                                surah.englishName,
+                                surah.number,
+                              );
+
+                              context.pushSurahReader(surah);
+                            },
+                          ),
+                          const SizedBox(height: 14),
+                        ],
+                      );
+                    },
+                  ),
+                  // _ContinueReadingCard(lastRead: lastRead),
+                  const SizedBox(height: 16),
+                  Text(
+                    context.l10n.dashboardListenReadHeader,
+                    style: GoogleFonts.cairo(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: DashboardPalette.primaryText(context),
                     ),
                   ),
-                ),
-              )
-            else
-              const SliverToBoxAdapter(child: SizedBox(height: 12)),
-            if (widget.segmentIndex == 0)
-              SliverList.separated(
-                itemCount: displaySurahs.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
-                itemBuilder: (context, i) {
-                  final surah = displaySurahs[i];
-
-                  return SurahCard(
-                    surah: surah,
-                    onTap: () {
-                      AnalyticsService.trackSurahSelected(
-                        surah.englishName,
-                        surah.number,
-                      );
-
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) {
-                            return QuranView(
-                              surah: surah,
-                              initialAyahNumber: surahSearch.initialAyahNumber,
-                            );
-                          },
-                        ),
-                      );
-                    },
-                    onPlay: () async {
-                      await _audioCenter.toggleSurah(surah);
-                    },
-                    isPlaying: _audioCenter.isCurrentSurah(surah.number) &&
-                        _audioCenter.isPlaying,
-                    isLoading: _audioCenter.isCurrentSurah(surah.number) &&
-                        _audioCenter.isLoading,
-                  );
-                },
-              )
-            else
-              SliverList.separated(
-                itemCount: displayJuz.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
-                itemBuilder: (context, i) {
-                  final JuzModel juz = displayJuz[i];
-                  final juzNumber = juz.number;
-
-                  return JuzCard(
-                    juz: juz,
-                    onTap: () {
-                      AnalyticsService.trackJuzSelected(juzNumber);
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => JuzQuranView(juz: juz),
-                        ),
-                      );
-                    },
-                    onPlay: () async {
-                      AnalyticsService.trackJuzSelected(juzNumber);
-                      await _audioCenter.toggleJuz(juz);
-                    },
-                    isPlaying: _audioCenter.isCurrentJuz(juzNumber) &&
-                        _audioCenter.isPlaying,
-                    isLoading: _audioCenter.isCurrentJuz(juzNumber) &&
-                        _audioCenter.isLoading,
-                  );
-                },
-              ),
-            SliverToBoxAdapter(
-              child: SizedBox(height: bottomNavReserved + bottomInset + 12),
+                  const SizedBox(height: 10),
+                ],
+              ],
             ),
-          ],
-        ),
+          ),
+          if (!_isSearching)
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _PinnedSegmentHeaderDelegate(
+                minExtent: 58,
+                maxExtent: 58,
+                child: Container(
+                  color: DashboardPalette.pinnedHeaderBg(context),
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: SegmentedSwitch(
+                    leftLabel: context.l10n.segmentSurah,
+                    rightLabel: context.l10n.segmentJuz,
+                    index: widget.segmentIndex,
+                    onChanged: widget.onSegmentChanged,
+                  ),
+                ),
+              ),
+            )
+          else
+            const SliverToBoxAdapter(child: SizedBox(height: 12)),
+          if (widget.segmentIndex == 0)
+            SliverList.separated(
+              itemCount: displaySurahs.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemBuilder: (context, i) {
+                final surah = displaySurahs[i];
+
+                return SurahCard(
+                  surah: surah,
+                  onTap: () {
+                    AnalyticsService.trackSurahSelected(
+                      surah.englishName,
+                      surah.number,
+                    );
+
+                    context.pushSurahReader(
+                      surah,
+                      initialAyahNumber: surahSearch.initialAyahNumber,
+                    );
+                  },
+                  onPlay: () async {
+                    await audioCenter.toggleSurah(surah);
+                  },
+                  isPlaying: audioCenter.isCurrentSurah(surah.number) &&
+                      audioCenter.isPlaying,
+                  isLoading: audioCenter.isCurrentSurah(surah.number) &&
+                      audioCenter.isLoading,
+                );
+              },
+            )
+          else
+            SliverList.separated(
+              itemCount: displayJuz.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemBuilder: (context, i) {
+                final JuzModel juz = displayJuz[i];
+                final juzNumber = juz.number;
+
+                return JuzCard(
+                  juz: juz,
+                  onTap: () {
+                    AnalyticsService.trackJuzSelected(juzNumber);
+                    context.pushJuzReader(juz);
+                  },
+                  onPlay: () async {
+                    AnalyticsService.trackJuzSelected(juzNumber);
+                    await audioCenter.toggleJuz(juz);
+                  },
+                  isPlaying: audioCenter.isCurrentJuz(juzNumber) &&
+                      audioCenter.isPlaying,
+                  isLoading: audioCenter.isCurrentJuz(juzNumber) &&
+                      audioCenter.isLoading,
+                );
+              },
+            ),
+          SliverToBoxAdapter(
+            child: SizedBox(height: bottomNavReserved + bottomInset + 12),
+          ),
+        ],
       ),
     );
   }
@@ -534,25 +505,15 @@ class _ContinueReadingCard extends StatelessWidget {
           // But a simpler way is to pass the surah/ayah to JuzView and let it find the index.
           // However, my updated JuzView expects initialAyahIndex.
 
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => JuzQuranView(
-                juz: juz,
-                initialSurahNumber: surah.number,
-                initialAyahNumber: ayah.numberInSurah,
-              ),
-            ),
+          context.pushJuzReader(
+            juz,
+            initialSurahNumber: surah.number,
+            initialAyahNumber: ayah.numberInSurah,
           );
         } else {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => QuranView(
-                surah: surah,
-                initialAyahNumber: ayah.numberInSurah,
-              ),
-            ),
+          context.pushSurahReader(
+            surah,
+            initialAyahNumber: ayah.numberInSurah,
           );
         }
       },

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/extension/quran_extension.dart';
@@ -6,7 +8,7 @@ import 'package:hafiz_test/locator.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/data/juz_list.dart';
-import 'package:hafiz_test/juz/juz_quran_view.dart';
+import 'package:hafiz_test/routes/reader_navigation.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/services/audio_services.dart';
 import 'package:hafiz_test/services/ayah.services.dart';
@@ -19,19 +21,20 @@ import 'package:hafiz_test/quran/widgets/error.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 import 'package:hafiz_test/widget/compatibility_error_view.dart';
 
-class TestByJuz extends StatefulWidget {
+class TestByJuz extends ConsumerStatefulWidget {
   final int juzNumber;
 
   const TestByJuz({super.key, required this.juzNumber});
 
   @override
-  State<StatefulWidget> createState() => _TestPage();
+  ConsumerState<TestByJuz> createState() => _TestPage();
 }
 
-class _TestPage extends State<TestByJuz> {
+class _TestPage extends ConsumerState<TestByJuz> {
+  late final AudioCenter _audioCenter;
+
   final surahServices = getIt<SurahServices>();
   final ayahServices = getIt<AyahServices>();
-  final audioCenter = getIt<AudioCenter>();
   final storageServices = getIt<IStorageService>();
 
   bool isLoading = true;
@@ -109,16 +112,17 @@ class _TestPage extends State<TestByJuz> {
   @override
   void initState() {
     super.initState();
+    _audioCenter = ref.read(audioCenterProvider);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      audioCenter.beginTestSession();
+      _audioCenter.beginTestSession();
       init();
     });
   }
 
   @override
   void dispose() {
-    audioCenter.endTestSession();
+    _audioCenter.endTestSession();
     super.dispose();
   }
 
@@ -215,16 +219,10 @@ class _TestPage extends State<TestByJuz> {
                 readFullLabel: context.l10n.testReadEntireJuz,
                 onReadFull: ({ayahNumber}) async {
                   final juz = findJuzByNumber(widget.juzNumber);
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) {
-                        return JuzQuranView(
-                          juz: juz,
-                          initialAyahNumber: ayahNumber,
-                        );
-                      },
-                    ),
+                  await context.pushJuzReader(
+                    juz,
+                    initialSurahNumber: surah.number,
+                    initialAyahNumber: ayahNumber,
                   );
                 },
                 onRefresh: init,

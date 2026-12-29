@@ -5,7 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/juz/juz_list_screen.dart';
 import 'package:hafiz_test/model/juz.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
-import 'package:hafiz_test/quran/quran_view.dart';
+import 'package:hafiz_test/routes/reader_navigation.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/util/app_colors.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
@@ -409,17 +409,11 @@ class SurahListWidget extends StatelessWidget {
           surah: s,
           onTap: () {
             AnalyticsService.trackSurahSelected(s.englishName, s.number);
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => QuranView(surah: s)),
-            );
+            context.pushSurahReader(s);
           },
           onPlay: () {
             AnalyticsService.trackSurahSelected(s.englishName, s.number);
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => QuranView(surah: s)),
-            );
+            context.pushSurahReader(s);
           },
         );
       },

@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:hafiz_test/main_menu/takbeer_screen.dart';
+import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/main_menu/widgets.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -14,14 +16,14 @@ import 'package:hafiz_test/main_menu/widgets.dart';
 ///
 /// • Tapping the **play/pause button** toggles audio.
 /// • Tapping **anywhere else** opens [TakbeerScreen].
-class TakbeerCard extends StatefulWidget {
+class TakbeerCard extends ConsumerStatefulWidget {
   const TakbeerCard({super.key});
 
   @override
-  State<TakbeerCard> createState() => _TakbeerCardState();
+  ConsumerState<TakbeerCard> createState() => _TakbeerCardState();
 }
 
-class _TakbeerCardState extends State<TakbeerCard>
+class _TakbeerCardState extends ConsumerState<TakbeerCard>
     with SingleTickerProviderStateMixin {
   final _svc = TakbeerAudioService.instance;
 
@@ -74,9 +76,8 @@ class _TakbeerCardState extends State<TakbeerCard>
     final isLoading = _svc.isLoading;
 
     // Gold shades that work in both modes.
-    final goldBorder = isDark
-        ? const Color(0xFF6B4E00)
-        : const Color(0xFFD4A017);
+    final goldBorder =
+        isDark ? const Color(0xFF6B4E00) : const Color(0xFFD4A017);
     final cardBg1 = isDark ? const Color(0xFF1A1200) : const Color(0xFFFFFAE8);
     final cardBg2 = isDark ? const Color(0xFF2A1E00) : const Color(0xFFFFF0C0);
 
@@ -178,7 +179,7 @@ class _TakbeerCardState extends State<TakbeerCard>
 
                     // ── Right: gold play button (absorbs taps) ────────────
                     GestureDetector(
-                      onTap: _svc.toggle,
+                      onTap: () => _svc.toggle(ref.read(audioCenterProvider)),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 300),
                         width: 40,
@@ -190,8 +191,8 @@ class _TakbeerCardState extends State<TakbeerCard>
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFC9A84C).withValues(
-                                  alpha: isPlaying ? 0.55 : 0.20),
+                              color: const Color(0xFFC9A84C)
+                                  .withValues(alpha: isPlaying ? 0.55 : 0.20),
                               blurRadius: isPlaying ? 14 : 6,
                               spreadRadius: isPlaying ? 2 : 0,
                             ),
@@ -371,8 +372,7 @@ class _CrescentPainter extends CustomPainter {
         center: Offset(cx + r * 0.55, cy - r * 0.1),
         radius: r * 0.78,
       ));
-    canvas.drawPath(
-        Path.combine(PathOperation.difference, outer, cut), fill);
+    canvas.drawPath(Path.combine(PathOperation.difference, outer, cut), fill);
 
     // Small 4-pointed star beside the crescent.
     _draw4Star(canvas, fill, Offset(cx + r * 0.82, cy - r * 0.82), r * 0.2);

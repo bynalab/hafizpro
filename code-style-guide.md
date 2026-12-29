@@ -140,7 +140,9 @@ Use these versions and libraries unless a change is explicitly approved.
 
 ### Navigation
 
-- **Imperative** — `Navigator`, `MaterialPageRoute`, named routes where already used. `auto_route` is not in use.
+- **`auto_route`** — splash, onboarding, home and the surah/juz readers (`lib/routes/`). Use it for new screens. Open readers with `pushSurahReader` / `pushJuzReader`.
+- **`Navigator` + `MaterialPageRoute`** — screens not migrated yet; see [architecture tasks](docs/architecture-dry-soc-tasks.md). Dialogs and bottom sheets stay on `Navigator`.
+- After changing a route, run `dart run build_runner build` and commit `app_router.gr.dart`.
 
 ### Audio & platform
 
@@ -148,7 +150,7 @@ Use these versions and libraries unless a change is explicitly approved.
 
 ### Not in production (do not introduce without approval)
 
-- ObjectBox, fluent_ui, auto_route
+- ObjectBox, fluent_ui
 
 ---
 
@@ -196,11 +198,32 @@ lib/features/products/
     └── widgets/
         └── button.dart
 
+## Widget composition (mandatory)
+
+These rules apply to all new UI and refactors that touch widget trees.
+
+### Do not use function widgets
+
+* **Forbidden:** Private or top-level **functions** (or methods) whose return type is `Widget`, e.g. `Widget _buildX()`, `Widget sectionHeader(...)`.
+* **Required:** Implement UI as **`StatelessWidget`**, **`StatefulWidget`**, **`ConsumerWidget`**, or **`ConsumerStatefulWidget`** as appropriate.
+* **Allowed:** Non-widget helpers—parsers, validators, `Theme`-agnostic formatters, repository calls, etc.
+
+### When to use its own file
+
+* **One primary widget class per file** (plus closely related private classes only if tiny).
+* **Reuse:** Widgets shared across screens in the same feature → `lib/features/<feature>/presentation/widgets/`. Shared across features → `lib/shared/widgets/` (or feature `shared/widgets/` when related).
+* **Size:** If a screen or panel file is becoming **bulky** (long `build()`, many sections, or several widget classes), **extract** subtrees into new files under `widgets/` rather than adding more function widgets or growing a single file indefinitely.
+* **Naming:** File `snake_case.dart`, class `PascalCase`, aligned with existing reader work (`bottom_audio_controls.dart`, etc.).
+
+Private `_NamedWidget` classes may stay in the same file only while the parent file stays small and readable; extract once the file grows.
+
+---
+
 ## Placement Rules
 
 ### Flutter Project Structure Placement Rules
 
-This document outlines the placement rules for files and folders within the recommended Flutter project structure, focusing on scalability, maintainability, and adherence to Clean Architecture principles, alway consider a reusable components that can be shared between features, each widget class should be placed in its own file.
+This document outlines the placement rules for files and folders within the recommended Flutter project structure, focusing on scalability, maintainability, and adherence to Clean Architecture principles. Always consider reusable components that can be shared between features; **each widget class should be placed in its own file** when it is reused or when extraction improves readability (see **Widget composition** above).
 
 #### Top-Level Structure
 
@@ -325,6 +348,7 @@ assets/
 *   **Single Responsibility:** One purpose per class/file.
 *   **DRY:** Avoid code duplication.
 *   **Prefer Feature-Specific:** Prioritize feature-level placement.
+*   **Widget classes, not function widgets:** UI subtrees are widget classes; split into separate files when reusable or when the parent file is too large.
 
 ## Summary or doc generations
 *   **Do not write any summary/docs

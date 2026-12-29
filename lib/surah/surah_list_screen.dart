@@ -4,7 +4,8 @@ import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/enum/surah_select_action.dart';
 import 'package:hafiz_test/main_menu/widgets.dart';
 import 'package:hafiz_test/model/surah.model.dart';
-import 'package:hafiz_test/quran/quran_view.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/screens/quran_reader_screen.dart';
+import 'package:hafiz_test/routes/reader_navigation.dart';
 import 'package:hafiz_test/surah/test_by_surah.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
@@ -94,10 +95,7 @@ class _SurahListScreenState extends State<SurahListScreen> {
 
             switch (widget.actionType) {
               case SurahSelectionAction.read:
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => QuranView(surah: surah)),
-                );
+                context.pushSurahReader(surah);
                 break;
               default:
                 Navigator.push(

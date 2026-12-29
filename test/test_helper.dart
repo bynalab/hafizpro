@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,6 +28,25 @@ void setupTestLocator() {
   getIt.registerSingleton<NetworkServices>(MockNetworkServices());
   getIt.registerSingleton<AudioServices>(MockAudioServices());
   getIt.registerSingleton<SurahPicker>(MockSurahPicker());
+}
+
+/// connectivity_plus has no implementation in unit/widget tests without this.
+void setupMockConnectivity() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const channel = MethodChannel('dev.fluttercommunity.plus/connectivity');
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(channel, (MethodCall call) async {
+    if (call.method == 'check') {
+      return <String>['wifi'];
+    }
+    return null;
+  });
+}
+
+void tearDownMockConnectivity() {
+  const channel = MethodChannel('dev.fluttercommunity.plus/connectivity');
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(channel, null);
 }
 
 void tearDownTestLocator() {

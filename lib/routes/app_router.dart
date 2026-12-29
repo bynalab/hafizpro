@@ -1,0 +1,50 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:flutter/foundation.dart';
+import 'package:hafiz_test/main_menu.dart';
+import 'package:hafiz_test/onboarding_screen.dart';
+import 'package:hafiz_test/routes/pages/juz_reader_page.dart';
+import 'package:hafiz_test/routes/pages/quran_reader_page.dart';
+import 'package:hafiz_test/splash_screen.dart';
+
+part 'app_router.gr.dart';
+
+@AutoRouterConfig(replaceInRouteName: 'Screen|Page,Route')
+class AppRouter extends RootStackRouter {
+  AppRouter({super.navigatorKey});
+
+  @override
+  RouteType get defaultRouteType => const RouteType.material();
+
+  @override
+  List<AutoRoute> get routes => [
+        if (!kIsWeb)
+          AutoRoute(page: SplashRoute.page, path: '/', initial: true),
+        if (kIsWeb)
+          AutoRoute(page: MainMenuRoute.page, path: '/', initial: true),
+        if (!kIsWeb)
+          CustomRoute(
+            page: MainMenuRoute.page,
+            path: '/home',
+            transitionsBuilder: TransitionsBuilders.fadeIn,
+            duration: const Duration(milliseconds: 900),
+          ),
+        CustomRoute(
+          page: OnboardingRoute.page,
+          path: '/onboarding',
+          transitionsBuilder: TransitionsBuilders.fadeIn,
+          duration: const Duration(milliseconds: 900),
+        ),
+        // Key by path so replacing surah 2 with 3 builds a new page instead of
+        // updating the old one in place with its cached view model.
+        AutoRoute(
+          page: QuranReaderRoute.page,
+          path: '/surah/:surahNumber',
+          usesPathAsKey: true,
+        ),
+        AutoRoute(
+          page: JuzReaderRoute.page,
+          path: '/juz/:juzNumber',
+          usesPathAsKey: true,
+        ),
+      ];
+}

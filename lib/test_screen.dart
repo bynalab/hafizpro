@@ -11,7 +11,6 @@ import 'package:hafiz_test/extension/quran_extension.dart';
 import 'package:hafiz_test/locator.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
-import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/services/audio_services.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/util/util.dart';
@@ -54,7 +53,6 @@ class TestScreen extends StatefulWidget {
 class _TestPage extends State<TestScreen> {
   final audioServices = getIt<AudioServices>();
   final storageServices = getIt<IStorageService>();
-  final audioCenter = getIt<AudioCenter>();
   final recitationService = getIt<RecitationVerificationService>();
 
   bool _isRefreshing = false;

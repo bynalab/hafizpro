@@ -1,14 +1,16 @@
 import 'dart:math';
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hafiz_test/main_menu.dart';
 import 'package:hafiz_test/onboarding_screen.dart';
+import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/locator.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/util/app_colors.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
+@RoutePage()
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -46,19 +48,8 @@ class _SplashScreenState extends State<SplashScreen>
       final completedOnboarding =
           _storage.getString(OnboardingScreen.completedKey) == 'true';
 
-      Navigator.pushReplacement(
-        context,
-        PageRouteBuilder(
-          transitionDuration: const Duration(milliseconds: 900),
-          pageBuilder: (_, __, ___) {
-            return completedOnboarding
-                ? const MainMenu()
-                : const OnboardingScreen();
-          },
-          transitionsBuilder: (_, animation, __, child) {
-            return FadeTransition(opacity: animation, child: child);
-          },
-        ),
+      context.router.replace(
+        completedOnboarding ? const MainMenuRoute() : const OnboardingRoute(),
       );
     });
   }

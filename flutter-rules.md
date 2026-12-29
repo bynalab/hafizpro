@@ -43,7 +43,9 @@ mobile platforms.
   management solution for app state to handle the separation of concerns.
 * **Widgets are for UI:** Everything in Flutter's UI is a widget. Compose
   complex UIs from smaller, reusable widgets.
-* **Navigation:** Use Flutter **Navigator** / **MaterialPageRoute** (and existing named routes). The app does not use `auto_route`.
+* **Navigation:** Use **`auto_route`** (`lib/routes/`) for new screens. Screens
+  not migrated yet still use `Navigator` / `MaterialPageRoute`. Dialogs and
+  bottom sheets stay on `Navigator`.
 
 ## Package Management
 * **Pub Tool:** To manage packages, use the `pub` tool, if available.
@@ -118,10 +120,22 @@ mobile platforms.
   the UI needs to change, Flutter rebuilds the widget tree.
 * **Composition:** Prefer composing smaller widgets over extending existing
   ones. Use this to avoid deep widget nesting.
-* **Private Widgets:** Use small, private `Widget` classes instead of private
-  helper methods that return a `Widget`.
-* **Build Methods:** Break down large `build()` methods into smaller, reusable
-  private Widget classes.
+* **No function widgets:** Do **not** build UI with methods or top-level
+  functions that return `Widget` (e.g. `Widget _buildHeader()`, `Widget
+  statsCard()`). Use **`StatelessWidget`**, **`StatefulWidget`**, or
+  **`ConsumerWidget`** / **`ConsumerStatefulWidget`** (Riverpod) instead—even
+  for small, private UI. Plain functions are fine for logic, formatting, and
+  data; not for widget trees.
+* **Private widgets:** Prefer a **private class** in the same library
+  (`class _Foo extends StatelessWidget`) over inlining huge trees in `build()`.
+* **Build methods:** Keep `build()` thin: delegate to child widget classes.
+* **Reusable widgets:** If a widget is used in more than one screen or feature,
+  move it to the appropriate **`presentation/widgets/`** or **`lib/shared/widgets/`**
+  folder in its **own file** (`snake_case.dart`, one primary widget class per file).
+* **Split bulky files:** When a screen file is hard to navigate (long `build()`,
+  many private widget classes, or mixed concerns), extract widgets into
+  **`widgets/<name>.dart`** next to the screen (feature-local) or shared widgets.
+  Do not wait for a “perfect” reuse moment—extract when size hurts readability.
 * **List Performance:** Use `ListView.builder` or `SliverList` for long lists to
   create lazy-loaded lists for performance.
 * **Isolates:** Use `compute()` to run expensive calculations in a separate
@@ -186,9 +200,8 @@ linter:
 * **Data Abstraction:** Abstract data sources (e.g., API calls, database
   operations) using Repositories/Services to promote testability.
 
-* **Gated flows:** If authentication is added later, handle redirects via
-  `Navigator` observers or route wrappers; there is no `auto_route` guard setup
-  today.
+* **Gated flows:** If authentication is added later, handle redirects with an
+  `auto_route` guard. No guards are set up today.
 
 ### Data Handling & Serialization
 * **JSON Serialization:** Use `json_serializable` and `json_annotation` for
