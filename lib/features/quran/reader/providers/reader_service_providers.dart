@@ -1,17 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hafiz_test/core/di/locator.dart';
+import 'package:hafiz_test/features/quran/data/quran_repository.dart';
 import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
 import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/juz_reader_view_model.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/quran_viewmodel.dart';
-import 'package:hafiz_test/services/surah.services.dart';
 
 /// Reader-specific Riverpod bindings.
-
-/// Singleton [SurahServices] from GetIt (load surah/ayah data).
-final surahServicesProvider = Provider<SurahServices>(
-  (ref) => getIt<SurahServices>(),
-);
 
 /// [QuranViewModel] for one surah, keyed by [surahNumber].
 ///
@@ -25,7 +19,7 @@ final quranReaderViewModelProvider =
     // the reader stuck on "Loading Surah..." while audio plays.
     final viewModel = QuranViewModel(
       audioCenter: ref.read(audioCenterProvider),
-      surahService: ref.read(surahServicesProvider),
+      quran: ref.read(quranRepositoryProvider),
       progress: ref.read(readingProgressRepositoryProvider),
     );
     ref.onDispose(viewModel.dispose);

@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:hafiz_test/features/quran/data/quran_repository.dart';
 import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/services/audio_center.dart';
-import 'package:hafiz_test/services/surah.services.dart';
 import 'package:hafiz_test/services/rating_service.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:just_audio/just_audio.dart';
@@ -12,7 +12,7 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 class QuranViewModel {
   final AudioCenter audioCenter;
-  final SurahServices surahService;
+  final QuranRepository quran;
   final ReadingProgressRepository progress;
 
   final itemScrollController = ItemScrollController();
@@ -20,7 +20,7 @@ class QuranViewModel {
 
   QuranViewModel({
     required this.audioCenter,
-    required this.surahService,
+    required this.quran,
     required this.progress,
   });
 
@@ -50,7 +50,7 @@ class QuranViewModel {
   Future<void> initialize(int surahNumber, {bool showLoading = true}) async {
     try {
       if (showLoading) isLoading = true;
-      surah = await surahService.getSurah(surahNumber);
+      surah = await quran.getSurah(surahNumber);
       if (surah?.ayahs.isEmpty ?? true) {
         throw Exception('Surah $surahNumber has no ayahs');
       }

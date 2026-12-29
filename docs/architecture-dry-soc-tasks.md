@@ -10,7 +10,7 @@ Aligning the codebase with [code-style-guide.md](../code-style-guide.md) in smal
 | 2. Finish the routes | Done |
 | 3. Feature folders | Done |
 | 4. `core/` and `shared/` folders | Done |
-| 5. Repositories | **In progress** |
+| 5. Repositories | Done, settings optional |
 
 Planned features have their own lists: [guided tour](guided-tour-tasks.md) and [big screens](big-screen-tasks.md).
 
@@ -71,7 +71,10 @@ Left for later:
 - [ ] Links that open the phone app. Needs link settings in the Android and iOS projects and two files hosted on the website. Add an onboarding guard at the same time, so a link can't skip onboarding
 - [ ] The "Progress updated to Ayah 0" message: it shows the last verse read without gaps, which is 0 when reading starts partway through a surah
 - [ ] When a surah's audio plays to the end, every verse up to the last one played is marked as read, even with progress tracking off or when playback started partway through
+- [ ] The "mark as read" button shows on verses in the juz reader but does nothing, because juz reading isn't tracked. Hide it or make it work
 - [ ] Resetting progress in reading insights doesn't remove a surah's resume banner
+- [ ] The web app stays blank until it has downloaded all 114 surahs for the ayah finder (about 14 seconds in a local test). `quran_sources_factory_web.dart` waits for the search index before the app starts
+- [ ] Juz readers on web download their surahs one after another. Juz 30 has 37 and took 26 seconds
 - [ ] Hide Audio Downloads on web, where downloading can't work, and the "Offline Audio Available!" popup that advertises it
 
 Dialogs and bottom sheets stay on `Navigator`.
@@ -107,18 +110,15 @@ Moves only, no behaviour change.
 
 ---
 
-## 5. In progress: repositories
+## 5. Done: repositories
 
 Screens get data from a repository through a Riverpod provider instead of calling `getIt<IStorageService>()` and the services themselves. Storage stays underneath and the saved data format doesn't change, so nobody loses progress or bookmarks. One PR each, with tests:
 
 - [x] **Bookmarks** ([#86](https://github.com/bynalab/hafizpro/pull/86)): `features/bookmark/data/bookmark_repository.dart`. Used by the dashboard, the bookmarks page and the readers. The add-or-remove code copied in three reader files is now one `toggle()`. Also fixes juz bookmarks on web, where the icon never filled in and a bookmark couldn't be removed from the juz list
-- [x] **Reading progress:** `features/quran/data/reading_progress_repository.dart`. Counts, completion, where to resume, and reading the tracking mode. Used by the dashboard, reading insights and the surah reader. Changing the tracking mode stays in `settings_controller.dart`
-- [ ] **Quran:** `features/quran/data/quran_repository.dart` replaces `SurahServices` and `AyahServices`. Used by the readers, the test screens and `AudioCenter`. `AyahServices.getSurahAyahs` is only called by its own tests, so it can go
+- [x] **Reading progress** ([#87](https://github.com/bynalab/hafizpro/pull/87)): `features/quran/data/reading_progress_repository.dart`. Counts, completion, where to resume, and reading the tracking mode. Used by the dashboard, reading insights and the surah reader. Changing the tracking mode stays in `settings_controller.dart`
+- [x] **Quran:** `features/quran/data/quran_repository.dart` replaces `SurahServices`. Used by the readers, the test screens and `AudioCenter`. `AyahServices` is gone: picking test verses is in `lib/util/test_random_ayah.dart`
+- [x] **Test by juz starts offline.** It picks a verse from the juz's surah and verse ranges, then loads only that surah, instead of downloading the whole juz
 - [ ] Optional: **settings** (reciter, autoplay, language). `settings_controller.dart` already covers most of it
-
-Agreed on 2026-12-29, as part of the Quran repository:
-
-- [ ] Test by juz picks its verse from the phone's database, so it can start offline. It always downloads the juz text today. Web keeps downloading
 
 ---
 

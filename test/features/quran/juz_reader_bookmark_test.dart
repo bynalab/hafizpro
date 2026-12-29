@@ -5,24 +5,25 @@ import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/data/juz_list.dart';
 import 'package:hafiz_test/data/surah_list.dart';
+import 'package:hafiz_test/features/quran/data/quran_repository.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/screens/juz_reader_screen.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/services/audio_services.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/services/storage/shared_prefs_storage_service.dart';
-import 'package:hafiz_test/services/surah.services.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class MockSurahServices extends Mock implements SurahServices {}
+class MockQuranRepository extends Mock implements QuranRepository {}
 
 class MockAudioServices extends Mock implements AudioServices {}
 
 void main() {
   final getIt = GetIt.instance;
   late IStorageService storage;
+  late MockQuranRepository quran;
 
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
@@ -32,8 +33,8 @@ void main() {
     storage = SharedPrefsStorageService(await SharedPreferences.getInstance());
 
     // Like the web API, these verses don't say which surah they belong to.
-    final surahServices = MockSurahServices();
-    when(() => surahServices.getSurah(any())).thenAnswer((call) async {
+    quran = MockQuranRepository();
+    when(() => quran.getSurah(any())).thenAnswer((call) async {
       final surah = findSurahByNumber(call.positionalArguments.first as int);
       return surah.copyWith(
         ayahs: [
@@ -50,7 +51,6 @@ void main() {
 
     getIt
       ..registerSingleton<IStorageService>(storage)
-      ..registerSingleton<SurahServices>(surahServices)
       ..registerSingleton<AudioServices>(audio);
   });
 
@@ -60,6 +60,7 @@ void main() {
       (tester) async {
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [quranRepositoryProvider.overrideWithValue(quran)],
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,

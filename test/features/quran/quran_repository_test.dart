@@ -3,19 +3,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hafiz_test/services/audio_download_service.dart';
 import 'package:hafiz_test/services/tarteel_audio_resolver.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:hafiz_test/services/surah.services.dart';
+import 'package:hafiz_test/features/quran/data/quran_repository.dart';
 import 'package:hafiz_test/services/network.services.dart';
 import 'package:hafiz_test/services/surah_source.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
-import 'package:hafiz_test/util/surah_picker.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 
 class MockNetworkServices extends Mock implements NetworkServices {}
 
 class MockIStorageService extends Mock implements IStorageService {}
-
-class MockSurahPicker extends Mock implements SurahPicker {}
 
 class MockSurahSource extends Mock implements SurahSource {}
 
@@ -31,43 +28,24 @@ void main() {
     registerFallbackValue(FakeTarteelSelection());
     registerFallbackValue(FakeSurah());
   });
-  group('SurahServices', () {
-    late SurahServices surahServices;
+  group('QuranRepository', () {
+    late QuranRepository repository;
     late MockNetworkServices mockNetworkServices;
     late MockIStorageService mockStorageServices;
-    late MockSurahPicker mockSurahPicker;
     late MockSurahSource mockSurahSource;
     late MockAudioDownloadService mockAudioDownloadService;
 
     setUp(() {
       mockNetworkServices = MockNetworkServices();
       mockStorageServices = MockIStorageService();
-      mockSurahPicker = MockSurahPicker();
       mockSurahSource = MockSurahSource();
       mockAudioDownloadService = MockAudioDownloadService();
-      surahServices = SurahServices(
+      repository = QuranRepository(
         networkServices: mockNetworkServices,
         storageServices: mockStorageServices,
-        surahPicker: mockSurahPicker,
         surahSource: mockSurahSource,
         audioDownloadService: mockAudioDownloadService,
       );
-    });
-
-    group('getRandomSurahNumber', () {
-      test('should return random surah number from picker', () {
-        // Arrange
-        const expectedSurahNumber = 42;
-        when(() => mockSurahPicker.getNextSurah())
-            .thenReturn(expectedSurahNumber);
-
-        // Act
-        final result = surahServices.getRandomSurahNumber();
-
-        // Assert
-        expect(result, equals(expectedSurahNumber));
-        verify(() => mockSurahPicker.getNextSurah()).called(1);
-      });
     });
 
     group('getSurah', () {
@@ -108,7 +86,7 @@ void main() {
             .thenAnswer((_) async => null);
 
         // Act
-        final result = await surahServices.getSurah(surahNumber);
+        final result = await repository.getSurah(surahNumber);
 
         // Assert
         expect(result, isA<Surah>());
@@ -159,7 +137,7 @@ void main() {
             .thenAnswer((_) async => 'file:///local_audio.mp3');
 
         // Act
-        final result = await surahServices.getSurah(surahNumber);
+        final result = await repository.getSurah(surahNumber);
 
         // Assert
         expect(result.ayahs.first.audio, equals('file:///local_audio.mp3'));
@@ -183,7 +161,7 @@ void main() {
 
         // Act
         await expectLater(
-          surahServices.getSurah(surahNumber),
+          repository.getSurah(surahNumber),
           throwsA(isA<Exception>()),
         );
 
@@ -210,7 +188,7 @@ void main() {
 
         // Act & Assert
         await expectLater(
-          surahServices.getSurah(surahNumber),
+          repository.getSurah(surahNumber),
           throwsA(isA<DioException>()),
         );
       });

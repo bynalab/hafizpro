@@ -8,12 +8,11 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/extension/quran_extension.dart';
 import 'package:hafiz_test/core/di/locator.dart';
+import 'package:hafiz_test/features/quran/data/quran_repository.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/services/audio_services.dart';
-import 'package:hafiz_test/services/ayah.services.dart';
-import 'package:hafiz_test/services/surah.services.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/features/settings/presentation/widgets/reciter_picker_sheet.dart';
@@ -21,6 +20,8 @@ import 'package:hafiz_test/features/quran/test/presentation/screens/test_screen.
 import 'package:hafiz_test/routes/reader_navigation.dart';
 import 'package:hafiz_test/shared/widgets/error.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
+import 'package:hafiz_test/util/surah_picker.dart';
+import 'package:hafiz_test/util/test_random_ayah.dart';
 import 'package:hafiz_test/util/util.dart';
 import 'package:hafiz_test/shared/widgets/compatibility_error_view.dart';
 
@@ -43,8 +44,8 @@ class TestBySurah extends ConsumerStatefulWidget {
 
 class _TestPage extends ConsumerState<TestBySurah> {
   late final AudioCenter _audioCenter;
+  late final QuranRepository _quran;
 
-  final surahServices = getIt<SurahServices>();
   final storageServices = getIt<IStorageService>();
 
   bool isLoading = true;
@@ -69,6 +70,7 @@ class _TestPage extends ConsumerState<TestBySurah> {
   void initState() {
     super.initState();
     _audioCenter = ref.read(audioCenterProvider);
+    _quran = ref.read(quranRepositoryProvider);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _audioCenter.beginTestSession();
@@ -116,13 +118,13 @@ class _TestPage extends ConsumerState<TestBySurah> {
         final random = Random();
         _currentSurahNumber = sortedList[random.nextInt(sortedList.length)];
       } else if (widget.surahNumber == null) {
-        _currentSurahNumber = surahServices.getRandomSurahNumber();
+        _currentSurahNumber = getIt<SurahPicker>().getNextSurah();
       } else {
         _currentSurahNumber = widget.surahNumber!;
       }
 
       int surahNumberToLoad = _currentSurahNumber!;
-      surah = await surahServices.getSurah(surahNumberToLoad);
+      surah = await _quran.getSurah(surahNumberToLoad);
 
       if (surah.isSurahLevelAudio) {
         throw StateError(
@@ -207,8 +209,7 @@ class _TestPage extends ConsumerState<TestBySurah> {
     }
     return widget.ayahNumber != null
         ? surah.getAyah(widget.ayahNumber)
-        : getIt<AyahServices>()
-            .getRandomAyahForSurah(surah.ayahs, surahNumber: surah.number);
+        : TestRandomAyah.pick(surah.ayahs, surahNumber: surah.number);
   }
 
   @override

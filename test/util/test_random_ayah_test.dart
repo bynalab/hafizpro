@@ -1,6 +1,8 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hafiz_test/data/juz_list.dart';
+import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/util/test_random_ayah.dart';
@@ -17,6 +19,26 @@ void main() {
       ];
       final r = TestRandomAyah.pick(ayahs, surahNumber: 112, random: Random(0));
       expect([2, 3], contains(r.numberInSurah));
+    });
+
+    test('pickFromJuz stays inside the juz and skips first and last verses',
+        () {
+      for (final juz in juzList) {
+        for (var seed = 0; seed < 50; seed++) {
+          final (surahNumber, ayahNumber) =
+              TestRandomAyah.pickFromJuz(juz, random: Random(seed));
+          final range = juz
+              .surahRanges()
+              .singleWhere((range) => range.surahNumber == surahNumber);
+          final lastInSurah = findSurahByNumber(surahNumber).numberOfAyahs;
+
+          expect(
+            ayahNumber,
+            inInclusiveRange(range.startAyah, range.endAyah ?? lastInSurah),
+          );
+          expect(ayahNumber, isNot(anyOf(1, lastInSurah)));
+        }
+      }
     });
 
     test('pick uses per-ayah surah metadata for mixed lists', () {

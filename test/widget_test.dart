@@ -4,18 +4,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:hafiz_test/features/home/presentation/screens/main_menu.dart';
+import 'package:hafiz_test/features/quran/data/quran_repository.dart';
 import 'package:hafiz_test/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/util/app_messenger.dart';
 import 'package:hafiz_test/services/audio_services.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
-import 'package:hafiz_test/services/surah.services.dart';
 import 'package:hafiz_test/theme/theme_controller.dart';
 import 'package:just_audio/just_audio.dart';
 import 'test_helper.dart';
 
-class MockSurahServices extends Mock implements SurahServices {}
+class MockQuranRepository extends Mock implements QuranRepository {}
 
 void main() {
   late AudioPlayer testAudioPlayer;
@@ -38,7 +38,6 @@ void main() {
     when(() => storage.getCompletionPercentage()).thenReturn(0);
     when(() => storage.getTotalReadCount()).thenReturn(0);
 
-    GetIt.instance.registerSingleton<SurahServices>(MockSurahServices());
     GetIt.instance.registerSingleton<ThemeController>(ThemeController());
 
     testAudioPlayer = AudioPlayer();
@@ -56,6 +55,9 @@ void main() {
     final router = AppRouter(navigatorKey: appNavigatorKey);
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [
+          quranRepositoryProvider.overrideWithValue(MockQuranRepository()),
+        ],
         child: MaterialApp.router(
           scaffoldMessengerKey: appScaffoldMessengerKey,
           localizationsDelegates: AppLocalizations.localizationsDelegates,

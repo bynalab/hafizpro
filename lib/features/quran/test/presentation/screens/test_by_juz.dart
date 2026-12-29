@@ -6,20 +6,20 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/extension/quran_extension.dart';
 import 'package:hafiz_test/core/di/locator.dart';
+import 'package:hafiz_test/features/quran/data/quran_repository.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/data/juz_list.dart';
 import 'package:hafiz_test/routes/reader_navigation.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/services/audio_services.dart';
-import 'package:hafiz_test/services/ayah.services.dart';
-import 'package:hafiz_test/services/surah.services.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/features/settings/presentation/widgets/reciter_picker_sheet.dart';
 import 'package:hafiz_test/features/quran/test/presentation/screens/test_screen.dart';
 import 'package:hafiz_test/shared/widgets/error.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
+import 'package:hafiz_test/util/test_random_ayah.dart';
 import 'package:hafiz_test/shared/widgets/compatibility_error_view.dart';
 
 @RoutePage(name: 'TestByJuzRoute')
@@ -34,9 +34,8 @@ class TestByJuz extends ConsumerStatefulWidget {
 
 class _TestPage extends ConsumerState<TestByJuz> {
   late final AudioCenter _audioCenter;
+  late final QuranRepository _quran;
 
-  final surahServices = getIt<SurahServices>();
-  final ayahServices = getIt<AyahServices>();
   final storageServices = getIt<IStorageService>();
 
   bool isLoading = true;
@@ -73,12 +72,9 @@ class _TestPage extends ConsumerState<TestByJuz> {
     });
 
     try {
-      // The Ayah returned from this function does not contain `audioSource`
-      final ayahFromJuz =
-          await ayahServices.getRandomAyahFromJuz(widget.juzNumber);
-
-      final surahNumber = ayahFromJuz.surah?.number ?? 0;
-      surah = await surahServices.getSurah(surahNumber);
+      final (surahNumber, ayahNumber) =
+          TestRandomAyah.pickFromJuz(findJuzByNumber(widget.juzNumber));
+      surah = await _quran.getSurah(surahNumber);
 
       if (surah.isSurahLevelAudio) {
         throw StateError(
@@ -86,10 +82,7 @@ class _TestPage extends ConsumerState<TestByJuz> {
         );
       }
 
-      // Hence, the need to loop through surah ayahs to get audioSource for `ayahFromJuz`
-      currentAyah = surah.ayahs.firstWhere(
-        (ayah) => ayah.number == ayahFromJuz.number,
-      );
+      currentAyah = surah.getAyah(ayahNumber);
 
       await getIt<AudioServices>().setAudioSource(currentAyah.audioSource);
 
@@ -115,6 +108,7 @@ class _TestPage extends ConsumerState<TestByJuz> {
   void initState() {
     super.initState();
     _audioCenter = ref.read(audioCenterProvider);
+    _quran = ref.read(quranRepositoryProvider);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _audioCenter.beginTestSession();

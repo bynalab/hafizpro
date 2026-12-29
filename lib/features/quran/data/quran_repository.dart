@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/services/audio_download_service.dart';
@@ -6,31 +8,33 @@ import 'package:hafiz_test/services/network.services.dart';
 import 'package:hafiz_test/services/surah_source.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/services/tarteel_audio_resolver.dart';
-import 'package:hafiz_test/util/surah_picker.dart';
 import 'package:hafiz_test/util/tarteel_audio.dart';
 
 import 'package:hafiz_test/util/internet_checker.dart';
 
-class SurahServices {
+final quranRepositoryProvider = Provider<QuranRepository>(
+  (ref) => QuranRepository(
+    networkServices: getIt<NetworkServices>(),
+    storageServices: getIt<IStorageService>(),
+    surahSource: getIt<SurahSource>(),
+    audioDownloadService: getIt<AudioDownloadService>(),
+  ),
+);
+
+/// Surah text from the phone's database or the web API, with the chosen
+/// reciter's audio.
+class QuranRepository {
   final NetworkServices networkServices;
   final IStorageService storageServices;
-  final SurahPicker surahPicker;
   final SurahSource surahSource;
   final AudioDownloadService audioDownloadService;
 
-  SurahServices({
+  const QuranRepository({
     required this.networkServices,
     required this.storageServices,
-    required this.surahPicker,
     required this.surahSource,
     required this.audioDownloadService,
   });
-
-  static const int totalSurahs = 114;
-
-  int getRandomSurahNumber() {
-    return surahPicker.getNextSurah();
-  }
 
   /// Retrieves the processed Surah database structure, resolving local audio sources
   /// and, optionally, remote streaming mirrors.
