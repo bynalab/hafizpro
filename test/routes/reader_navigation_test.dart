@@ -472,6 +472,34 @@ void main() {
     }
   });
 
+  testWidgets('coming back home asks for a review once it is due',
+      (tester) async {
+    final calls = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('dev.britannio.in_app_review'),
+      (call) async {
+        calls.add(call.method);
+        return call.method == 'isAvailable' ? true : null;
+      },
+    );
+    final storage = GetIt.instance<IStorageService>() as MockIStorageService;
+    when(() => storage.getBool('has_rated_app')).thenReturn(false);
+    when(() => storage.getInt(any())).thenReturn(null);
+    when(() => storage.getInt('days_since_first_launch')).thenReturn(3);
+    when(() => storage.getInt('surahs_listened')).thenReturn(3);
+    when(() => storage.setInt(any(), any())).thenAnswer((_) async => true);
+    await openHome(tester);
+    expect(calls, isEmpty);
+
+    unawaited(router.push(const BookmarksRoute()));
+    await settle(tester);
+    expect(calls, isEmpty);
+
+    await router.maybePop();
+    await settle(tester);
+    expect(calls, ['isAvailable', 'requestReview']);
+  });
+
   testWidgets('dashboard shows cleared progress after leaving insights',
       (tester) async {
     final storage = GetIt.instance<IStorageService>() as MockIStorageService;
