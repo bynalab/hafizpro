@@ -10,8 +10,10 @@ import 'package:hafiz_test/features/quran/reader/providers/reader_service_provid
 import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_resume_banner.dart';
 import 'package:hafiz_test/core/di/locator.dart';
+import 'package:hafiz_test/features/quran/data/reading_place_repository.dart';
 import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
 import 'package:hafiz_test/data/surah_list.dart';
+import 'package:hafiz_test/model/reading_place.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/shared/widgets/error.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/mushaf_surah_layout.dart';
@@ -54,6 +56,8 @@ class _QuranViewState extends ConsumerState<QuranView> {
 
   final _storage = getIt<IStorageService>();
   late final ReadingProgressRepository _progress;
+  late final ReadingPlaceRepository _places;
+  late final AppLifecycleListener _lifecycle;
   late final SettingsRepository _settings;
 
   bool _isAutoSwitching = false;
@@ -131,6 +135,8 @@ class _QuranViewState extends ConsumerState<QuranView> {
 
     _viewModel = ref.read(quranReaderViewModelProvider(widget.surah.number));
     _progress = ref.read(readingProgressRepositoryProvider);
+    _places = ref.read(readingPlaceRepositoryProvider);
+    _lifecycle = AppLifecycleListener(onInactive: _savePlace);
     _settings = ref.read(settingsRepositoryProvider);
 
     _viewModelSubscription = ref.listenManual(
@@ -249,8 +255,27 @@ class _QuranViewState extends ConsumerState<QuranView> {
     });
   }
 
+  /// Remembers the verse on screen for "Continue reading". Called when leaving
+  /// the reader or the app, which may be closed from there.
+  void _savePlace() {
+    if (viewModel.surah == null) return;
+
+    final verse = _layout.verseOnScreen(
+      mode: ReadingPreferences.fromStorage(_storage).readerViewMode,
+      currentVerse: viewModel.playingIndexNotifier.value,
+      listPositions: viewModel.itemPositionsListener.itemPositions.value,
+      verseAtRow: viewModel.verseAtRow,
+    );
+    if (verse == null) return;
+
+    _places.save(
+      ReadingPlace(surahNumber: widget.surah.number, ayahNumber: verse + 1),
+    );
+  }
+
   @override
   void dispose() {
+    _lifecycle.dispose();
     _layout.dispose();
     _progressController?.dispose();
     viewModel.playingIndexNotifier.removeListener(_onPlayingIndexChanged);
@@ -400,6 +425,7 @@ class _QuranViewState extends ConsumerState<QuranView> {
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) return;
         _progressController?.saveProgress();
+        _savePlace();
         AnalyticsService.trackBackPress(fromScreen: 'Quran View');
       },
       child: ReaderScaffoldBody(

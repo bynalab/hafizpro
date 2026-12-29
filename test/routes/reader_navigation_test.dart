@@ -251,13 +251,38 @@ void main() {
     ]);
     await openHome(tester);
 
-    await tester.ensureVisible(find.textContaining('Juz 30, '));
-    await tester.tap(find.textContaining('Juz 30, '));
+    await tester.ensureVisible(find.text('An-Naas, Verse 2'));
+    await tester.tap(find.text('An-Naas, Verse 2'));
     await settle(tester);
     final reader = tester.widget<JuzQuranView>(find.byType(JuzQuranView));
     expect(reader.juz.number, 30);
     expect(reader.initialSurahNumber, 114);
     expect(reader.initialAyahNumber, 2);
+  });
+
+  testWidgets('the last verse read opens again, not the newest bookmark',
+      (tester) async {
+    final storage = GetIt.instance<IStorageService>() as MockIStorageService;
+    when(() => storage.getString('reading_place'))
+        .thenReturn('{"surah":2,"ayah":142,"juz":null}');
+    when(() => storage.getBookmarks()).thenReturn([
+      Bookmark(
+        surah: findSurahByNumber(18),
+        ayah: Ayah(numberInSurah: 10),
+        viewContext: BookmarkViewContext.surah,
+        timestamp: DateTime(2026),
+      ),
+    ]);
+    await openHome(tester);
+
+    await tester.ensureVisible(find.text('Continue reading'));
+    expect(find.text('Verse 10'), findsNothing);
+    await tester.tap(find.text('Verse 142'));
+    await settle(tester);
+
+    final reader = tester.widget<QuranView>(find.byType(QuranView));
+    expect(reader.surah.number, 2);
+    expect(reader.initialAyahNumber, 142);
   });
 
   for (final (link, surah, ayah) in [

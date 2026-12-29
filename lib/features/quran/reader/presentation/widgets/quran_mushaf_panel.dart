@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/mushaf_surah_layout.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/mushaf_verses_on_screen.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/reading_progress_controller.dart';
 import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:hafiz_test/util/bismillah.dart';
@@ -24,6 +25,7 @@ class QuranMushafPanel extends StatelessWidget {
     required this.lines,
     required this.slices,
     required this.pageController,
+    required this.versesOnScreen,
     required this.prefs,
     required this.onPageChanged,
     required this.playingIndexNotifier,
@@ -41,6 +43,7 @@ class QuranMushafPanel extends StatelessWidget {
   final List<MushafVerseLine> lines;
   final List<MushafPageSlice> slices;
   final PageController pageController;
+  final MushafVersesOnScreen versesOnScreen;
   final ReadingPreferences prefs;
   final ValueChanged<int> onPageChanged;
   final ValueNotifier<int?> playingIndexNotifier;
@@ -96,6 +99,7 @@ class QuranMushafPanel extends StatelessWidget {
                       child: _MushafSlicePage(
                         lines: lines,
                         slice: slices[sliceIndex],
+                        versesOnScreen: versesOnScreen,
                         prefs: prefs,
                         dark: dark,
                         playingIndexNotifier: playingIndexNotifier,
@@ -221,17 +225,16 @@ List<InlineSpan> _mushafVerseSpans({
   ];
 }
 
-/// Where the verse at [playingIdx] sits in the text of [verses].
-TextSelection? _verseSelection(List<MushafVerseLine> verses, int? playingIdx) {
+/// Where each of [verses] sits in their text.
+List<TextSelection> _verseSelections(List<MushafVerseLine> verses) {
+  final selections = <TextSelection>[];
   var start = 0;
   for (final verse in verses) {
     final end = start + _verseText(verse).length + _verseNumber(verse).length;
-    if (verse.playingIndex == playingIdx) {
-      return TextSelection(baseOffset: start, extentOffset: end);
-    }
+    selections.add(TextSelection(baseOffset: start, extentOffset: end));
     start = end + _verseGap.length;
   }
-  return null;
+  return selections;
 }
 
 class _MushafSurahBoundaryHeader extends StatelessWidget {
@@ -380,6 +383,7 @@ void _scrollPageTo(BuildContext context, RenderObject target, {Rect? rect}) {
 class _MushafAyahBlock extends StatefulWidget {
   const _MushafAyahBlock({
     required this.verses,
+    required this.versesOnScreen,
     required this.playingIndexNotifier,
     required this.prefs,
     required this.textColor,
@@ -387,6 +391,7 @@ class _MushafAyahBlock extends StatefulWidget {
   });
 
   final List<MushafVerseLine> verses;
+  final MushafVersesOnScreen versesOnScreen;
   final ValueNotifier<int?> playingIndexNotifier;
   final ReadingPreferences prefs;
   final Color textColor;
@@ -402,6 +407,7 @@ class _MushafAyahBlockState extends State<_MushafAyahBlock> {
   @override
   void initState() {
     super.initState();
+    widget.versesOnScreen.add(_findVersesOnScreen);
     widget.playingIndexNotifier.addListener(_scrollAfterLayout);
     _scrollAfterLayout();
   }
@@ -421,6 +427,7 @@ class _MushafAyahBlockState extends State<_MushafAyahBlock> {
 
   @override
   void dispose() {
+    widget.versesOnScreen.remove(_findVersesOnScreen);
     widget.playingIndexNotifier.removeListener(_scrollAfterLayout);
     super.dispose();
   }
@@ -432,18 +439,42 @@ class _MushafAyahBlockState extends State<_MushafAyahBlock> {
   }
 
   void _scrollToCurrentVerse() {
-    final selection =
-        _verseSelection(widget.verses, widget.playingIndexNotifier.value);
+    final current = widget.playingIndexNotifier.value;
+    final index =
+        widget.verses.indexWhere((verse) => verse.playingIndex == current);
     final text = _findEditable(_textKey.currentContext?.findRenderObject());
-    if (selection == null || text == null) return;
+    if (index < 0 || text == null) return;
 
-    final boxes = text.getBoxesForSelection(selection);
-    if (boxes.isEmpty) return;
-    final verse = boxes
+    final verse = _verseRect(text, _verseSelections(widget.verses)[index]);
+    if (verse != null) _scrollPageTo(context, text, rect: verse);
+  }
+
+  /// Leaves out a verse that only shows in the top tenth of the page.
+  Iterable<int> _findVersesOnScreen() {
+    final text = _findEditable(_textKey.currentContext?.findRenderObject());
+    if (text == null) return const [];
+
+    final page =
+        Scrollable.of(context).context.findRenderObject()! as RenderBox;
+    double inText(double y) =>
+        text.globalToLocal(page.localToGlobal(Offset(0, y))).dy;
+    final top = inText(page.size.height * 0.1);
+    final bottom = inText(page.size.height);
+
+    return [
+      for (final (i, selection) in _verseSelections(widget.verses).indexed)
+        if (_verseRect(text, selection) case final verse?
+            when verse.bottom > top && verse.top < bottom)
+          widget.verses[i].playingIndex,
+    ];
+  }
+
+  Rect? _verseRect(RenderEditable text, TextSelection verse) {
+    final boxes = text.getBoxesForSelection(verse);
+    if (boxes.isEmpty) return null;
+    return boxes
         .map((box) => box.toRect())
         .reduce((all, box) => all.expandToInclude(box));
-
-    _scrollPageTo(context, text, rect: verse);
   }
 
   RenderEditable? _findEditable(RenderObject? object) {
@@ -492,6 +523,7 @@ class _MushafSlicePage extends StatelessWidget {
   const _MushafSlicePage({
     required this.lines,
     required this.slice,
+    required this.versesOnScreen,
     required this.prefs,
     required this.dark,
     required this.playingIndexNotifier,
@@ -502,6 +534,7 @@ class _MushafSlicePage extends StatelessWidget {
 
   final List<MushafVerseLine> lines;
   final MushafPageSlice slice;
+  final MushafVersesOnScreen versesOnScreen;
   final ReadingPreferences prefs;
   final bool dark;
   final ValueNotifier<int?> playingIndexNotifier;
@@ -522,6 +555,7 @@ class _MushafSlicePage extends StatelessWidget {
       if (group.isEmpty) return;
       children.add(_MushafAyahBlock(
         verses: group,
+        versesOnScreen: versesOnScreen,
         playingIndexNotifier: playingIndexNotifier,
         prefs: prefs,
         textColor: textColor,
@@ -589,6 +623,7 @@ class _MushafSlicePage extends StatelessWidget {
               ],
               _MushafAyahBlock(
                 verses: [for (final i in slice.ayahIndices) lines[i]],
+                versesOnScreen: versesOnScreen,
                 playingIndexNotifier: playingIndexNotifier,
                 prefs: prefs,
                 textColor: textColor,

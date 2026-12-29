@@ -8,10 +8,12 @@ import 'package:hafiz_test/data/juz_list.dart';
 import 'package:hafiz_test/data/surah_dashboard_search.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/core/di/locator.dart';
+import 'package:hafiz_test/features/quran/data/reading_place_repository.dart';
 import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
 import 'package:hafiz_test/features/bookmark/data/bookmark_repository.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/model/juz.model.dart';
+import 'package:hafiz_test/model/reading_place.model.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/routes/reader_navigation.dart';
 import 'package:hafiz_test/providers/audio_providers.dart';
@@ -81,7 +83,13 @@ class _QuranDashboardPageState extends ConsumerState<QuranDashboardPage>
 
     final lastRead = getIt<IStorageService>().getLastRead();
     final progress = ref.watch(readingProgressRepositoryProvider);
-    final bookmark = ref.watch(bookmarkRepositoryProvider).getAll().firstOrNull;
+    final newestBookmark =
+        ref.watch(bookmarkRepositoryProvider).getAll().firstOrNull;
+    // Until a reader has saved a place, start from the newest bookmark.
+    final place = ref.watch(readingPlaceRepositoryProvider).get() ??
+        (newestBookmark == null
+            ? null
+            : ReadingPlace.fromBookmark(newestBookmark));
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -193,8 +201,10 @@ class _QuranDashboardPageState extends ConsumerState<QuranDashboardPage>
                     )
                   else
                     ContinueLastTestCard(lastRead: lastRead),
-                  const SizedBox(height: 10),
-                  ContinueReadingCard(bookmark: bookmark),
+                  if (place != null) ...[
+                    const SizedBox(height: 10),
+                    ContinueReadingCard(place: place),
+                  ],
                   // const SizedBox(height: 10),
                   // const TakbeerCard(),
                   Builder(
@@ -252,7 +262,6 @@ class _QuranDashboardPageState extends ConsumerState<QuranDashboardPage>
                       );
                     },
                   ),
-                  // ContinueReadingCard(lastRead: lastRead),
                   const SizedBox(height: 16),
                   Text(
                     context.l10n.dashboardListenReadHeader,

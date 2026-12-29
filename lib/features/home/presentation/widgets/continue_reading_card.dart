@@ -2,37 +2,28 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/core/constants/dashboard_palette.dart';
+import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/features/home/presentation/widgets/dashboard_feature_card.dart';
-import 'package:hafiz_test/model/bookmark.model.dart';
+import 'package:hafiz_test/model/reading_place.model.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/routes/reader_navigation.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
 class ContinueReadingCard extends StatelessWidget {
-  const ContinueReadingCard({super.key, required this.bookmark});
+  const ContinueReadingCard({super.key, required this.place});
 
-  final Bookmark? bookmark;
+  final ReadingPlace place;
 
   @override
   Widget build(BuildContext context) {
-    if (bookmark == null) return const SizedBox.shrink();
-
     final isDark = DashboardPalette.isDark(context);
-    final surah = bookmark!.surah;
-    final ayah = bookmark!.ayah;
-    final isJuzContext = bookmark!.viewContext == BookmarkViewContext.juz;
-
-    String contextText = '';
-    if (isJuzContext) {
-      contextText =
-          'Juz ${bookmark!.juzNumber}, ${surah.englishName}, Verse ${ayah.numberInSurah}';
-    } else {
-      contextText = '${surah.englishName}, Verse ${ayah.numberInSurah}';
-    }
+    final surahName = findSurahByNumber(place.surahNumber).englishName;
+    final verse = context.l10n.verseNumberLabel(place.ayahNumber);
+    final juzNumber = place.juzNumber;
 
     return DashboardFeatureCard(
       background: DashboardPalette.cardPeach(context),
-      title: context.l10n.lastReadTitle,
+      title: context.l10n.continueReadingTitle,
       trailingTitle: GestureDetector(
         onTap: () {
           context.pushRoute(const BookmarksRoute());
@@ -47,7 +38,7 @@ class ContinueReadingCard extends StatelessWidget {
           ),
         ),
       ),
-      onTap: () => context.pushBookmark(bookmark!),
+      onTap: () => context.pushReadingPlace(place),
       right: Image.asset(
         'assets/img/open_book_glass_icon.png',
         width: 64,
@@ -71,9 +62,9 @@ class ContinueReadingCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isJuzContext
-                      ? 'Juz ${bookmark!.juzNumber}'
-                      : surah.englishName,
+                  juzNumber == null
+                      ? surahName
+                      : context.l10n.juzNumberLabel(juzNumber),
                   style: GoogleFonts.cairo(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -81,7 +72,7 @@ class ContinueReadingCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  contextText,
+                  juzNumber == null ? verse : '$surahName, $verse',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.inter(
