@@ -22,7 +22,7 @@ Do these in order. Nothing new starts until this is merged.
 - [ ] **Device QA** (checklist below)
 - [x] **Format the code** so the CI format check passes
 - [x] **Fix the style guides** so they describe `auto_route`
-- [ ] **Decide the reading-progress rule.** Smart mode saves a session with 3+ new verses, or once 60% of the surah is read. Should 1–2 verses also count? (`lib/quran/reading_progress_controller.dart`)
+- [x] **Reading-progress rule:** in smart mode, sessions of 1–2 verses count. A verse needs 1.5 seconds on screen, and the session needs 2 verses or 5 seconds
 - [ ] **Commit, open a PR, merge with CI green**
 
 ### Device QA

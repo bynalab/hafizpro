@@ -3,7 +3,6 @@ import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 
 class ReadingProgressController {
   final int surahNumber;
-  final int totalVerses;
   final IStorageService storageService;
   final Function(int) onProgressSaved;
   final String trackingMode;
@@ -32,7 +31,6 @@ class ReadingProgressController {
 
   ReadingProgressController({
     required this.surahNumber,
-    required this.totalVerses,
     required this.storageService,
     required this.onProgressSaved,
     required this.trackingMode,
@@ -163,21 +161,10 @@ class ReadingProgressController {
     // 4. Persistence: DISCRETE MARKING
     final ayahNumbers = _confirmedReadVerses.map((idx) => idx + 1).toSet();
 
-    // Adaptive Save Logic (60% or 3 verses)
-    // Manual mode bypasses adaptive logic as it is "authoritative"
-    final newlyReadCount = ayahNumbers.length;
-    final currentlyReadCount = storageService.getSurahReadCount(surahNumber);
-    final readingPercentage =
-        (currentlyReadCount + newlyReadCount) / totalVerses;
-
-    if (trackingMode == 'manual' ||
-        readingPercentage >= 0.6 ||
-        newlyReadCount >= 3) {
-      storageService.markSpecificAyahsAsRead(surahNumber, ayahNumbers);
-      onProgressSaved(highestContiguousIndex + 1);
-      debugPrint(
-          'Reading Progress: Saved progress for ${ayahNumbers.length} verses (Mode: $trackingMode).');
-    }
+    storageService.markSpecificAyahsAsRead(surahNumber, ayahNumbers);
+    onProgressSaved(highestContiguousIndex + 1);
+    debugPrint(
+        'Reading Progress: Saved progress for ${ayahNumbers.length} verses (Mode: $trackingMode).');
   }
 
   /// Manual Mode: Force mark progress up to [index] (0-based)
