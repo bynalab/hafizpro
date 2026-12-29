@@ -1,49 +1,22 @@
-import 'dart:io';
-
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/features/bookmark/data/bookmark_repository.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/bookmark.model.dart';
-import 'package:hafiz_test/services/storage/hive_storage_service.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../test_helper.dart';
 
 /// Runs on the app's real storage, so it also covers the saved data format.
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-
-  const pathProvider = MethodChannel('plugins.flutter.io/path_provider');
-  final messenger =
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-
   final baqara = findSurahByNumber(2);
   final verse5 = Ayah(numberInSurah: 5);
   final verse6 = Ayah(numberInSurah: 6);
 
-  late Directory directory;
+  setUp(setupTestStorage);
 
-  Future<BookmarkRepository> openRepository() async {
-    final storage = HiveStorageService();
-    await storage.init(await SharedPreferences.getInstance());
-    return BookmarkRepository(storage);
-  }
-
-  setUp(() async {
-    directory = await Directory.systemTemp.createTemp('bookmarks');
-    messenger.setMockMethodCallHandler(
-      pathProvider,
-      (_) async => directory.path,
-    );
-    SharedPreferences.setMockInitialValues({});
-  });
-
-  tearDown(() async {
-    await Hive.close();
-    messenger.setMockMethodCallHandler(pathProvider, null);
-    await directory.delete(recursive: true);
-  });
+  Future<BookmarkRepository> openRepository() async =>
+      BookmarkRepository(await openTestStorage());
 
   test('toggle saves a verse, then removes it', () async {
     final repository = await openRepository();

@@ -70,6 +70,8 @@ Left for later:
 
 - [ ] Links that open the phone app. Needs link settings in the Android and iOS projects and two files hosted on the website. Add an onboarding guard at the same time, so a link can't skip onboarding
 - [ ] The "Progress updated to Ayah 0" message: it shows the last verse read without gaps, which is 0 when reading starts partway through a surah
+- [ ] When a surah's audio plays to the end, every verse up to the last one played is marked as read, even with progress tracking off or when playback started partway through
+- [ ] Resetting progress in reading insights doesn't remove a surah's resume banner
 - [ ] Hide Audio Downloads on web, where downloading can't work, and the "Offline Audio Available!" popup that advertises it
 
 Dialogs and bottom sheets stay on `Navigator`.
@@ -109,8 +111,8 @@ Moves only, no behaviour change.
 
 Screens get data from a repository through a Riverpod provider instead of calling `getIt<IStorageService>()` and the services themselves. Storage stays underneath and the saved data format doesn't change, so nobody loses progress or bookmarks. One PR each, with tests:
 
-- [x] **Bookmarks:** `features/bookmark/data/bookmark_repository.dart`. Used by the dashboard, the bookmarks page and the readers. The add-or-remove code copied in three reader files is now one `toggle()`. Also fixes juz bookmarks on web, where the icon never filled in and a bookmark couldn't be removed from the juz list
-- [ ] **Reading progress:** counts, completion, last-read gaps and tracking mode. Used by the dashboard, reading insights and the surah reader
+- [x] **Bookmarks** ([#86](https://github.com/bynalab/hafizpro/pull/86)): `features/bookmark/data/bookmark_repository.dart`. Used by the dashboard, the bookmarks page and the readers. The add-or-remove code copied in three reader files is now one `toggle()`. Also fixes juz bookmarks on web, where the icon never filled in and a bookmark couldn't be removed from the juz list
+- [x] **Reading progress:** `features/quran/data/reading_progress_repository.dart`. Counts, completion, where to resume, and reading the tracking mode. Used by the dashboard, reading insights and the surah reader. Changing the tracking mode stays in `settings_controller.dart`
 - [ ] **Quran:** `features/quran/data/quran_repository.dart` replaces `SurahServices` and `AyahServices`. Used by the readers, the test screens and `AudioCenter`. `AyahServices.getSurahAyahs` is only called by its own tests, so it can go
 - [ ] Optional: **settings** (reciter, autoplay, language). `settings_controller.dart` already covers most of it
 

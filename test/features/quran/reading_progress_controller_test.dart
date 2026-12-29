@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/reading_progress_controller.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -17,7 +18,7 @@ void main() {
 
   ReadingProgressController smartController() => ReadingProgressController(
         surahNumber: 2,
-        storageService: storage,
+        repository: ReadingProgressRepository(storage),
         onProgressSaved: (_) {},
         trackingMode: 'smart',
       );

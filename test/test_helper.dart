@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
+import 'package:hafiz_test/services/storage/hive_storage_service.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:hafiz_test/services/network.services.dart';
 import 'package:hafiz_test/services/audio_services.dart';
 import 'package:hafiz_test/util/surah_picker.dart';
@@ -47,6 +51,32 @@ void tearDownMockConnectivity() {
   const channel = MethodChannel('dev.fluttercommunity.plus/connectivity');
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMethodCallHandler(channel, null);
+}
+
+/// Points the app's real storage at an empty temporary folder. Call in `setUp`.
+Future<void> setupTestStorage() async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const channel = MethodChannel('plugins.flutter.io/path_provider');
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  final directory = await Directory.systemTemp.createTemp('hafiz_test');
+
+  messenger.setMockMethodCallHandler(channel, (_) async => directory.path);
+  SharedPreferences.setMockInitialValues({});
+
+  addTearDown(() async {
+    await Hive.close();
+    messenger.setMockMethodCallHandler(channel, null);
+    await directory.delete(recursive: true);
+  });
+}
+
+/// Opens the storage from [setupTestStorage]. Call again after `Hive.close()`
+/// to test what is still there after a restart.
+Future<IStorageService> openTestStorage() async {
+  final storage = HiveStorageService();
+  await storage.init(await SharedPreferences.getInstance());
+  return storage;
 }
 
 void tearDownTestLocator() {

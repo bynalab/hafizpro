@@ -1,10 +1,10 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/model/surah.model.dart';
-import 'package:hafiz_test/core/di/locator.dart';
-import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
+import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
 import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:hafiz_test/util/util.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
@@ -13,15 +13,22 @@ import 'package:hafiz_test/core/constants/dashboard_palette.dart';
 import 'package:hafiz_test/shared/widgets/star_burst_icon.dart';
 
 @RoutePage()
-class ReadingInsightsPage extends StatefulWidget {
+class ReadingInsightsPage extends ConsumerStatefulWidget {
   const ReadingInsightsPage({super.key});
 
   @override
-  State<ReadingInsightsPage> createState() => _ReadingInsightsPageState();
+  ConsumerState<ReadingInsightsPage> createState() =>
+      _ReadingInsightsPageState();
 }
 
-class _ReadingInsightsPageState extends State<ReadingInsightsPage> {
-  final _storage = getIt<IStorageService>();
+class _ReadingInsightsPageState extends ConsumerState<ReadingInsightsPage> {
+  late final ReadingProgressRepository _progress;
+
+  @override
+  void initState() {
+    super.initState();
+    _progress = ref.read(readingProgressRepositoryProvider);
+  }
 
   /// Shows a confirmation dialog to clear the total reading progress bitset.
   Future<void> _confirmResetAll(BuildContext context) async {
@@ -45,7 +52,7 @@ class _ReadingInsightsPageState extends State<ReadingInsightsPage> {
     );
 
     if (confirmed == true) {
-      await _storage.clearAllProgress();
+      await _progress.resetAll();
       // Refresh the UI to reflect zeroed progress
       if (mounted) setState(() {});
     }
@@ -77,18 +84,17 @@ class _ReadingInsightsPageState extends State<ReadingInsightsPage> {
     );
 
     if (confirmed == true) {
-      await _storage.clearSurahProgress(surah.number);
+      await _progress.resetSurah(surah.number);
       if (mounted) setState(() {});
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final totalRead = _storage.getTotalReadCount();
-    final totalVerses = 6236;
-    final remaining = totalVerses - totalRead;
-    final completedSurahs = _storage.getCompletedSurahsCount();
-    final percentage = _storage.getCompletionPercentage();
+    final totalRead = _progress.totalRead;
+    final remaining = _progress.remaining;
+    final completedSurahs = _progress.completedSurahs;
+    final percentage = _progress.completion;
 
     return Scaffold(
       backgroundColor: DashboardPalette.pinnedHeaderBg(context),
@@ -155,8 +161,8 @@ class _ReadingInsightsPageState extends State<ReadingInsightsPage> {
             delegate: SliverChildBuilderDelegate(
               (context, index) {
                 final surah = surahList[index];
-                final readCount = _storage.getSurahReadCount(surah.number);
-                final lastUpdated = _storage.getSurahLastUpdated(surah.number);
+                final readCount = _progress.readCount(surah.number);
+                final lastUpdated = _progress.lastUpdated(surah.number);
                 return _SurahProgressTile(
                   surah: surah,
                   readCount: readCount,

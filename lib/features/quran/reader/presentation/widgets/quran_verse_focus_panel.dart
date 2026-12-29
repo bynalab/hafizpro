@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hafiz_test/core/di/locator.dart';
+import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
 import 'package:hafiz_test/features/bookmark/data/bookmark_repository.dart';
 import 'package:hafiz_test/model/bookmark.model.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/verse_focus_item.dart';
@@ -206,13 +207,13 @@ class _AyahFocusPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final storage = getIt<IStorageService>();
     final bookmarks = ref.watch(bookmarkRepositoryProvider);
+    final progress = ref.watch(readingProgressRepositoryProvider);
     final surah = item.surah;
     final ayah = item.ayah;
     final pi = item.playingIndex;
     final displayAyah = ayah.copyWith(text: item.displayArabic);
 
-    final isCompleted =
-        storage.isAyahCompleted(surah.number, ayah.numberInSurah);
+    final isCompleted = progress.isRead(surah.number, ayah.numberInSurah);
     final isEven = pi % 2 == 0;
     final backgroundColor = dark
         ? (isEven ? const Color(0xFF101010) : const Color(0xFF0E0E0E))

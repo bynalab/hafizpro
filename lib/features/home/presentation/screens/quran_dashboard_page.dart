@@ -8,6 +8,7 @@ import 'package:hafiz_test/data/juz_list.dart';
 import 'package:hafiz_test/data/surah_dashboard_search.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/core/di/locator.dart';
+import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
 import 'package:hafiz_test/features/bookmark/data/bookmark_repository.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/model/juz.model.dart';
@@ -78,8 +79,8 @@ class _QuranDashboardPageState extends ConsumerState<QuranDashboardPage>
         widget.segmentIndex == 0 ? surahSearch.surahs : surahList;
     final displayJuz = _isSearching ? searchJuz(widget.query) : juzList;
 
-    final storage = getIt<IStorageService>();
-    final lastRead = storage.getLastRead();
+    final lastRead = getIt<IStorageService>().getLastRead();
+    final progress = ref.watch(readingProgressRepositoryProvider);
     final bookmark = ref.watch(bookmarkRepositoryProvider).getAll().firstOrNull;
 
     return Padding(
@@ -137,10 +138,10 @@ class _QuranDashboardPageState extends ConsumerState<QuranDashboardPage>
                 ),
                 const SizedBox(height: 10),
                 if (!_isSearching) ...[
-                  if (storage.getProgressTrackingMode() != 'off') ...[
+                  if (progress.isTracking) ...[
                     QuranProgressCard(
-                      percentage: storage.getCompletionPercentage(),
-                      totalRead: storage.getTotalReadCount(),
+                      percentage: progress.completion,
+                      totalRead: progress.totalRead,
                     ),
                     const SizedBox(height: 10),
                   ],

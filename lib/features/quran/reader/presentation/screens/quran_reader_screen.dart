@@ -11,6 +11,7 @@ import 'package:hafiz_test/features/quran/reader/providers/reader_service_provid
 import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_resume_banner.dart';
 import 'package:hafiz_test/core/di/locator.dart';
+import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/shared/widgets/error.dart';
@@ -54,6 +55,7 @@ class _QuranViewState extends ConsumerState<QuranView> {
   QuranViewModel get viewModel => _viewModel;
 
   final _storage = getIt<IStorageService>();
+  late final ReadingProgressRepository _progress;
 
   bool _isAutoSwitching = false;
   ReadingProgressController? _progressController;
@@ -112,6 +114,7 @@ class _QuranViewState extends ConsumerState<QuranView> {
     super.initState();
 
     _viewModel = ref.read(quranReaderViewModelProvider(widget.surah.number));
+    _progress = ref.read(readingProgressRepositoryProvider);
 
     _viewModelSubscription = ref.listenManual(
       quranReaderViewModelProvider(widget.surah.number),
@@ -122,17 +125,17 @@ class _QuranViewState extends ConsumerState<QuranView> {
     viewModel.playingIndexNotifier.addListener(_onPlayingIndexChanged);
     viewModel.initialize(widget.surah.number).then((_) {
       if (mounted) {
-        _trackingMode = _storage.getProgressTrackingMode();
+        _trackingMode = _progress.trackingMode;
 
         _progressController = ReadingProgressController(
           surahNumber: widget.surah.number,
-          storageService: _storage,
+          repository: _progress,
           onProgressSaved: _onProgressSaved,
           trackingMode: _trackingMode,
         );
 
         if (_trackingMode != 'off') {
-          _resumeAyah = _storage.getSurahGap(widget.surah.number);
+          _resumeAyah = _progress.resumeAyah(widget.surah.number);
         }
 
         if (widget.initialAyahNumber != null) {
@@ -436,7 +439,7 @@ class _QuranViewState extends ConsumerState<QuranView> {
   }
 
   void _dismissResumeBanner() {
-    _storage.setSurahGap(widget.surah.number, null);
+    _progress.clearResumeAyah(widget.surah.number);
     setState(() => _resumeAyah = null);
   }
 
@@ -497,7 +500,7 @@ class _QuranViewState extends ConsumerState<QuranView> {
           onSettingsChanged: () {
             if (!mounted) return;
 
-            final nextMode = _storage.getProgressTrackingMode();
+            final nextMode = _progress.trackingMode;
             if (nextMode != _trackingMode) {
               context.replaceSurahReader(widget.surah);
               return;

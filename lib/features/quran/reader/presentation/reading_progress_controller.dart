@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
-import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
+import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
 
 class ReadingProgressController {
   final int surahNumber;
-  final IStorageService storageService;
+  final ReadingProgressRepository repository;
   final Function(int) onProgressSaved;
   final String trackingMode;
 
@@ -31,11 +31,11 @@ class ReadingProgressController {
 
   ReadingProgressController({
     required this.surahNumber,
-    required this.storageService,
+    required this.repository,
     required this.onProgressSaved,
     required this.trackingMode,
   }) {
-    _lastSavedVerseIndex = storageService.getSurahReadCount(surahNumber) - 1;
+    _lastSavedVerseIndex = repository.readCount(surahNumber) - 1;
     if (_lastSavedVerseIndex < 0) _lastSavedVerseIndex = -1;
   }
 
@@ -82,7 +82,7 @@ class ReadingProgressController {
     if (accumulated.inMilliseconds >= (_confirmationSeconds * 1000)) {
       if (index > _lastSavedVerseIndex) {
         // Also check if it's already in storage, avoid redundant work
-        if (!storageService.isAyahCompleted(surahNumber, index + 1)) {
+        if (!repository.isRead(surahNumber, index + 1)) {
           _confirmedReadVerses.add(index);
           debugPrint(
               'Smart Auto-Save: Verse ${index + 1} confirmed as read (Cumulative: ${accumulated.inSeconds}s).');
@@ -149,19 +149,19 @@ class ReadingProgressController {
       final gapSize = highestOverallConfirmed - highestContiguousIndex;
       if (gapSize > 3) {
         final firstUnreadAyah = highestContiguousIndex + 2;
-        storageService.setSurahGap(surahNumber, firstUnreadAyah);
+        repository.setResumeAyah(surahNumber, firstUnreadAyah);
         debugPrint(
             'Smart Auto-Save: Significant gap detected. Resume banner will point to $firstUnreadAyah');
       }
     } else if (trackingMode == 'manual') {
       // Clear gaps in manual mode as requested
-      storageService.setSurahGap(surahNumber, null);
+      repository.clearResumeAyah(surahNumber);
     }
 
     // 4. Persistence: DISCRETE MARKING
     final ayahNumbers = _confirmedReadVerses.map((idx) => idx + 1).toSet();
 
-    storageService.markSpecificAyahsAsRead(surahNumber, ayahNumbers);
+    repository.markRead(surahNumber, ayahNumbers);
     onProgressSaved(highestContiguousIndex + 1);
     debugPrint(
         'Reading Progress: Saved progress for ${ayahNumbers.length} verses (Mode: $trackingMode).');
@@ -201,7 +201,7 @@ class ReadingProgressController {
     if (_lastMarkedAyahs.isEmpty) return;
 
     final ayahNumbers = _lastMarkedAyahs;
-    storageService.unmarkSpecificAyahsAsRead(surahNumber, ayahNumbers);
+    repository.markUnread(surahNumber, ayahNumbers);
 
     // Revert local state
     for (final index in ayahNumbers.map((n) => n - 1)) {
