@@ -1,0 +1,159 @@
+# Next features
+
+What to build next, in order, with what each idea needs and what we leave out.
+
+**Status:** step 1 started, the flash is fixed. **Last checked against the code:** 2026-12-29
+
+| Step | Verdict | Status |
+|------|---------|--------|
+| 1. Reader fixes: Mushaf scroll, bismillah, flash | Do as asked | In progress |
+| 2. Simpler home screen | Do | Next |
+| 3. Grouped settings | Do | Next |
+| 4. Download from the surah card | Do, with a small icon | After 3 |
+| 5. Share several verses, then part of a verse | Do, with limits | After 4 |
+| 6. Streak and badges | Do, but gentle and small | Last |
+
+Test list for the whole app: [test-cases.md](test-cases.md). Small PRs, one per box group below.
+
+---
+
+## 1. Reader fixes
+
+### Mushaf follows the current verse
+
+Today the Mushaf view turns to the right page but doesn't scroll down inside it. With big text, the verse being recited can be below the screen.
+
+- [ ] Scroll inside the page to the current verse, during playback and after "Jump to verse", a bookmark or a link
+- [ ] Don't scroll if the verse is already fully visible
+- [ ] Works in the surah and juz readers, at every font size
+
+### Bismillah is highlighted while it plays
+
+The surah audio plays the bismillah first, but nothing is highlighted then. The juz audio never plays the bismillah between surahs, although the text shows it. The Focus view doesn't show it at all.
+
+- [ ] Highlight it and scroll to it in the List and Mushaf views while it plays
+- [ ] Show it above verse 1 in the Focus view
+- [ ] Play it between surahs in a juz. This shifts the verse positions in the playlist, so do it as its own PR
+- [ ] Opening a surah while its bismillah is playing highlights the bismillah, not verse 1
+
+### No flash when opening and closing screens
+
+**Cause:** `auto_route` 11.2.0 draws page changes with the separate `material_ui` package. That package can't see the app's theme, so every page change on Android faded through a default light colour. `auto_route` is held at 11.1 in `pubspec.yaml` until the whole app moves to `material_ui`.
+
+- [x] Page changes use the app's own colours, checked by `test/routes/page_transition_test.dart`
+- [x] Show the reader's top bar straight away, with the loader only below it
+- [x] Settings opens without a loader. Only the version number arrives later
+- [x] Downloads uses the theme's background, like Settings
+- [ ] Check every screen in light and dark on a real Android phone and iPhone
+- [ ] Later: move the app to `material_ui`, then allow newer `auto_route` versions
+
+---
+
+## 2. Simpler home screen
+
+| Now | Problem | Change |
+|-----|---------|--------|
+| Green Quran button, top left, on all three tabs | Tapping it does nothing | Remove |
+| Light/dark button on all three tabs | Rarely used, takes the best spot | Move to Settings. Put Bookmarks there |
+| "Challenge yourself" / "Continue your last test" | Repeats the Test tab | Move to the Test tab |
+| "Last Read" card | Shows the newest **bookmark**, not where you stopped reading | Show the real last position |
+| "Now Playing" card | Large, and pushes the surah list down | Small player bar above the bottom menu |
+| Progress card | Shows the percentage twice | Show it once. The streak goes here later |
+
+Result: search, progress, continue reading, then the surah and juz list.
+
+- [ ] Save the last verse open in the surah and juz readers, and use it for "Continue reading"
+- [ ] The other changes in the table
+- [ ] **Keep:** search, progress, Surah/Juz switch
+- [ ] The Takbeer card is switched off in code and nothing else in the app opens that screen. Decide: show it only around Eid, or delete it
+- [ ] Update [guided-tour-tasks.md](guided-tour-tasks.md), which describes the current home screen
+
+---
+
+## 3. Grouped settings
+
+Today there are 12 rows in one list, in mixed order. The reader's text settings can only be reached from inside a reader.
+
+| Group | Rows |
+|-------|------|
+| Reading | Text and layout (font, size, List/Focus/Mushaf), Translation, Progress tracking, Keep screen awake |
+| Audio | Reciter, Downloads |
+| Tests | Play the verse automatically |
+| App | Language, Light/dark theme, Notifications |
+| Help | Report a bug, Join the community, Rate us, website and version as small text at the bottom |
+
+- [ ] Group titles, with the rows of a group in one card
+- [ ] Theme row: system, light, dark
+- [ ] "Text and layout" opens the same sheet the reader uses
+- [ ] Translate the text that is still English only: "Translation" here, and the whole Adhkar settings sheet
+- [ ] **Bug: Adhkar Reminders does nothing.** The switch and time aren't saved, and no reminder is scheduled. Make it work, or remove it
+
+No search and no sub-pages: five short groups fit without them.
+
+---
+
+## 4. Download from the surah card
+
+- [ ] Small download icon beside the play button: download, progress (tap to cancel), done
+- [ ] Downloads for the reciter chosen in Settings
+- [ ] Tapping "done" offers to delete, and asks first
+- [ ] Say when a download fails. Today the app only logs it
+- [ ] Keep the Downloads screen in Settings for other reciters and deleting
+- [ ] Hidden on web
+- [ ] **First:** make the "is it downloaded?" check cheap. For verse-by-verse reciters it looks for every verse file, up to 6,236, and the Downloads screen repeats that on every progress update. Read the folder once, then update one surah at a time
+
+Not now: a download button on juz cards. A juz can start and end inside a surah, so "downloaded" would be unclear.
+
+---
+
+## 5. Sharing verses
+
+### Several verses in one image, first
+
+- [ ] "Share more verses" picks a first and last verse, like "Repeat verses" does
+- [ ] One image with the verses, translation if shown, and the reference, such as `Al-Baqara · 2:255-257`
+- [ ] Limit the length so the text stays readable. Try about 10 short verses, and count letters instead of verses
+- [ ] Works in the surah and juz readers. In a juz, stay within one surah
+
+### Part of a verse, second
+
+- [ ] Select text, then "Share as image" in the menu that shows Copy
+- [ ] Always include the reference, and put "…" where words are left out, so a part can't be mistaken for the whole verse
+- [ ] Arabic only: we can't tell which words of the translation match
+- [ ] If the selection covers several verses in the Mushaf view, share those as whole verses
+
+Not now: picking verses that aren't next to each other. One image would then mix separate passages.
+
+---
+
+## 6. Streak and badges
+
+Useful for daily revision, if it encourages people without making them feel guilty.
+
+### Needed first
+
+- [ ] **Save activity by day.** The app only saves which verses were read, not when
+- [ ] **Count re-reading.** Verses already marked as read aren't saved again, so someone revising a finished surah would lose the streak
+- [ ] **Count juz reading.** The juz reader doesn't track reading at all
+
+### Streak
+
+- [ ] A day counts after reading 5 verses, or finishing 3 test verses
+- [ ] One missed day a week doesn't break it
+- [ ] Shown on the progress card. Tapping it opens Reading Insights with the last 7 days
+- [ ] Uses the phone's own date. Travelling or changing the clock never removes days
+- [ ] Hidden when progress tracking is off
+
+### Badges
+
+Eight to start, shown in Reading Insights:
+
+- [ ] **Reading:** first surah, first juz, half the Quran, whole Quran
+- [ ] **Streak:** 7, 30 and 100 days
+- [ ] **Tests:** 50 verses tested
+- [ ] People who already earned one get it on the first open, in one message
+- [ ] Undo and Reset don't take badges away
+
+Not now: points, levels, leaderboards and "you're about to lose your streak" messages. They turn worship into a competition, and leaderboards also need accounts and a server.
+
+A tested verse means its audio finished playing. Tests have no right or wrong answer, so badges can't be about scores.

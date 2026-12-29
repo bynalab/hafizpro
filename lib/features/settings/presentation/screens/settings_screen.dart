@@ -24,7 +24,6 @@ import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 import 'package:hafiz_test/util/locale_notifier.dart';
 import 'package:hafiz_test/shared/widgets/app_switch.dart';
-import 'package:hafiz_test/shared/widgets/quran_loader.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
@@ -324,263 +323,256 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         ),
       ),
-      body: controller.isLoading
-          ? QuranLoader(
-              title: context.l10n.settingsLoadingTitle,
-              subtitle: context.l10n.commonLoadingSubtitle,
-            )
-          : SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
-              child: Column(
-                children: [
-                  SettingsTile(
-                    leading: const LeadingCircle.asset(
-                      'assets/icons/autoplay.png',
-                    ),
-                    title: context.l10n.settingsAutoPlayTitle,
-                    subtitle: context.l10n.settingsAutoPlaySubtitle,
-                    trailing: AppSwitch(
-                      value: controller.autoPlay,
-                      onChanged: controller.setAutoPlay,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  SettingsTile(
-                    leading: const LeadingCircle(
-                      Icons.screen_lock_portrait_rounded,
-                    ),
-                    title: context.l10n.settingsKeepScreenAwakeTitle,
-                    subtitle: context.l10n.settingsKeepScreenAwakeSubtitle,
-                    trailing: AppSwitch(
-                      value: controller.keepScreenAwake,
-                      onChanged: controller.setKeepScreenAwake,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  SettingsTile(
-                    leading: const LeadingCircle.asset(
-                      'assets/icons/hand_megaphone.png',
-                    ),
-                    title: context.l10n.settingsSelectReciterTitle,
-                    subtitle: reciterName ?? context.l10n.selectFavoriteReciter,
-                    trailing: Icon(
-                      Icons.chevron_right_rounded,
-                      color: isDark ? Colors.white : const Color(0xFF111827),
-                    ),
-                    onTap: () async {
-                      final previous = controller.reciter;
-                      final selected = await ReciterPickerSheet(
-                        selected: controller.reciter,
-                      ).openBottomSheet(context);
-                      if (selected == null) return;
-                      await controller.setReciter(selected.identifier);
-                      await ref.read(audioCenterProvider).onReciterChanged();
-
-                      await _maybeShowReciterWhatsAppPrompt(
-                        previousReciterId: previous,
-                        selectedReciterId: selected.identifier,
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                  if (!kIsWeb) ...[
-                    SettingsTile(
-                      leading: const LeadingCircle(
-                          Icons.download_for_offline_rounded),
-                      title: context.l10n.audioDownloadsTitle,
-                      subtitle: context.l10n.audioDownloadsSubtitle,
-                      trailing: Icon(
-                        Icons.chevron_right_rounded,
-                        color: isDark ? Colors.white : const Color(0xFF111827),
-                      ),
-                      onTap: () {
-                        context.pushRoute(const DownloadManagerRoute());
-                      },
-                    ),
-                    const SizedBox(height: 10),
-                  ],
-                  SettingsTile(
-                    leading: const LeadingCircle(Icons.language_rounded),
-                    title: context.l10n.language,
-                    subtitle: _languageSubtitleForCode(
-                      context.l10n,
-                      Localizations.localeOf(context).languageCode,
-                    ),
-                    trailing: Icon(
-                      Icons.chevron_right_rounded,
-                      color: isDark ? Colors.white : const Color(0xFF111827),
-                    ),
-                    onTap: _pickLanguage,
-                  ),
-                  const SizedBox(height: 10),
-                  FutureBuilder<TranslationInfo?>(
-                    future: getIt.isRegistered<QuranDb>()
-                        ? getIt<QuranDb>()
-                            .getTranslation(controller.translationId)
-                        : Future.value(null),
-                    builder: (context, snapshot) {
-                      final subtitleName =
-                          snapshot.data?.name ?? controller.translationId;
-
-                      return SettingsTile(
-                        leading: const LeadingCircle(Icons.translate_rounded),
-                        title: 'Translation',
-                        subtitle: subtitleName,
-                        trailing: Icon(
-                          Icons.chevron_right_rounded,
-                          color:
-                              isDark ? Colors.white : const Color(0xFF111827),
-                        ),
-                        onTap: () async {
-                          final selected = await TranslationPickerSheet(
-                            selected: controller.translationId,
-                          ).openBottomSheet(context);
-                          if (selected != null) {
-                            await controller.setTranslationId(selected.id);
-                          }
-                        },
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                  SettingsTile(
-                    leading: const LeadingCircle(Icons.track_changes_rounded),
-                    title: context.l10n.progressTrackingTitle,
-                    subtitle: _progressTrackingModeLabel(
-                        controller.progressTrackingMode),
-                    trailing: Icon(
-                      Icons.chevron_right_rounded,
-                      color: isDark ? Colors.white : const Color(0xFF111827),
-                    ),
-                    onTap: () async {
-                      final selected = await ProgressTrackingSheet(
-                        initialMode: controller.progressTrackingMode,
-                        isDark: isDark,
-                      ).openBottomSheet(context);
-                      if (selected != null) {
-                        await controller.setProgressTrackingMode(selected);
-                      }
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                  SettingsTile(
-                    leading: const LeadingCircle.asset(
-                      'assets/icons/notification_bell.png',
-                    ),
-                    title: context.l10n.notifications,
-                    subtitle: notificationSubtitle,
-                    trailing: Icon(
-                      Icons.chevron_right_rounded,
-                      color: isDark ? Colors.white : const Color(0xFF111827),
-                    ),
-                    onTap: () async {
-                      final result = await NotificationsSheet(
-                        initialEnabled: controller.notificationsEnabled,
-                        initialTime: controller.notificationTime,
-                        onTestNotification: controller.testNotification,
-                      ).openBottomSheet(context);
-                      if (result == null) return;
-                      try {
-                        await controller.setNotifications(
-                          enabled: result.enabled,
-                          time: result.time,
-                        );
-                      } catch (e) {
-                        if (!context.mounted) return;
-                        ScaffoldMessenger.of(context)
-                          ..hideCurrentSnackBar()
-                          ..showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                context.l10n.notificationsUpdateError(
-                                  e.toString(),
-                                ),
-                              ),
-                            ),
-                          );
-                      }
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                  SettingsTile(
-                    leading: const LeadingCircle.asset(
-                      'assets/icons/bug_report.png',
-                    ),
-                    title: context.l10n.settingsReportBugTitle,
-                    subtitle: context.l10n.settingsReportBugSubtitle,
-                    trailing: Icon(
-                      Icons.chevron_right_rounded,
-                      color: isDark ? Colors.white : const Color(0xFF111827),
-                    ),
-                    onTap: () {
-                      _launchInBrowser(
-                        _whatsAppFeedbackGroupUrl,
-                        context.l10n.whatsappFeedbackGroup,
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                  SettingsTile(
-                    leading: const LeadingCircle.asset(
-                      'assets/icons/web_icon.png',
-                    ),
-                    title: context.l10n.settingsOfficialWebsiteTitle,
-                    subtitle: context.l10n.settingsOfficialWebsiteSubtitle,
-                    trailing: Icon(
-                      Icons.open_in_new,
-                      color: isDark ? Colors.white : const Color(0xFF111827),
-                    ),
-                    onTap: () {
-                      _launchInBrowser(
-                        'https://hafizpro.com',
-                        context.l10n.settingsLinkWebsite,
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                  SettingsTile(
-                    leading: const LeadingCircle.asset(
-                      'assets/icons/community_icon.png',
-                    ),
-                    title: context.l10n.settingsJoinCommunityTitle,
-                    subtitle: context.l10n.settingsJoinCommunitySubtitle,
-                    trailing: Icon(
-                      Icons.open_in_new,
-                      color: isDark ? Colors.white : const Color(0xFF111827),
-                    ),
-                    onTap: () {
-                      _launchInBrowser(
-                        'https://whatsapp.com/channel/0029Vb7FCqkFHWpx566byH0Y',
-                        context.l10n.settingsLinkWhatsAppChannel,
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                  if (!kIsWeb) ...[
-                    SettingsTile(
-                      leading: const LeadingCircle(Icons.star_rate_rounded),
-                      title: context.l10n.settingsRateUsTitle,
-                      subtitle: context.l10n.settingsRateUsSubtitle,
-                      trailing: Icon(
-                        Icons.open_in_new,
-                        color: isDark ? Colors.white : const Color(0xFF111827),
-                      ),
-                      onTap: _openStorePage,
-                    ),
-                    const SizedBox(height: 10),
-                  ],
-                  if (controller.appVersion.isNotEmpty) ...[
-                    Text(
-                      'v${controller.appVersion}',
-                      style: GoogleFonts.inter(
-                        fontSize: 12,
-                        color: isDark ? Colors.grey[400] : Colors.grey[600],
-                      ),
-                    ),
-                  ],
-                ],
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
+        child: Column(
+          children: [
+            SettingsTile(
+              leading: const LeadingCircle.asset(
+                'assets/icons/autoplay.png',
+              ),
+              title: context.l10n.settingsAutoPlayTitle,
+              subtitle: context.l10n.settingsAutoPlaySubtitle,
+              trailing: AppSwitch(
+                value: controller.autoPlay,
+                onChanged: controller.setAutoPlay,
               ),
             ),
+            const SizedBox(height: 10),
+            SettingsTile(
+              leading: const LeadingCircle(
+                Icons.screen_lock_portrait_rounded,
+              ),
+              title: context.l10n.settingsKeepScreenAwakeTitle,
+              subtitle: context.l10n.settingsKeepScreenAwakeSubtitle,
+              trailing: AppSwitch(
+                value: controller.keepScreenAwake,
+                onChanged: controller.setKeepScreenAwake,
+              ),
+            ),
+            const SizedBox(height: 10),
+            SettingsTile(
+              leading: const LeadingCircle.asset(
+                'assets/icons/hand_megaphone.png',
+              ),
+              title: context.l10n.settingsSelectReciterTitle,
+              subtitle: reciterName ?? context.l10n.selectFavoriteReciter,
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: isDark ? Colors.white : const Color(0xFF111827),
+              ),
+              onTap: () async {
+                final previous = controller.reciter;
+                final selected = await ReciterPickerSheet(
+                  selected: controller.reciter,
+                ).openBottomSheet(context);
+                if (selected == null) return;
+                await controller.setReciter(selected.identifier);
+                await ref.read(audioCenterProvider).onReciterChanged();
+
+                await _maybeShowReciterWhatsAppPrompt(
+                  previousReciterId: previous,
+                  selectedReciterId: selected.identifier,
+                );
+              },
+            ),
+            const SizedBox(height: 10),
+            if (!kIsWeb) ...[
+              SettingsTile(
+                leading:
+                    const LeadingCircle(Icons.download_for_offline_rounded),
+                title: context.l10n.audioDownloadsTitle,
+                subtitle: context.l10n.audioDownloadsSubtitle,
+                trailing: Icon(
+                  Icons.chevron_right_rounded,
+                  color: isDark ? Colors.white : const Color(0xFF111827),
+                ),
+                onTap: () {
+                  context.pushRoute(const DownloadManagerRoute());
+                },
+              ),
+              const SizedBox(height: 10),
+            ],
+            SettingsTile(
+              leading: const LeadingCircle(Icons.language_rounded),
+              title: context.l10n.language,
+              subtitle: _languageSubtitleForCode(
+                context.l10n,
+                Localizations.localeOf(context).languageCode,
+              ),
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: isDark ? Colors.white : const Color(0xFF111827),
+              ),
+              onTap: _pickLanguage,
+            ),
+            const SizedBox(height: 10),
+            FutureBuilder<TranslationInfo?>(
+              future: getIt.isRegistered<QuranDb>()
+                  ? getIt<QuranDb>().getTranslation(controller.translationId)
+                  : Future.value(null),
+              builder: (context, snapshot) {
+                final subtitleName =
+                    snapshot.data?.name ?? controller.translationId;
+
+                return SettingsTile(
+                  leading: const LeadingCircle(Icons.translate_rounded),
+                  title: 'Translation',
+                  subtitle: subtitleName,
+                  trailing: Icon(
+                    Icons.chevron_right_rounded,
+                    color: isDark ? Colors.white : const Color(0xFF111827),
+                  ),
+                  onTap: () async {
+                    final selected = await TranslationPickerSheet(
+                      selected: controller.translationId,
+                    ).openBottomSheet(context);
+                    if (selected != null) {
+                      await controller.setTranslationId(selected.id);
+                    }
+                  },
+                );
+              },
+            ),
+            const SizedBox(height: 10),
+            SettingsTile(
+              leading: const LeadingCircle(Icons.track_changes_rounded),
+              title: context.l10n.progressTrackingTitle,
+              subtitle:
+                  _progressTrackingModeLabel(controller.progressTrackingMode),
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: isDark ? Colors.white : const Color(0xFF111827),
+              ),
+              onTap: () async {
+                final selected = await ProgressTrackingSheet(
+                  initialMode: controller.progressTrackingMode,
+                  isDark: isDark,
+                ).openBottomSheet(context);
+                if (selected != null) {
+                  await controller.setProgressTrackingMode(selected);
+                }
+              },
+            ),
+            const SizedBox(height: 10),
+            SettingsTile(
+              leading: const LeadingCircle.asset(
+                'assets/icons/notification_bell.png',
+              ),
+              title: context.l10n.notifications,
+              subtitle: notificationSubtitle,
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: isDark ? Colors.white : const Color(0xFF111827),
+              ),
+              onTap: () async {
+                final result = await NotificationsSheet(
+                  initialEnabled: controller.notificationsEnabled,
+                  initialTime: controller.notificationTime,
+                  onTestNotification: controller.testNotification,
+                ).openBottomSheet(context);
+                if (result == null) return;
+                try {
+                  await controller.setNotifications(
+                    enabled: result.enabled,
+                    time: result.time,
+                  );
+                } catch (e) {
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          context.l10n.notificationsUpdateError(
+                            e.toString(),
+                          ),
+                        ),
+                      ),
+                    );
+                }
+              },
+            ),
+            const SizedBox(height: 10),
+            SettingsTile(
+              leading: const LeadingCircle.asset(
+                'assets/icons/bug_report.png',
+              ),
+              title: context.l10n.settingsReportBugTitle,
+              subtitle: context.l10n.settingsReportBugSubtitle,
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: isDark ? Colors.white : const Color(0xFF111827),
+              ),
+              onTap: () {
+                _launchInBrowser(
+                  _whatsAppFeedbackGroupUrl,
+                  context.l10n.whatsappFeedbackGroup,
+                );
+              },
+            ),
+            const SizedBox(height: 10),
+            SettingsTile(
+              leading: const LeadingCircle.asset(
+                'assets/icons/web_icon.png',
+              ),
+              title: context.l10n.settingsOfficialWebsiteTitle,
+              subtitle: context.l10n.settingsOfficialWebsiteSubtitle,
+              trailing: Icon(
+                Icons.open_in_new,
+                color: isDark ? Colors.white : const Color(0xFF111827),
+              ),
+              onTap: () {
+                _launchInBrowser(
+                  'https://hafizpro.com',
+                  context.l10n.settingsLinkWebsite,
+                );
+              },
+            ),
+            const SizedBox(height: 10),
+            SettingsTile(
+              leading: const LeadingCircle.asset(
+                'assets/icons/community_icon.png',
+              ),
+              title: context.l10n.settingsJoinCommunityTitle,
+              subtitle: context.l10n.settingsJoinCommunitySubtitle,
+              trailing: Icon(
+                Icons.open_in_new,
+                color: isDark ? Colors.white : const Color(0xFF111827),
+              ),
+              onTap: () {
+                _launchInBrowser(
+                  'https://whatsapp.com/channel/0029Vb7FCqkFHWpx566byH0Y',
+                  context.l10n.settingsLinkWhatsAppChannel,
+                );
+              },
+            ),
+            const SizedBox(height: 10),
+            if (!kIsWeb) ...[
+              SettingsTile(
+                leading: const LeadingCircle(Icons.star_rate_rounded),
+                title: context.l10n.settingsRateUsTitle,
+                subtitle: context.l10n.settingsRateUsSubtitle,
+                trailing: Icon(
+                  Icons.open_in_new,
+                  color: isDark ? Colors.white : const Color(0xFF111827),
+                ),
+                onTap: _openStorePage,
+              ),
+              const SizedBox(height: 10),
+            ],
+            if (controller.appVersion.isNotEmpty) ...[
+              Text(
+                'v${controller.appVersion}',
+                style: GoogleFonts.inter(
+                  fontSize: 12,
+                  color: isDark ? Colors.grey[400] : Colors.grey[600],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

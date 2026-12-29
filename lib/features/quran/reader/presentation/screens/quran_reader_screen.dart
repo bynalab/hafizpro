@@ -376,31 +376,6 @@ class _QuranViewState extends ConsumerState<QuranView> {
     final surahNumber = widget.surah.number;
     final surah = viewModel.surah;
 
-    if (viewModel.isLoading) {
-      return Scaffold(
-        body: SurahLoader(
-          title: context.l10n.surahLoadingTitle,
-          subtitle: context.l10n.surahLoadingSubtitle,
-        ),
-      );
-    }
-
-    if (viewModel.hasError) {
-      return Scaffold(
-        body: CustomErrorWidget(
-          title: context.l10n.quranViewErrorTitle,
-          message: '${context.l10n.quranViewErrorMessage} ${viewModel.error}',
-          icon: Icons.menu_book_rounded,
-          color: Colors.green.shade700,
-          onRetry: () async {
-            setState(() {});
-            await viewModel.initialize(widget.surah.number);
-            setState(() {});
-          },
-        ),
-      );
-    }
-
     return PopScope(
       canPop: true,
       onPopInvokedWithResult: (didPop, result) {
@@ -413,13 +388,11 @@ class _QuranViewState extends ConsumerState<QuranView> {
         topBar: ReaderTopBar(
           isDark: isDark,
           onBack: () => context.router.maybePop(),
-          center: viewModel.surah == null
-              ? const SizedBox.shrink()
-              : ReaderSurahTitleCenter(
-                  surah: viewModel.surah!,
-                  isDark: isDark,
-                  onTap: _showVersePicker,
-                ),
+          center: ReaderSurahTitleCenter(
+            surah: widget.surah,
+            isDark: isDark,
+            onTap: _showVersePicker,
+          ),
           storage: _storage,
           onSettingsChanged: () {
             if (!mounted) return;
@@ -445,64 +418,84 @@ class _QuranViewState extends ConsumerState<QuranView> {
             });
           },
         ),
-        body: Stack(
-          children: [
-            Column(
-              children: [
-                if (_resumeAyah case final ayahNumber?)
-                  ReaderResumeBanner(
-                    ayahNumber: ayahNumber,
-                    onContinue: () => _resumeReading(ayahNumber),
-                    onDismiss: _dismissResumeBanner,
+        body: viewModel.isLoading
+            ? SurahLoader(
+                title: context.l10n.surahLoadingTitle,
+                subtitle: context.l10n.surahLoadingSubtitle,
+              )
+            : viewModel.hasError
+                ? CustomErrorWidget(
+                    title: context.l10n.quranViewErrorTitle,
+                    message:
+                        '${context.l10n.quranViewErrorMessage} ${viewModel.error}',
+                    icon: Icons.menu_book_rounded,
+                    color: Colors.green.shade700,
+                    onRetry: () async {
+                      setState(() {});
+                      await viewModel.initialize(widget.surah.number);
+                      setState(() {});
+                    },
+                  )
+                : Stack(
+                    children: [
+                      Column(
+                        children: [
+                          if (_resumeAyah case final ayahNumber?)
+                            ReaderResumeBanner(
+                              ayahNumber: ayahNumber,
+                              onContinue: () => _resumeReading(ayahNumber),
+                              onDismiss: _dismissResumeBanner,
+                            ),
+                          Expanded(
+                            child: surah == null
+                                ? const SizedBox.shrink()
+                                : SurahReaderBody(
+                                    surah: surah,
+                                    viewModel: viewModel,
+                                    layout: _layout,
+                                    prefs: readerPrefs,
+                                    audioUiState: audioUiState,
+                                    progressController: _progressController,
+                                    onChanged: () => setState(() {}),
+                                    onPreviousSurah: surahNumber > 1
+                                        ? () =>
+                                            _openAdjacentSurah(surahNumber - 1)
+                                        : null,
+                                    onNextSurah: surahNumber < 114
+                                        ? () =>
+                                            _openAdjacentSurah(surahNumber + 1)
+                                        : null,
+                                  ),
+                          ),
+                        ],
+                      ),
+                      BottomAudioControls(
+                        playingIndexListenable: viewModel.playingIndexNotifier,
+                        titleBuilder: (index) {
+                          final surah = viewModel.surah;
+                          if (surah == null) return '';
+
+                          final ayahs = surah.ayahs;
+                          final i = index;
+                          final valid = i != null && i >= 0 && i < ayahs.length;
+                          final current = valid ? ayahs[i] : null;
+
+                          return current == null
+                              ? surah.englishName
+                              : '${surah.englishName}: ${current.numberInSurah}';
+                        },
+                        isContextActive: viewModel.surah == null
+                            ? false
+                            : viewModel.audioCenter
+                                .isCurrentSurah(viewModel.surah!.number),
+                        onRepeatSelectedVerses: viewModel.surah == null ||
+                                viewModel.surah!.isSurahLevelAudio
+                            ? null
+                            : () => _repeatSelectedVerses(context),
+                        onTogglePlayPause: viewModel.togglePlayPause,
+                      ),
+                    ],
                   ),
-                Expanded(
-                  child: surah == null
-                      ? const SizedBox.shrink()
-                      : SurahReaderBody(
-                          surah: surah,
-                          viewModel: viewModel,
-                          layout: _layout,
-                          prefs: readerPrefs,
-                          audioUiState: audioUiState,
-                          progressController: _progressController,
-                          onChanged: () => setState(() {}),
-                          onPreviousSurah: surahNumber > 1
-                              ? () => _openAdjacentSurah(surahNumber - 1)
-                              : null,
-                          onNextSurah: surahNumber < 114
-                              ? () => _openAdjacentSurah(surahNumber + 1)
-                              : null,
-                        ),
-                ),
-              ],
-            ),
-            BottomAudioControls(
-              playingIndexListenable: viewModel.playingIndexNotifier,
-              titleBuilder: (index) {
-                final surah = viewModel.surah;
-                if (surah == null) return '';
-
-                final ayahs = surah.ayahs;
-                final i = index;
-                final valid = i != null && i >= 0 && i < ayahs.length;
-                final current = valid ? ayahs[i] : null;
-
-                return current == null
-                    ? surah.englishName
-                    : '${surah.englishName}: ${current.numberInSurah}';
-              },
-              isContextActive: viewModel.surah == null
-                  ? false
-                  : viewModel.audioCenter
-                      .isCurrentSurah(viewModel.surah!.number),
-              onRepeatSelectedVerses:
-                  viewModel.surah == null || viewModel.surah!.isSurahLevelAudio
-                      ? null
-                      : () => _repeatSelectedVerses(context),
-              onTogglePlayPause: viewModel.togglePlayPause,
-            ),
-          ],
-        ),
       ),
     );
   }

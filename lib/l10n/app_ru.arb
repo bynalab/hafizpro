@@ -35,7 +35,6 @@
   "notificationsDailyMotivationSubtitle": "Ежедневные мотивационные сообщения",
   "notificationTime": "Время уведомления",
   "changesSaved": "Изменения сохранены!",
-  "settingsLoadingTitle": "Загрузка настроек...",
   "notificationSubtitleEnabled": "Время уведомления: {time}",
   "@notificationSubtitleEnabled": {
     "placeholders": {

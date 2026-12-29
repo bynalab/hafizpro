@@ -35,7 +35,6 @@
   "notificationsDailyMotivationSubtitle": "প্রতিদিন অনুপ্রেরণামূলক বার্তা পান",
   "notificationTime": "নোটিফিকেশনের সময়",
   "changesSaved": "পরিবর্তনগুলো সংরক্ষিত হয়েছে!",
-  "settingsLoadingTitle": "সেটিংস লোড হচ্ছে...",
   "notificationSubtitleEnabled": "নোটিফিকেশনের সময়: {time}",
   "@notificationSubtitleEnabled": {
     "placeholders": {

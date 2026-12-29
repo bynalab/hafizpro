@@ -35,7 +35,6 @@
   "notificationsDailyMotivationSubtitle": "Tägliche Motivationsnachrichten erhalten",
   "notificationTime": "Uhrzeit der Benachrichtigung",
   "changesSaved": "Änderungen gespeichert!",
-  "settingsLoadingTitle": "Einstellungen werden geladen...",
   "notificationSubtitleEnabled": "Benachrichtigungszeit: {time}",
   "@notificationSubtitleEnabled": {
     "placeholders": {

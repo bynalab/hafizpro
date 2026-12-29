@@ -277,27 +277,6 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final prefs = ReadingPreferences.fromStorage(_storage);
 
-    if (_isLoading) {
-      return Scaffold(
-        body: SurahLoader(
-          title: context.l10n.juzLoadingTitle,
-          subtitle: context.l10n.juzLoadingSubtitle,
-        ),
-      );
-    }
-
-    if (_hasError) {
-      return Scaffold(
-        body: CustomErrorWidget(
-          title: context.l10n.juzErrorTitle,
-          message: '${context.l10n.juzErrorMessage} $_error',
-          icon: Icons.menu_book_outlined,
-          color: Colors.purple.shade700,
-          onRetry: _load,
-        ),
-      );
-    }
-
     final juzNumber = widget.juz.number;
 
     return ReaderScaffoldBody(
@@ -324,37 +303,52 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
           );
         },
       ),
-      body: Stack(
-        children: [
-          JuzReaderBody(
-            juzNumber: juzNumber,
-            entries: _entries,
-            viewModel: viewModel,
-            layout: _layout,
-            prefs: prefs,
-            audioUiState: audioUiState,
-            onPlayPressed: _onPlayPressed,
-            onChanged: () {
-              if (mounted) setState(() {});
-            },
-            onPreviousJuz:
-                juzNumber > 1 ? () => _openAdjacentJuz(juzNumber - 1) : null,
-            onNextJuz: juzNumber < juzList.length
-                ? () => _openAdjacentJuz(juzNumber + 1)
-                : null,
-          ),
-          if (prefs.readerViewMode == QuranReaderViewMode.normal)
-            ReaderPinnedSurahHeader(title: _currentStickySurahTitle),
-          BottomAudioControls(
-            playingIndexListenable: viewModel.playingIndexNotifier,
-            titleBuilder: _titleForGlobalIndex,
-            isContextActive: _audioCenter.isCurrentJuz(widget.juz.number),
-            onTogglePlayPause: () async {
-              await _audioCenter.toggleJuz(widget.juz);
-            },
-          ),
-        ],
-      ),
+      body: _isLoading
+          ? SurahLoader(
+              title: context.l10n.juzLoadingTitle,
+              subtitle: context.l10n.juzLoadingSubtitle,
+            )
+          : _hasError
+              ? CustomErrorWidget(
+                  title: context.l10n.juzErrorTitle,
+                  message: '${context.l10n.juzErrorMessage} $_error',
+                  icon: Icons.menu_book_outlined,
+                  color: Colors.purple.shade700,
+                  onRetry: _load,
+                )
+              : Stack(
+                  children: [
+                    JuzReaderBody(
+                      juzNumber: juzNumber,
+                      entries: _entries,
+                      viewModel: viewModel,
+                      layout: _layout,
+                      prefs: prefs,
+                      audioUiState: audioUiState,
+                      onPlayPressed: _onPlayPressed,
+                      onChanged: () {
+                        if (mounted) setState(() {});
+                      },
+                      onPreviousJuz: juzNumber > 1
+                          ? () => _openAdjacentJuz(juzNumber - 1)
+                          : null,
+                      onNextJuz: juzNumber < juzList.length
+                          ? () => _openAdjacentJuz(juzNumber + 1)
+                          : null,
+                    ),
+                    if (prefs.readerViewMode == QuranReaderViewMode.normal)
+                      ReaderPinnedSurahHeader(title: _currentStickySurahTitle),
+                    BottomAudioControls(
+                      playingIndexListenable: viewModel.playingIndexNotifier,
+                      titleBuilder: _titleForGlobalIndex,
+                      isContextActive:
+                          _audioCenter.isCurrentJuz(widget.juz.number),
+                      onTogglePlayPause: () async {
+                        await _audioCenter.toggleJuz(widget.juz);
+                      },
+                    ),
+                  ],
+                ),
     );
   }
 }
