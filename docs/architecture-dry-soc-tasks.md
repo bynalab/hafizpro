@@ -70,11 +70,11 @@ Every screen now opens with auto_route:
 - [x] **Reading progress fixes** ([#91](https://github.com/bynalab/hafizpro/pull/91)). The message names the furthest verse read instead of "Ayah 0". Resetting progress also clears resume banners. The "mark as read" button is hidden in juz readers, where reading isn't tracked. Repeating a few verses no longer marks everything before them as read
 - [x] **Progress saving and Undo** ([#92](https://github.com/bynalab/hafizpro/pull/92)). Verses before the ones read earlier are saved, and so is anything read after tapping "mark as read". Undo also works for automatic saves and after the reader has closed. `AudioCenter` counts finished surahs, including ones played from home
 - [x] **Automatic rating request** ([#93](https://github.com/bynalab/hafizpro/pull/93)). `RatingService.requestReviewIfDue` runs on coming back to home and shows the store's own rating card. Rules: 3 days since first launch, and 3 finished surahs or 5 test verses. At most 3 requests, a week apart. Never on web
+- [x] **"Rate Us" opens the store page** ([#94](https://github.com/bynalab/hafizpro/pull/94)) instead of asking for stars first, which Apple and Google don't allow. Hidden on web
 
 Left for later:
 
 - [ ] Links that open the phone app. Needs link settings in the Android and iOS projects and two files hosted on the website. Add an onboarding guard at the same time, so a link can't skip onboarding
-- [ ] "Rate Us" in Settings asks for stars first and only sends 4 and 5 stars to the store. Apple and Google don't allow that. Open the store page directly instead. On iOS, `openStoreListing` needs the App Store id
 
 Dialogs and bottom sheets stay on `Navigator`.
 

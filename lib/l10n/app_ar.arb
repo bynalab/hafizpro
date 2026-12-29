@@ -55,18 +55,7 @@
   "settingsJoinCommunityTitle": "انضم إلى مجتمعنا",
   "settingsJoinCommunitySubtitle": "انضم للنقاشات واحصل على المساعدة",
   "settingsRateUsTitle": "قيّمنا",
-  "settingsRateUsSubtitle": "اترك تقييم 5 نجوم على متجر التطبيقات",
-  "ratingDialogTitle": "قيّم التطبيق",
-  "ratingDialogPrompt": "كيف تقيّم تجربتك مع حافظ برو؟",
-  "ratingDialogMaybeLater": "ربما لاحقًا",
-  "ratingDialogSubmit": "إرسال",
-  "ratingDialogHintPositive": "اختياري: أخبرنا ما الذي أعجبك",
-  "ratingDialogHintNegative": "أخبرنا كيف يمكننا التحسين",
-  "ratingMessage1": "نأسف لسماع ذلك. أخبرنا كيف يمكننا التحسن.",
-  "ratingMessage2": "نقدّر ملاحظاتك. نحن نعمل على التحسين.",
-  "ratingMessage3": "شكرًا لملاحظاتك. سنواصل التحسين.",
-  "ratingMessage4": "رائع! سعداء لأنك تستمتع بالتطبيق.",
-  "ratingMessage5": "ممتاز! شكرًا على التقييم الرائع.",
+  "settingsRateUsSubtitle": "اترك تقييمًا على متجر التطبيقات",
   "errorLaunchingUrl": "حدث خطأ أثناء فتح الرابط: {url}. الخطأ: {error}",
   "@errorLaunchingUrl": {
     "placeholders": {
@@ -78,8 +67,8 @@
       }
     }
   },
-  "errorOpeningRatingDialog": "حدث خطأ أثناء فتح نافذة التقييم: {error}",
-  "@errorOpeningRatingDialog": {
+  "errorOpeningStore": "تعذّر فتح متجر التطبيقات: {error}",
+  "@errorOpeningStore": {
     "placeholders": {
       "error": {
         "type": "String"

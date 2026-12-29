@@ -55,18 +55,7 @@
   "settingsJoinCommunityTitle": "আমাদের কমিউনিটিতে যোগ দিন",
   "settingsJoinCommunitySubtitle": "আলোচনায় অংশ নিন এবং সহায়তা পান",
   "settingsRateUsTitle": "আমাদের রেটিং দিন",
-  "settingsRateUsSubtitle": "আপনার অ্যাপ স্টোরে ৫-স্টার রিভিউ দিন",
-  "ratingDialogTitle": "আমাদের অ্যাপের রেটিং দিন",
-  "ratingDialogPrompt": "হাফিজ প্রো ব্যবহারের অভিজ্ঞতাকে আপনি কত রেটিং দেবেন?",
-  "ratingDialogMaybeLater": "পরে করব",
-  "ratingDialogSubmit": "জমা দিন",
-  "ratingDialogHintPositive": "ঐচ্ছিক: কোন বিষয়টি আপনার ভালো লেগেছে জানান",
-  "ratingDialogHintNegative": "আমরা কীভাবে উন্নতি করতে পারি তা জানান",
-  "ratingMessage1": "আপনার অভিজ্ঞতা ভালো হয়নি জেনে আমরা দুঃখিত। কীভাবে উন্নতি করতে পারি, অনুগ্রহ করে জানান।",
-  "ratingMessage2": "আপনার মতামতের জন্য আমরা কৃতজ্ঞ। অ্যাপটিকে আরও ভালো করতে কাজ করছি।",
-  "ratingMessage3": "আপনার মতামতের জন্য ধন্যবাদ। আমরা উন্নতি অব্যাহত রাখব।",
-  "ratingMessage4": "চমৎকার! অ্যাপটি আপনার ভালো লাগছে জেনে আমরা আনন্দিত।",
-  "ratingMessage5": "অসাধারণ! দারুণ রেটিং দেওয়ার জন্য ধন্যবাদ।",
+  "settingsRateUsSubtitle": "আপনার অ্যাপ স্টোরে রিভিউ দিন",
   "errorLaunchingUrl": "লিংক খুলতে সমস্যা হয়েছে: {url}। ত্রুটি: {error}",
   "@errorLaunchingUrl": {
     "placeholders": {
@@ -78,8 +67,8 @@
       }
     }
   },
-  "errorOpeningRatingDialog": "রেটিং ডায়ালগ খুলতে সমস্যা হয়েছে: {error}",
-  "@errorOpeningRatingDialog": {
+  "errorOpeningStore": "অ্যাপ স্টোর খুলতে সমস্যা হয়েছে: {error}",
+  "@errorOpeningStore": {
     "placeholders": {
       "error": {
         "type": "String"

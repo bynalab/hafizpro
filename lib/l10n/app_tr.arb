@@ -55,18 +55,7 @@
   "settingsJoinCommunityTitle": "Topluluğumuza katılın",
   "settingsJoinCommunitySubtitle": "Sohbetlere katılın ve destek alın",
   "settingsRateUsTitle": "Bizi değerlendirin",
-  "settingsRateUsSubtitle": "Uygulama mağazasında bize 5 yıldız verin",
-  "ratingDialogTitle": "Uygulamamızı değerlendirin",
-  "ratingDialogPrompt": "Hafız Pro deneyiminizi nasıl değerlendirirsiniz?",
-  "ratingDialogMaybeLater": "Daha sonra",
-  "ratingDialogSubmit": "Gönder",
-  "ratingDialogHintPositive": "İsteğe bağlı: Neyi beğendiğinizi bize söyleyin",
-  "ratingDialogHintNegative": "Nasıl geliştirebileceğimizi bize söyleyin",
-  "ratingMessage1": "Deneyiminizin iyi olmadığını duyduğumuza üzüldük. Nasıl gelişebileceğimizi lütfen bize bildirin.",
-  "ratingMessage2": "Geri bildiriminiz için teşekkür ederiz. Uygulamayı daha iyi hâle getirmek için çalışıyoruz.",
-  "ratingMessage3": "Geri bildiriminiz için teşekkürler. Kendimizi geliştirmeye devam edeceğiz.",
-  "ratingMessage4": "Harika! Uygulamamızı beğenmenize sevindik.",
-  "ratingMessage5": "Muhteşem! Harika değerlendirmeniz için teşekkür ederiz.",
+  "settingsRateUsSubtitle": "Uygulama mağazasında bizi değerlendirin",
   "errorLaunchingUrl": "Bağlantı açılamadı: {url}. Hata: {error}",
   "@errorLaunchingUrl": {
     "placeholders": {
@@ -78,8 +67,8 @@
       }
     }
   },
-  "errorOpeningRatingDialog": "Değerlendirme penceresi açılamadı: {error}",
-  "@errorOpeningRatingDialog": {
+  "errorOpeningStore": "Uygulama mağazası açılamadı: {error}",
+  "@errorOpeningStore": {
     "placeholders": {
       "error": {
         "type": "String"

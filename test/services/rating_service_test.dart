@@ -10,6 +10,7 @@ void main() {
   const channel = MethodChannel('dev.britannio.in_app_review');
   late IStorageService storage;
   late int requests;
+  late List<Object?> openedStorePages;
   late bool isAvailable;
 
   setUp(() async {
@@ -18,12 +19,16 @@ void main() {
     GetIt.instance.registerSingleton<IStorageService>(storage);
 
     requests = 0;
+    openedStorePages = [];
     isAvailable = true;
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(channel, (call) async {
       if (call.method == 'isAvailable') return isAvailable;
       if (call.method == 'requestReview') requests++;
+      if (call.method == 'openStoreListing') {
+        openedStorePages.add(call.arguments);
+      }
       return null;
     });
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
@@ -87,8 +92,9 @@ void main() {
     expect(requests, 1);
   });
 
-  test('never asks someone who already rated', () async {
-    await storage.setBool('has_rated_app', true);
+  test('never asks someone who opened the store page from Settings', () async {
+    await RatingService.openStorePage();
+    expect(openedStorePages, ['6759380253']);
 
     await RatingService.requestReviewIfDue();
 

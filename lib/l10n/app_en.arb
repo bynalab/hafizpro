@@ -197,53 +197,9 @@
   "@settingsRateUsTitle": {
     "description": "Settings title for the rate-the-app action."
   },
-  "settingsRateUsSubtitle": "Leave a 5 star review on your app store",
+  "settingsRateUsSubtitle": "Leave a review on your app store",
   "@settingsRateUsSubtitle": {
-    "description": "Settings subtitle encouraging a store review."
-  },
-  "ratingDialogTitle": "Rate Our App",
-  "@ratingDialogTitle": {
-    "description": "Title of the in-app rating dialog."
-  },
-  "ratingDialogPrompt": "How would you rate your experience with Hafiz Pro?",
-  "@ratingDialogPrompt": {
-    "description": "Main question in the rating dialog."
-  },
-  "ratingDialogMaybeLater": "Maybe Later",
-  "@ratingDialogMaybeLater": {
-    "description": "Dismiss the rating dialog without submitting."
-  },
-  "ratingDialogSubmit": "Submit",
-  "@ratingDialogSubmit": {
-    "description": "Submit the chosen rating."
-  },
-  "ratingDialogHintPositive": "Optional: tell us what you like",
-  "@ratingDialogHintPositive": {
-    "description": "Hint for optional positive feedback text."
-  },
-  "ratingDialogHintNegative": "Tell us what we can improve",
-  "@ratingDialogHintNegative": {
-    "description": "Hint for improvement feedback text."
-  },
-  "ratingMessage1": "We're sorry to hear that. Please let us know how we can improve.",
-  "@ratingMessage1": {
-    "description": "Response message for the lowest rating tier."
-  },
-  "ratingMessage2": "We appreciate your feedback. We're working to make it better.",
-  "@ratingMessage2": {
-    "description": "Response message for a low rating."
-  },
-  "ratingMessage3": "Thank you for your feedback. We'll keep improving.",
-  "@ratingMessage3": {
-    "description": "Response message for a middling rating."
-  },
-  "ratingMessage4": "Great! We're glad you're enjoying the app.",
-  "@ratingMessage4": {
-    "description": "Response message for a high rating."
-  },
-  "ratingMessage5": "Excellent! Thank you for the amazing rating.",
-  "@ratingMessage5": {
-    "description": "Response message for the highest rating."
+    "description": "Settings subtitle for the store review link. Do not ask for a certain number of stars."
   },
   "errorLaunchingUrl": "Error launching URL: {url}. Error: {error}",
   "@errorLaunchingUrl": {
@@ -257,9 +213,9 @@
       }
     }
   },
-  "errorOpeningRatingDialog": "Error opening rating dialog: {error}",
-  "@errorOpeningRatingDialog": {
-    "description": "Error when the rating dialog could not be shown.",
+  "errorOpeningStore": "Couldn't open the app store: {error}",
+  "@errorOpeningStore": {
+    "description": "Error when the store page could not be opened.",
     "placeholders": {
       "error": {
         "type": "String"

@@ -575,6 +575,31 @@ void main() {
       expect(router.current.name, MainMenuRoute.name);
     });
 
+    testWidgets('Rate Us opens the store page without asking for stars',
+        (tester) async {
+      final calls = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('dev.britannio.in_app_review'),
+        (call) async {
+          calls.add(call.method);
+          return null;
+        },
+      );
+      final storage = GetIt.instance<IStorageService>() as MockIStorageService;
+      when(() => storage.setBool(any(), any())).thenAnswer((_) async => true);
+      await openHome(tester);
+      await tester.tap(find.byIcon(Icons.settings).first);
+      await settle(tester);
+
+      await tester.ensureVisible(find.text('Rate Us'));
+      await tester.tap(find.text('Rate Us'));
+      await settle(tester);
+
+      expect(calls, ['openStoreListing']);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
     for (final (name, show, button) in [
       ('offline sheet', AppMessenger.showOfflineAudioDialog, 'Go to Downloads'),
       (

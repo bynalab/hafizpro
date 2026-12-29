@@ -55,18 +55,7 @@
   "settingsJoinCommunityTitle": "Community beitreten",
   "settingsJoinCommunitySubtitle": "Diskutieren und Hilfe erhalten",
   "settingsRateUsTitle": "Bewerten Sie uns",
-  "settingsRateUsSubtitle": "Hinterlassen Sie eine 5-Sterne-Bewertung im Store",
-  "ratingDialogTitle": "App bewerten",
-  "ratingDialogPrompt": "Wie bewerten Sie Ihre Erfahrung mit Hafiz Pro?",
-  "ratingDialogMaybeLater": "Später",
-  "ratingDialogSubmit": "Senden",
-  "ratingDialogHintPositive": "Optional: Was gefällt Ihnen?",
-  "ratingDialogHintNegative": "Was können wir verbessern?",
-  "ratingMessage1": "Das tut uns leid. Sagen Sie uns, wie wir uns verbessern können.",
-  "ratingMessage2": "Vielen Dank für Ihr Feedback. Wir arbeiten daran.",
-  "ratingMessage3": "Danke für Ihr Feedback. Wir werden weiter verbessern.",
-  "ratingMessage4": "Super! Schön, dass Ihnen die App gefällt.",
-  "ratingMessage5": "Ausgezeichnet! Vielen Dank für die tolle Bewertung.",
+  "settingsRateUsSubtitle": "Hinterlassen Sie eine Bewertung im Store",
   "errorLaunchingUrl": "Link konnte nicht geöffnet werden: {url}. Fehler: {error}",
   "@errorLaunchingUrl": {
     "placeholders": {
@@ -78,8 +67,8 @@
       }
     }
   },
-  "errorOpeningRatingDialog": "Bewertungsdialog konnte nicht geöffnet werden: {error}",
-  "@errorOpeningRatingDialog": {
+  "errorOpeningStore": "Der Store konnte nicht geöffnet werden: {error}",
+  "@errorOpeningStore": {
     "placeholders": {
       "error": {
         "type": "String"
