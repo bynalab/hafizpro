@@ -1,15 +1,19 @@
 import 'dart:async';
 
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hafiz_test/bookmark/bookmarks_page.dart';
 import 'package:hafiz_test/data/juz_list.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/screens/juz_reader_screen.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/screens/quran_reader_screen.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/main_menu.dart';
+import 'package:hafiz_test/model/ayah.model.dart';
+import 'package:hafiz_test/model/bookmark.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/onboarding_screen.dart';
 import 'package:hafiz_test/routes/app_router.dart';
@@ -70,20 +74,26 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   }
 
-  /// Opens home, then a legacy `Navigator.push` page like bookmarks/tests.
-  Future<BuildContext> openLegacyPage(WidgetTester tester) async {
+  Future<void> openHome(WidgetTester tester) async {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp.router(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          routerConfig: router.config(),
+          routerConfig: router.config(
+            navigatorObservers: () => [AutoRouteObserver()],
+          ),
         ),
       ),
     );
     await tester.pump();
     await tester.pump(const Duration(seconds: 3));
     await settle(tester);
+  }
+
+  /// Opens home, then a legacy `Navigator.push` page like the test screens.
+  Future<BuildContext> openLegacyPage(WidgetTester tester) async {
+    await openHome(tester);
 
     unawaited(
       Navigator.of(tester.element(find.byType(MainMenu))).push(
@@ -153,5 +163,119 @@ void main() {
       tester.widget<JuzQuranView>(find.byType(JuzQuranView)).juz.number,
       2,
     );
+  });
+
+  testWidgets('back from a bookmarked surah returns to bookmarks, then home',
+      (tester) async {
+    final storage = GetIt.instance<IStorageService>() as MockIStorageService;
+    when(() => storage.getBookmarks()).thenReturn([
+      Bookmark(
+        surah: findSurahByNumber(2),
+        ayah: Ayah(numberInSurah: 5),
+        viewContext: BookmarkViewContext.surah,
+        timestamp: DateTime(2026),
+      ),
+    ]);
+    await openHome(tester);
+
+    await tester.ensureVisible(find.text('See All'));
+    await tester.tap(find.text('See All'));
+    await settle(tester);
+    expect(router.current.name, BookmarksRoute.name);
+
+    await tester.tap(find.byIcon(Icons.menu_book_rounded));
+    await settle(tester);
+    final reader = tester.widget<QuranView>(find.byType(QuranView));
+    expect(reader.surah.number, 2);
+    expect(reader.initialAyahNumber, 5);
+
+    tester.element(find.byType(QuranView)).replaceSurahReader(
+          findSurahByNumber(3),
+        );
+    await settle(tester);
+
+    await router.maybePop();
+    await settle(tester);
+    expect(find.byType(QuranView), findsNothing);
+    expect(find.byType(BookmarksPage), findsOneWidget);
+
+    await router.maybePop();
+    await settle(tester);
+    expect(find.byType(BookmarksPage), findsNothing);
+    expect(router.current.name, MainMenuRoute.name);
+  });
+
+  testWidgets('dashboard drops a bookmark deleted on the bookmarks page',
+      (tester) async {
+    final storage = GetIt.instance<IStorageService>() as MockIStorageService;
+    var bookmarks = [
+      Bookmark(
+        surah: findSurahByNumber(2),
+        ayah: Ayah(numberInSurah: 5),
+        viewContext: BookmarkViewContext.surah,
+        timestamp: DateTime(2026),
+      ),
+    ];
+    when(() => storage.getBookmarks()).thenAnswer((_) => bookmarks);
+    when(() => storage.removeBookmark(2, 5)).thenAnswer((_) async {
+      bookmarks = [];
+    });
+    await openHome(tester);
+
+    await tester.ensureVisible(find.text('See All'));
+    await tester.tap(find.text('See All'));
+    await settle(tester);
+    await tester.tap(find.byIcon(Icons.delete_outline_rounded));
+    await settle(tester);
+    await tester.tap(find.text('Yes'));
+    await settle(tester);
+
+    await router.maybePop();
+    await settle(tester);
+    expect(router.current.name, MainMenuRoute.name);
+    expect(find.text('See All'), findsNothing);
+  });
+
+  testWidgets('dashboard shows a bookmark added in the reader', (tester) async {
+    final storage = GetIt.instance<IStorageService>() as MockIStorageService;
+    await openHome(tester);
+    expect(find.text('See All'), findsNothing);
+
+    unawaited(
+      tester.element(find.byType(MainMenu)).pushSurahReader(
+            findSurahByNumber(2),
+          ),
+    );
+    await settle(tester);
+    when(() => storage.getBookmarks()).thenReturn([
+      Bookmark(
+        surah: findSurahByNumber(2),
+        ayah: Ayah(numberInSurah: 5),
+        viewContext: BookmarkViewContext.surah,
+        timestamp: DateTime(2026),
+      ),
+    ]);
+
+    await router.maybePop();
+    await settle(tester);
+    expect(find.text('See All'), findsOneWidget);
+  });
+
+  testWidgets('dashboard shows reading progress made since it was left',
+      (tester) async {
+    final storage = GetIt.instance<IStorageService>() as MockIStorageService;
+    when(() => storage.getProgressTrackingMode()).thenReturn('smart');
+    when(() => storage.getCompletionPercentage()).thenReturn(0);
+    when(() => storage.getTotalReadCount()).thenReturn(0);
+    await openHome(tester);
+    expect(find.textContaining('0 of'), findsOneWidget);
+
+    unawaited(router.push(const BookmarksRoute()));
+    await settle(tester);
+    when(() => storage.getTotalReadCount()).thenReturn(7);
+
+    await router.maybePop();
+    await settle(tester);
+    expect(find.textContaining('7 of'), findsOneWidget);
   });
 }

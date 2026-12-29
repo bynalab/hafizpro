@@ -17,13 +17,14 @@ Aligning the codebase with [code-style-guide.md](../code-style-guide.md) in smal
 
 ## 1. Now: ship the current branch
 
-Do these in order. Nothing new starts until this is merged.
+Do these in order. Step 2 work can start on branches stacked on this one.
 
-- [ ] **Device QA** (checklist below)
+- [x] **Device QA** (checklist below), passed 2026-12-29
 - [x] **Format the code** so the CI format check passes
 - [x] **Fix the style guides** so they describe `auto_route`
 - [x] **Reading-progress rule:** in smart mode, sessions of 1–2 verses count. A verse needs 1.5 seconds on screen, and the session needs 2 verses or 5 seconds
-- [ ] **Commit, open a PR, merge with CI green**
+- [x] **Commit and open a PR into `dev`:** [#71](https://github.com/bynalab/hafizpro/pull/71)
+- [ ] **Merge into `dev`** after device QA. GitHub CI is blocked by account billing, so run `dart format .`, `flutter analyze` and `flutter test` locally until that's fixed
 
 ### Device QA
 
@@ -31,29 +32,29 @@ The earlier reader QA was done before the readers moved to the shared widgets, `
 
 Navigation:
 
-- [ ] Launch: splash fades into home; a fresh install goes through onboarding to home
-- [ ] Surah reader: next, previous, then back (top-bar button, system back, iOS swipe)
-- [ ] Juz reader: next, previous, then back
-- [ ] Bookmark → reader → next surah → back lands on bookmarks
-- [ ] Test by surah and test by juz: tap the verse, reader opens at that verse, back returns to the test
-- [ ] No flash between screens
+- [x] Launch: splash fades into home; a fresh install goes through onboarding to home
+- [x] Surah reader: next, previous, then back (top-bar button, system back, iOS swipe)
+- [x] Juz reader: next, previous, then back
+- [x] Bookmark → reader → next surah → back lands on bookmarks
+- [x] Test by surah and test by juz: tap the verse, reader opens at that verse, back returns to the test
+- [x] No flash between screens
 
 Reader:
 
-- [ ] Play, pause, seek, repeat range, change reciter
-- [ ] Audio runs from one surah into the next with the reader open
-- [ ] Background audio, then return to the app
-- [ ] Change tracking mode and reader layout while a reader is open
-- [ ] Resume banner works in list, verse-focus and mushaf layouts
-- [ ] Share a verse from the surah and juz readers
+- [x] Play, pause, seek, repeat range, change reciter
+- [x] Audio runs from one surah into the next with the reader open
+- [x] Background audio, then return to the app
+- [x] Change tracking mode and reader layout while a reader is open
+- [x] Resume banner works in list, verse-focus and mushaf layouts
+- [x] Share a verse from the surah and juz readers
 
 ---
 
 ## 2. Next: routes for the remaining screens
 
-Readers, splash, onboarding and home use auto_route. These screens still open with `Navigator` + `MaterialPageRoute`. One group per PR:
+Readers, splash, onboarding, home and bookmarks use auto_route. The unticked screens still open with `Navigator` + `MaterialPageRoute`. One group per PR:
 
-- [ ] **Bookmarks**
+- [x] **Bookmarks** (branch `feature/bookmarks-route`, stacked on the step 1 PR). The dashboard now refreshes when you come back from an auto_route screen
 - [ ] **Tests:** test by surah, test by juz, surah list, juz list, ayah finder
 - [ ] **Settings and downloads**, including the links in `lib/util/app_messenger.dart`
 - [ ] **Adhkar:** list and detail

@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -12,6 +13,7 @@ import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/juz.model.dart';
 import 'package:hafiz_test/model/bookmark.model.dart';
+import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/routes/reader_navigation.dart';
 import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
@@ -22,7 +24,6 @@ import 'package:hafiz_test/surah/test_by_surah.dart';
 import 'package:hafiz_test/util/app_colors.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 // import 'package:hafiz_test/widget/cumulative_playlist_progress_bar.dart';
-import 'package:hafiz_test/bookmark/bookmarks_page.dart';
 
 import 'package:hafiz_test/main_menu/widgets.dart';
 import 'package:hafiz_test/main_menu/widgets/quran_progress_card.dart';
@@ -50,8 +51,13 @@ class QuranDashboardPage extends ConsumerStatefulWidget {
   ConsumerState<QuranDashboardPage> createState() => _QuranDashboardPageState();
 }
 
-class _QuranDashboardPageState extends ConsumerState<QuranDashboardPage> {
+class _QuranDashboardPageState extends ConsumerState<QuranDashboardPage>
+    with AutoRouteAwareStateMixin<QuranDashboardPage> {
   bool get _isSearching => widget.query.trim().isNotEmpty;
+
+  /// Bookmarks, progress and last read may have changed on the screen just closed.
+  @override
+  void didPopNext() => setState(() {});
 
   @override
   Widget build(BuildContext context) {
@@ -129,7 +135,10 @@ class _QuranDashboardPageState extends ConsumerState<QuranDashboardPage> {
                 const SizedBox(height: 10),
                 if (!_isSearching) ...[
                   if (storage.getProgressTrackingMode() != 'off') ...[
-                    const QuranProgressCard(),
+                    QuranProgressCard(
+                      percentage: storage.getCompletionPercentage(),
+                      totalRead: storage.getTotalReadCount(),
+                    ),
                     const SizedBox(height: 10),
                   ],
                   if (lastRead == null)
@@ -479,10 +488,7 @@ class _ContinueReadingCard extends StatelessWidget {
       title: context.l10n.lastReadTitle,
       trailingTitle: GestureDetector(
         onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const BookmarksPage()),
-          );
+          context.pushRoute(const BookmarksRoute());
         },
         child: Text(
           context.l10n.seeAllBookmarks,

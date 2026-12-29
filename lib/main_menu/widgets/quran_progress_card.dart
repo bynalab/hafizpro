@@ -1,19 +1,21 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hafiz_test/locator.dart';
-import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/main_menu/reading_insights_page.dart';
 import 'package:hafiz_test/util/util.dart';
 
 class QuranProgressCard extends StatelessWidget {
-  const QuranProgressCard({super.key});
+  const QuranProgressCard({
+    super.key,
+    required this.percentage,
+    required this.totalRead,
+  });
+
+  final double percentage;
+  final int totalRead;
 
   @override
   Widget build(BuildContext context) {
-    final storage = getIt<IStorageService>();
-    final percentage = storage.getCompletionPercentage();
-    final totalRead = storage.getTotalReadCount();
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return InkWell(

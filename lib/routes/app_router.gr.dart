@@ -11,6 +11,22 @@
 part of 'app_router.dart';
 
 /// generated route for
+/// [BookmarksPage]
+class BookmarksRoute extends PageRouteInfo<void> {
+  const BookmarksRoute({List<PageRouteInfo>? children})
+      : super(BookmarksRoute.name, initialChildren: children);
+
+  static const String name = 'BookmarksRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const BookmarksPage();
+    },
+  );
+}
+
+/// generated route for
 /// [JuzReaderPage]
 class JuzReaderRoute extends PageRouteInfo<JuzReaderRouteArgs> {
   JuzReaderRoute({
