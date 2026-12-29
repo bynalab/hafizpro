@@ -78,7 +78,6 @@ class QuranViewModel {
         }
       } else {
         isPlaylist = false;
-        playingIndexNotifier.value = null;
         isPlayingNotifier.value = false;
       }
 

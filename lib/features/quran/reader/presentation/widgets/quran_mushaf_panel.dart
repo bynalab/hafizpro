@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/model/surah.model.dart';
@@ -173,48 +176,55 @@ TextStyle _mushafArabicTextStyle(ReadingPreferences prefs, Color color) {
   }
 }
 
-List<InlineSpan> _mushafAyahSpansForIndices({
-  required List<MushafVerseLine> lines,
-  required List<int> lineIndicesInOrder,
+const _verseGap = '  ';
+
+String _verseText(MushafVerseLine line) =>
+    '${QuranArabicDisplay.forCard(line.displayArabic)} ';
+
+String _verseNumber(MushafVerseLine line) =>
+    QuranArabicDisplay.ayahNumberOrnament(line.ayah.numberInSurah);
+
+List<InlineSpan> _mushafVerseSpans({
+  required List<MushafVerseLine> verses,
   required int? playingIdx,
   required ReadingPreferences prefs,
   required Color textColor,
   required bool dark,
 }) {
-  final spans = <InlineSpan>[];
   final baseStyle = _mushafArabicTextStyle(prefs, textColor);
-  final highlightLight = const Color(0xFF78B7C6).withValues(alpha: 0.12);
-  final highlightDark = const Color(0xFF78B7C6).withValues(alpha: 0.18);
+  final highlight =
+      const Color(0xFF78B7C6).withValues(alpha: dark ? 0.18 : 0.12);
 
-  for (var k = 0; k < lineIndicesInOrder.length; k++) {
-    final lineIndex = lineIndicesInOrder[k];
-    final line = lines[lineIndex];
-    final ayah = line.ayah;
-    final displayText = line.displayArabic;
-    final isCurrent = playingIdx == line.playingIndex;
-    final bg = isCurrent ? (dark ? highlightDark : highlightLight) : null;
-
-    spans.add(
+  return [
+    for (final (i, verse) in verses.indexed) ...[
+      if (i > 0) TextSpan(text: _verseGap, style: baseStyle),
       TextSpan(
-        text: '${QuranArabicDisplay.forCard(displayText)} ',
-        style: baseStyle.copyWith(backgroundColor: bg),
-      ),
-    );
-    spans.add(
-      TextSpan(
-        text: QuranArabicDisplay.ayahNumberOrnament(ayah.numberInSurah),
         style: baseStyle.copyWith(
-          backgroundColor: bg,
-          fontWeight: FontWeight.w600,
+          backgroundColor: playingIdx == verse.playingIndex ? highlight : null,
         ),
+        children: [
+          TextSpan(text: _verseText(verse)),
+          TextSpan(
+            text: _verseNumber(verse),
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ],
       ),
-    );
-    if (k < lineIndicesInOrder.length - 1) {
-      spans.add(TextSpan(text: '  ', style: baseStyle));
-    }
-  }
+    ],
+  ];
+}
 
-  return spans;
+/// Where the verse at [playingIdx] sits in the text of [verses].
+TextSelection? _verseSelection(List<MushafVerseLine> verses, int? playingIdx) {
+  var start = 0;
+  for (final verse in verses) {
+    final end = start + _verseText(verse).length + _verseNumber(verse).length;
+    if (verse.playingIndex == playingIdx) {
+      return TextSelection(baseOffset: start, extentOffset: end);
+    }
+    start = end + _verseGap.length;
+  }
+  return null;
 }
 
 class _MushafSurahBoundaryHeader extends StatelessWidget {
@@ -278,56 +288,133 @@ class _MushafSurahBoundaryHeader extends StatelessWidget {
   }
 }
 
-/// Continuous Arabic text for a run of verses, highlighting the one playing.
-class _MushafAyahBlock extends StatelessWidget {
+/// Continuous Arabic text for a run of verses. Highlights the current verse and
+/// scrolls the page to it.
+class _MushafAyahBlock extends StatefulWidget {
   const _MushafAyahBlock({
-    required this.lines,
-    required this.lineIndicesInOrder,
+    required this.verses,
     required this.playingIndexNotifier,
     required this.prefs,
     required this.textColor,
     required this.dark,
   });
 
-  final List<MushafVerseLine> lines;
-  final List<int> lineIndicesInOrder;
+  final List<MushafVerseLine> verses;
   final ValueNotifier<int?> playingIndexNotifier;
   final ReadingPreferences prefs;
   final Color textColor;
   final bool dark;
 
   @override
+  State<_MushafAyahBlock> createState() => _MushafAyahBlockState();
+}
+
+class _MushafAyahBlockState extends State<_MushafAyahBlock> {
+  final _textKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.playingIndexNotifier.addListener(_scrollAfterLayout);
+    _scrollAfterLayout();
+  }
+
+  @override
+  void didUpdateWidget(_MushafAyahBlock oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.playingIndexNotifier != widget.playingIndexNotifier) {
+      oldWidget.playingIndexNotifier.removeListener(_scrollAfterLayout);
+      widget.playingIndexNotifier.addListener(_scrollAfterLayout);
+    }
+    if (oldWidget.prefs.arabicFontSize != widget.prefs.arabicFontSize ||
+        oldWidget.prefs.arabicFontFamily != widget.prefs.arabicFontFamily) {
+      _scrollAfterLayout();
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.playingIndexNotifier.removeListener(_scrollAfterLayout);
+    super.dispose();
+  }
+
+  void _scrollAfterLayout() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _scrollToCurrentVerse();
+    });
+  }
+
+  void _scrollToCurrentVerse() {
+    final selection =
+        _verseSelection(widget.verses, widget.playingIndexNotifier.value);
+    final text = _findEditable(_textKey.currentContext?.findRenderObject());
+    if (selection == null || text == null) return;
+
+    final boxes = text.getBoxesForSelection(selection);
+    if (boxes.isEmpty) return;
+    final verse = boxes
+        .map((box) => box.toRect())
+        .reduce((all, box) => all.expandToInclude(box));
+
+    final viewport = RenderAbstractViewport.of(text);
+    double offsetFor(double alignment) =>
+        viewport.getOffsetToReveal(text, alignment, rect: verse).offset;
+
+    final position = Scrollable.of(context).position;
+    final verseAtTop = offsetFor(0);
+    final verseAtBottom = offsetFor(1);
+    final isFullyVisible =
+        position.pixels >= verseAtBottom && position.pixels <= verseAtTop;
+    if (isFullyVisible) return;
+
+    // Leaves some earlier text above it. A verse taller than the screen starts
+    // at the top.
+    final target = math.min(offsetFor(0.2), verseAtTop);
+    position.animateTo(
+      target.clamp(position.minScrollExtent, position.maxScrollExtent),
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  RenderEditable? _findEditable(RenderObject? object) {
+    if (object is RenderEditable) return object;
+    RenderEditable? found;
+    object?.visitChildren((child) => found ??= _findEditable(child));
+    return found;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (lineIndicesInOrder.isEmpty) return const SizedBox.shrink();
-    return AnimatedBuilder(
-      animation: playingIndexNotifier,
-      builder: (context, _) {
-        final playingIdx = playingIndexNotifier.value;
-        final spans = _mushafAyahSpansForIndices(
-          lines: lines,
-          lineIndicesInOrder: lineIndicesInOrder,
-          playingIdx: playingIdx,
-          prefs: prefs,
-          textColor: textColor,
-          dark: dark,
-        );
-        final baseStyle = _mushafArabicTextStyle(prefs, textColor);
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: SelectableText.rich(
-            TextSpan(children: spans),
-            textAlign: TextAlign.justify,
-            textDirection: TextDirection.rtl,
-            strutStyle: StrutStyle(
-              fontSize: prefs.arabicFontSize,
-              height: _mushafArabicLineHeight,
-              fontFamily: baseStyle.fontFamily,
-              leadingDistribution: TextLeadingDistribution.even,
-              forceStrutHeight: true,
+    final prefs = widget.prefs;
+    final baseStyle = _mushafArabicTextStyle(prefs, widget.textColor);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: ValueListenableBuilder(
+        valueListenable: widget.playingIndexNotifier,
+        builder: (context, playingIdx, _) => SelectableText.rich(
+          key: _textKey,
+          TextSpan(
+            children: _mushafVerseSpans(
+              verses: widget.verses,
+              playingIdx: playingIdx,
+              prefs: prefs,
+              textColor: widget.textColor,
+              dark: widget.dark,
             ),
           ),
-        );
-      },
+          textAlign: TextAlign.justify,
+          textDirection: TextDirection.rtl,
+          strutStyle: StrutStyle(
+            fontSize: prefs.arabicFontSize,
+            height: _mushafArabicLineHeight,
+            fontFamily: baseStyle.fontFamily,
+            leadingDistribution: TextLeadingDistribution.even,
+            forceStrutHeight: true,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -358,19 +445,18 @@ class _MushafSlicePage extends StatelessWidget {
 
   List<Widget> _buildJuzBoundaryChildren(Color textColor) {
     final children = <Widget>[];
-    var group = <int>[];
+    var group = <MushafVerseLine>[];
 
     void flushGroup() {
       if (group.isEmpty) return;
       children.add(_MushafAyahBlock(
-        lines: lines,
-        lineIndicesInOrder: group,
+        verses: group,
         playingIndexNotifier: playingIndexNotifier,
         prefs: prefs,
         textColor: textColor,
         dark: dark,
       ));
-      group = <int>[];
+      group = [];
     }
 
     for (var k = 0; k < slice.ayahIndices.length; k++) {
@@ -398,7 +484,7 @@ class _MushafSlicePage extends StatelessWidget {
           );
         }
       }
-      group.add(lineIndex);
+      group.add(lines[lineIndex]);
     }
     flushGroup();
     return children;
@@ -437,8 +523,7 @@ class _MushafSlicePage extends StatelessWidget {
                 const SizedBox(height: 10),
               ],
               _MushafAyahBlock(
-                lines: lines,
-                lineIndicesInOrder: slice.ayahIndices,
+                verses: [for (final i in slice.ayahIndices) lines[i]],
                 playingIndexNotifier: playingIndexNotifier,
                 prefs: prefs,
                 textColor: textColor,

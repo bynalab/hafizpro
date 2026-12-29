@@ -2,7 +2,7 @@
 
 What to build next, in order, with what each idea needs and what we leave out.
 
-**Status:** step 1 started, the flash is fixed. **Last checked against the code:** 2026-12-29
+**Status:** step 1 in progress. The flash and Mushaf scroll are done, the bismillah is next. **Last checked against the code:** 2026-12-29
 
 | Step | Verdict | Status |
 |------|---------|--------|
@@ -21,11 +21,11 @@ Test list for the whole app: [test-cases.md](test-cases.md). Small PRs, one per 
 
 ### Mushaf follows the current verse
 
-Today the Mushaf view turns to the right page but doesn't scroll down inside it. With big text, the verse being recited can be below the screen.
-
-- [ ] Scroll inside the page to the current verse, during playback and after "Jump to verse", a bookmark or a link
-- [ ] Don't scroll if the verse is already fully visible
-- [ ] Works in the surah and juz readers, at every font size
+- [x] Scroll inside the page to the current verse, during playback and after "Jump to verse", "Continue reading", a bookmark or a link
+- [x] Don't scroll if the verse is already fully visible
+- [x] Works in the surah and juz readers, at every font size, and after changing the font size. Checked by `test/features/quran/mushaf_scroll_test.dart`
+- [x] Changing the reader settings keeps the current verse. It used to go back to the start of the page or surah when nothing was playing
+- [ ] Choosing the verse that is already current in "Jump to verse" doesn't scroll back to it
 
 ### Bismillah is highlighted while it plays
 
