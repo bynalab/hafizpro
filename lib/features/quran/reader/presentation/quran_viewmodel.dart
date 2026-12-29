@@ -1,24 +1,28 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:hafiz_test/core/di/locator.dart';
+import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/services/surah.services.dart';
 import 'package:hafiz_test/services/rating_service.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
-import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 class QuranViewModel {
   final AudioCenter audioCenter;
   final SurahServices surahService;
+  final ReadingProgressRepository progress;
 
   final itemScrollController = ItemScrollController();
   final itemPositionsListener = ItemPositionsListener.create();
 
-  QuranViewModel({required this.audioCenter, required this.surahService});
+  QuranViewModel({
+    required this.audioCenter,
+    required this.surahService,
+    required this.progress,
+  });
 
   Surah? surah;
   bool isLoading = true;
@@ -132,8 +136,10 @@ class QuranViewModel {
         // Mark current ayah as read in playlist
         final idx = playingIndexNotifier.value;
         if (idx != null && surah != null) {
-          getIt<IStorageService>()
-              .markAyahsAsRead(surah!.number, surah!.ayahs[idx].numberInSurah);
+          progress.markReadUpTo(
+            surah!.number,
+            surah!.ayahs[idx].numberInSurah,
+          );
         }
       }
     });

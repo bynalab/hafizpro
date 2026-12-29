@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/core/di/locator.dart';
+import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
 import 'package:hafiz_test/features/bookmark/data/bookmark_repository.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/model/bookmark.model.dart';
@@ -65,6 +66,7 @@ class QuranAyahList extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final storage = getIt<IStorageService>();
     final bookmarks = ref.watch(bookmarkRepositoryProvider);
+    final progress = ref.watch(readingProgressRepositoryProvider);
     final prefs = ReadingPreferences.fromStorage(storage);
 
     final reciterId = storage.getReciterId();
@@ -119,8 +121,7 @@ class QuranAyahList extends ConsumerWidget {
               ? Bismillah.trimLeadingForDisplay(ayah.text)
               : ayah.text;
 
-          final isCompleted =
-              storage.isAyahCompleted(surah.number, ayah.numberInSurah);
+          final isCompleted = progress.isRead(surah.number, ayah.numberInSurah);
 
           return VisibilityDetector(
             key: ValueKey('ayah_vis_${ayah.numberInSurah}'),

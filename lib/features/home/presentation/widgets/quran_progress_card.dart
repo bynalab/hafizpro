@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/util/util.dart';
 
@@ -82,7 +83,7 @@ class QuranProgressCard extends StatelessWidget {
                     ],
                   ),
                   Text(
-                    '${formatNumber(totalRead)} of ${formatNumber(6236)} verses read',
+                    '${formatNumber(totalRead)} of ${formatNumber(ReadingProgressRepository.totalVerses)} verses read',
                     style: GoogleFonts.inter(
                       fontSize: 12,
                       color: isDark ? Colors.white60 : const Color(0xFF6B7280),
