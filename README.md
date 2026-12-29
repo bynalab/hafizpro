@@ -108,7 +108,8 @@ lib/
 ├── shared/widgets/         # Widgets used by several features
 ├── theme/                  # Light and dark themes
 ├── util/                   # Utility classes
-└── main.dart               # App entry point
+├── app.dart                # App widget: router, theme, language
+└── main.dart               # Entry point: starts services, then the app
 ```
 
 ## 🧪 Testing
