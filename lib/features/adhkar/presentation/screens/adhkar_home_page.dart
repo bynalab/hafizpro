@@ -5,7 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/main_menu/widgets.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/util/app_colors.dart';
-import 'package:hafiz_test/adhkar/adhkar_service.dart';
+import 'package:hafiz_test/features/adhkar/data/adhkar_service.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
 class AdhkarHomePage extends StatelessWidget {

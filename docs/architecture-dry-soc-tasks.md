@@ -7,8 +7,8 @@ Aligning the codebase with [code-style-guide.md](../code-style-guide.md) in smal
 | Step | Status |
 |------|--------|
 | 1. Ship the reader branch | Done |
-| 2. Finish the routes | Done, waiting for PRs to merge |
-| 3. Feature folders | **Next** |
+| 2. Finish the routes | Done |
+| 3. Feature folders | **In progress** |
 | 4. `core/` and `shared/` folders | Later |
 | 5. Repositories | Later |
 
@@ -59,12 +59,12 @@ Every screen now opens with auto_route:
 - [x] **Adhkar:** list and detail (#74)
 - [x] **Reading insights and Takbeer** (#74). `TakbeerCard` stays commented out on the dashboard until Eid
 - [x] **Deleted unused widgets:** `LastReadCard`, `SurahListWidget`, `JuzListWidget`, `TestMenuCard`, `SearchableDropdown`, `LinkButton`
-- [x] **Removed the unused `read` mode** of `SurahListScreen` (branch `chore/remove-surah-read-mode`)
+- [x] **Removed the unused `read` mode** of `SurahListScreen` ([#75](https://github.com/bynalab/hafizpro/pull/75))
 
 `ShowCase` and the `showcaseview` package stay for the [guided tour](guided-tour-tasks.md).
 
-- [x] **One way to open a surah or verse** (branch `feature/reader-links`). Everything uses `reader_navigation.dart`, bookmarks open with `pushBookmark`, and web links carry the verse: `/surah/2?ayah=5`, `/juz/30?surah=114&ayah=2`. Back from a web link goes home
-- [x] **Fixed: surahs didn't load on web**, because the download check needs a folder browsers don't have (same branch)
+- [x] **One way to open a surah or verse** ([#76](https://github.com/bynalab/hafizpro/pull/76)). Everything uses `reader_navigation.dart`, bookmarks open with `pushBookmark`, and web links carry the verse: `/surah/2?ayah=5`, `/juz/30?surah=114&ayah=2`. Back from a web link goes home
+- [x] **Fixed: surahs didn't load on web**, because the download check needs a folder browsers don't have (#76). Reaches the live web app with the next production release
 
 Left for later:
 
@@ -76,13 +76,13 @@ Dialogs and bottom sheets stay on `Navigator`.
 
 ---
 
-## 3. Next: feature folders
+## 3. In progress: feature folders
 
 Use `git mv`, one feature per PR. Combine with step 2 when it's the same feature.
 
-- [ ] Bookmarks → `features/bookmark/`
-- [ ] Settings → `features/settings/`
-- [ ] Adhkar → `features/adhkar/`
+- [x] Bookmarks → `features/bookmark/` (branch `feature/feature-folders`)
+- [x] Settings → `features/settings/` (same branch)
+- [x] Adhkar → `features/adhkar/` (same branch)
 - [ ] Home and dashboard → `features/home/`
 - [ ] Other Quran code → `features/quran/`, including `quran_viewmodel.dart` into `reader/`
 

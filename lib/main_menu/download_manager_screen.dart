@@ -11,7 +11,7 @@ import 'package:hafiz_test/services/network.services.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/services/surah_source.dart';
 import 'package:hafiz_test/services/tarteel_audio_resolver.dart';
-import 'package:hafiz_test/settings/sheets/reciter_picker_sheet.dart';
+import 'package:hafiz_test/features/settings/presentation/widgets/reciter_picker_sheet.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
 @RoutePage()

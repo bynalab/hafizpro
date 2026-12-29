@@ -5,7 +5,7 @@ import 'package:hafiz_test/util/app_colors.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
 import 'package:hafiz_test/widget/app_switch.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
-import 'package:hafiz_test/settings/sheets/translation_picker_sheet.dart';
+import 'package:hafiz_test/features/settings/presentation/widgets/translation_picker_sheet.dart';
 
 class QuranSettingsButton extends StatelessWidget {
   final IStorageService storage;

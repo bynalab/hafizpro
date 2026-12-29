@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/locator.dart';
 import 'package:hafiz_test/services/tts_service.dart';
 import 'package:hafiz_test/util/app_colors.dart';
-import 'package:hafiz_test/settings/widgets/leading_circle.dart';
+import 'package:hafiz_test/features/settings/presentation/widgets/leading_circle.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 import 'package:hafiz_test/widget/app_switch.dart';
 
