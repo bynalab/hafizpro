@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/data/reciters.dart';
@@ -13,6 +14,7 @@ import 'package:hafiz_test/services/tarteel_audio_resolver.dart';
 import 'package:hafiz_test/settings/sheets/reciter_picker_sheet.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
+@RoutePage()
 class DownloadManagerScreen extends StatefulWidget {
   const DownloadManagerScreen({super.key});
 

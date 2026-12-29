@@ -1,19 +1,20 @@
 import 'package:adhkar/adhkar.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hafiz_test/adhkar/adhkar_service.dart';
 import 'package:hafiz_test/services/tts_service.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
+@RoutePage()
 class AdhkarDetailPage extends StatefulWidget {
-  final String title;
-  final List<AdhkarData> items;
+  final String adhkarId;
   final int initialIndex;
 
   const AdhkarDetailPage({
     super.key,
-    required this.title,
-    required this.items,
-    this.initialIndex = 0,
+    @PathParam() required this.adhkarId,
+    @PathParam() required this.initialIndex,
   });
 
   @override
@@ -22,6 +23,7 @@ class AdhkarDetailPage extends StatefulWidget {
 
 class _AdhkarDetailPageState extends State<AdhkarDetailPage> {
   final _ttsService = TtsService();
+  late final Adhkar _adhkar = AdhkarService.getById(widget.adhkarId);
   late final PageController _pageController;
   late int _currentIndex;
   bool _isSpeakingTranslation = false;
@@ -29,7 +31,7 @@ class _AdhkarDetailPageState extends State<AdhkarDetailPage> {
   @override
   void initState() {
     super.initState();
-    _currentIndex = widget.initialIndex.clamp(0, widget.items.length - 1);
+    _currentIndex = widget.initialIndex.clamp(0, _adhkar.adhkars.length - 1);
     _pageController = PageController(initialPage: _currentIndex);
     _initTts();
   }
@@ -63,7 +65,7 @@ class _AdhkarDetailPageState extends State<AdhkarDetailPage> {
   }
 
   void _goToPage(int index) {
-    if (index < 0 || index >= widget.items.length) return;
+    if (index < 0 || index >= _adhkar.adhkars.length) return;
     _pageController.animateToPage(
       index,
       duration: const Duration(milliseconds: 280),
@@ -72,7 +74,7 @@ class _AdhkarDetailPageState extends State<AdhkarDetailPage> {
   }
 
   void _toggleTranslationTts() {
-    final item = widget.items[_currentIndex];
+    final item = _adhkar.adhkars[_currentIndex];
     if (_isSpeakingTranslation) {
       _ttsService.stop();
       setState(() => _isSpeakingTranslation = false);
@@ -90,9 +92,9 @@ class _AdhkarDetailPageState extends State<AdhkarDetailPage> {
     final textColor = isDark ? Colors.white : const Color(0xFF111827);
     final secondaryText =
         isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
-    final multiple = widget.items.length > 1;
+    final multiple = _adhkar.adhkars.length > 1;
     final canGoBack = _currentIndex > 0;
-    final canGoForward = _currentIndex < widget.items.length - 1;
+    final canGoForward = _currentIndex < _adhkar.adhkars.length - 1;
 
     return Scaffold(
       backgroundColor: bg,
@@ -108,7 +110,7 @@ class _AdhkarDetailPageState extends State<AdhkarDetailPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              widget.title,
+              _adhkar.title,
               style: GoogleFonts.outfit(
                 color: textColor,
                 fontSize: 17,
@@ -153,13 +155,13 @@ class _AdhkarDetailPageState extends State<AdhkarDetailPage> {
       ),
       body: PageView.builder(
         controller: _pageController,
-        itemCount: widget.items.length,
+        itemCount: _adhkar.adhkars.length,
         onPageChanged: _onPageChanged,
         itemBuilder: (context, index) {
           return _AdhkarItemBody(
-            item: widget.items[index],
+            item: _adhkar.adhkars[index],
             count: index + 1,
-            total: widget.items.length,
+            total: _adhkar.adhkars.length,
             isSpeakingTranslation:
                 _isSpeakingTranslation && index == _currentIndex,
             onToggleTranslationTts:

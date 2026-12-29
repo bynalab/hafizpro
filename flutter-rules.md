@@ -43,9 +43,8 @@ mobile platforms.
   management solution for app state to handle the separation of concerns.
 * **Widgets are for UI:** Everything in Flutter's UI is a widget. Compose
   complex UIs from smaller, reusable widgets.
-* **Navigation:** Use **`auto_route`** (`lib/routes/`) for new screens. Screens
-  not migrated yet still use `Navigator` / `MaterialPageRoute`. Dialogs and
-  bottom sheets stay on `Navigator`.
+* **Navigation:** Use **`auto_route`** (`lib/routes/`) for screens. Dialogs
+  and bottom sheets stay on `Navigator`.
 
 ## Package Management
 * **Pub Tool:** To manage packages, use the `pub` tool, if available.

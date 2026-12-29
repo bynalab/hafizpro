@@ -1,13 +1,15 @@
-import 'package:adhkar/adhkar.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/widget/star_burst_icon.dart';
-import 'package:hafiz_test/adhkar/adhkar_detail_page.dart';
+import 'package:hafiz_test/adhkar/adhkar_service.dart';
+import 'package:hafiz_test/routes/app_router.dart';
 
+@RoutePage()
 class AdhkarListPage extends StatelessWidget {
-  final Adhkar adhkarCategory;
+  final String adhkarId;
 
-  const AdhkarListPage({super.key, required this.adhkarCategory});
+  const AdhkarListPage({super.key, @PathParam() required this.adhkarId});
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +17,8 @@ class AdhkarListPage extends StatelessWidget {
     final bg = isDark ? const Color(0xFF0B0B0B) : Colors.white;
     final textColor = isDark ? Colors.white : const Color(0xFF111827);
 
-    final items = adhkarCategory.adhkars;
+    final adhkar = AdhkarService.getById(adhkarId);
+    final items = adhkar.adhkars;
 
     return Scaffold(
       backgroundColor: bg,
@@ -28,7 +31,7 @@ class AdhkarListPage extends StatelessWidget {
         ),
         centerTitle: true,
         title: Text(
-          adhkarCategory.title,
+          adhkar.title,
           style: GoogleFonts.outfit(
             color: textColor,
             fontSize: 18,
@@ -55,17 +58,8 @@ class AdhkarListPage extends StatelessWidget {
                 title: displayTitle,
                 isDark: isDark,
                 onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) {
-                        return AdhkarDetailPage(
-                          title: adhkarCategory.title,
-                          items: items,
-                          initialIndex: index,
-                        );
-                      },
-                    ),
+                  context.pushRoute(
+                    AdhkarDetailRoute(adhkarId: adhkarId, initialIndex: index),
                   );
                 },
               );

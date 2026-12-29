@@ -2,11 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:hafiz_test/juz/juz_list_screen.dart';
 import 'package:hafiz_test/model/juz.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
-import 'package:hafiz_test/routes/reader_navigation.dart';
-import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/util/app_colors.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 import 'package:hafiz_test/widget/star_burst_icon.dart';
@@ -392,35 +389,6 @@ class _SegmentedItem extends StatelessWidget {
   }
 }
 
-class SurahListWidget extends StatelessWidget {
-  final List<Surah> surahs;
-
-  const SurahListWidget({super.key, required this.surahs});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView.separated(
-      padding: const EdgeInsets.only(bottom: 12),
-      itemCount: surahs.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
-      itemBuilder: (context, i) {
-        final s = surahs[i];
-        return SurahCard(
-          surah: s,
-          onTap: () {
-            AnalyticsService.trackSurahSelected(s.englishName, s.number);
-            context.pushSurahReader(s);
-          },
-          onPlay: () {
-            AnalyticsService.trackSurahSelected(s.englishName, s.number);
-            context.pushSurahReader(s);
-          },
-        );
-      },
-    );
-  }
-}
-
 class SurahCard extends StatelessWidget {
   final Surah surah;
   final VoidCallback onTap;
@@ -543,36 +511,6 @@ class SurahCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class JuzListWidget extends StatelessWidget {
-  final List<JuzModel> juzNames;
-
-  const JuzListWidget({super.key, required this.juzNames});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView.separated(
-      padding: const EdgeInsets.only(bottom: 12),
-      itemCount: juzNames.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
-      itemBuilder: (context, i) {
-        final juz = juzNames[i];
-        final juzNumber = juz.number;
-
-        return JuzCard(
-          juz: juz,
-          onTap: () {
-            AnalyticsService.trackJuzSelected(juzNumber);
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const JuzListScreen()),
-            );
-          },
-        );
-      },
     );
   }
 }

@@ -11,6 +11,129 @@
 part of 'app_router.dart';
 
 /// generated route for
+/// [AdhkarDetailPage]
+class AdhkarDetailRoute extends PageRouteInfo<AdhkarDetailRouteArgs> {
+  AdhkarDetailRoute({
+    Key? key,
+    required String adhkarId,
+    required int initialIndex,
+    List<PageRouteInfo>? children,
+  }) : super(
+          AdhkarDetailRoute.name,
+          args: AdhkarDetailRouteArgs(
+            key: key,
+            adhkarId: adhkarId,
+            initialIndex: initialIndex,
+          ),
+          rawPathParams: {'adhkarId': adhkarId, 'initialIndex': initialIndex},
+          initialChildren: children,
+        );
+
+  static const String name = 'AdhkarDetailRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final pathParams = data.inheritedPathParams;
+      final args = data.argsAs<AdhkarDetailRouteArgs>(
+        orElse: () => AdhkarDetailRouteArgs(
+          adhkarId: pathParams.getString('adhkarId'),
+          initialIndex: pathParams.getInt('initialIndex'),
+        ),
+      );
+      return AdhkarDetailPage(
+        key: args.key,
+        adhkarId: args.adhkarId,
+        initialIndex: args.initialIndex,
+      );
+    },
+  );
+}
+
+class AdhkarDetailRouteArgs {
+  const AdhkarDetailRouteArgs({
+    this.key,
+    required this.adhkarId,
+    required this.initialIndex,
+  });
+
+  final Key? key;
+
+  final String adhkarId;
+
+  final int initialIndex;
+
+  @override
+  String toString() {
+    return 'AdhkarDetailRouteArgs{key: $key, adhkarId: $adhkarId, initialIndex: $initialIndex}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! AdhkarDetailRouteArgs) return false;
+    return key == other.key &&
+        adhkarId == other.adhkarId &&
+        initialIndex == other.initialIndex;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ adhkarId.hashCode ^ initialIndex.hashCode;
+}
+
+/// generated route for
+/// [AdhkarListPage]
+class AdhkarListRoute extends PageRouteInfo<AdhkarListRouteArgs> {
+  AdhkarListRoute({
+    Key? key,
+    required String adhkarId,
+    List<PageRouteInfo>? children,
+  }) : super(
+          AdhkarListRoute.name,
+          args: AdhkarListRouteArgs(key: key, adhkarId: adhkarId),
+          rawPathParams: {'adhkarId': adhkarId},
+          initialChildren: children,
+        );
+
+  static const String name = 'AdhkarListRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final pathParams = data.inheritedPathParams;
+      final args = data.argsAs<AdhkarListRouteArgs>(
+        orElse: () =>
+            AdhkarListRouteArgs(adhkarId: pathParams.getString('adhkarId')),
+      );
+      return AdhkarListPage(key: args.key, adhkarId: args.adhkarId);
+    },
+  );
+}
+
+class AdhkarListRouteArgs {
+  const AdhkarListRouteArgs({this.key, required this.adhkarId});
+
+  final Key? key;
+
+  final String adhkarId;
+
+  @override
+  String toString() {
+    return 'AdhkarListRouteArgs{key: $key, adhkarId: $adhkarId}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! AdhkarListRouteArgs) return false;
+    return key == other.key && adhkarId == other.adhkarId;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ adhkarId.hashCode;
+}
+
+/// generated route for
 /// [AyahFinderPage]
 class AyahFinderRoute extends PageRouteInfo<void> {
   const AyahFinderRoute({List<PageRouteInfo>? children})
@@ -38,6 +161,22 @@ class BookmarksRoute extends PageRouteInfo<void> {
     name,
     builder: (data) {
       return const BookmarksPage();
+    },
+  );
+}
+
+/// generated route for
+/// [DownloadManagerScreen]
+class DownloadManagerRoute extends PageRouteInfo<void> {
+  const DownloadManagerRoute({List<PageRouteInfo>? children})
+      : super(DownloadManagerRoute.name, initialChildren: children);
+
+  static const String name = 'DownloadManagerRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const DownloadManagerScreen();
     },
   );
 }
@@ -249,6 +388,38 @@ class QuranReaderRouteArgs {
 }
 
 /// generated route for
+/// [ReadingInsightsPage]
+class ReadingInsightsRoute extends PageRouteInfo<void> {
+  const ReadingInsightsRoute({List<PageRouteInfo>? children})
+      : super(ReadingInsightsRoute.name, initialChildren: children);
+
+  static const String name = 'ReadingInsightsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ReadingInsightsPage();
+    },
+  );
+}
+
+/// generated route for
+/// [SettingsScreen]
+class SettingsRoute extends PageRouteInfo<void> {
+  const SettingsRoute({List<PageRouteInfo>? children})
+      : super(SettingsRoute.name, initialChildren: children);
+
+  static const String name = 'SettingsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const SettingsScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [SplashScreen]
 class SplashRoute extends PageRouteInfo<void> {
   const SplashRoute({List<PageRouteInfo>? children})
@@ -314,6 +485,22 @@ class SurahListRouteArgs {
 
   @override
   int get hashCode => key.hashCode ^ actionType.hashCode;
+}
+
+/// generated route for
+/// [TakbeerScreen]
+class TakbeerRoute extends PageRouteInfo<void> {
+  const TakbeerRoute({List<PageRouteInfo>? children})
+      : super(TakbeerRoute.name, initialChildren: children);
+
+  static const String name = 'TakbeerRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const TakbeerScreen();
+    },
+  );
 }
 
 /// generated route for

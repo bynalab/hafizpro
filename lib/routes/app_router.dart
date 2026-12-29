@@ -1,15 +1,21 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
+import 'package:hafiz_test/adhkar/adhkar_detail_page.dart';
+import 'package:hafiz_test/adhkar/adhkar_list_page.dart';
 import 'package:hafiz_test/bookmark/bookmarks_page.dart';
 import 'package:hafiz_test/enum/surah_select_action.dart';
 import 'package:hafiz_test/juz/juz_list_screen.dart';
 import 'package:hafiz_test/juz/test_by_juz.dart';
 import 'package:hafiz_test/main_menu.dart';
 import 'package:hafiz_test/main_menu/ayah_finder_page.dart';
+import 'package:hafiz_test/main_menu/download_manager_screen.dart';
+import 'package:hafiz_test/main_menu/reading_insights_page.dart';
+import 'package:hafiz_test/main_menu/takbeer_screen.dart';
 import 'package:hafiz_test/onboarding_screen.dart';
 import 'package:hafiz_test/routes/pages/juz_reader_page.dart';
 import 'package:hafiz_test/routes/pages/quran_reader_page.dart';
+import 'package:hafiz_test/settings/settings_screen.dart';
 import 'package:hafiz_test/splash_screen.dart';
 import 'package:hafiz_test/surah/surah_list_screen.dart';
 import 'package:hafiz_test/surah/test_by_surah.dart';
@@ -48,6 +54,15 @@ class AppRouter extends RootStackRouter {
         AutoRoute(page: JuzListRoute.page, path: '/test/juz'),
         AutoRoute(page: TestByJuzRoute.page, path: '/test/juz/:juzNumber'),
         AutoRoute(page: AyahFinderRoute.page, path: '/ayah-finder'),
+        AutoRoute(page: SettingsRoute.page, path: '/settings'),
+        AutoRoute(page: DownloadManagerRoute.page, path: '/downloads'),
+        AutoRoute(page: AdhkarListRoute.page, path: '/adhkar/:adhkarId'),
+        AutoRoute(
+          page: AdhkarDetailRoute.page,
+          path: '/adhkar/:adhkarId/:initialIndex',
+        ),
+        AutoRoute(page: ReadingInsightsRoute.page, path: '/reading-insights'),
+        AutoRoute(page: TakbeerRoute.page, path: '/takbeer'),
         // Key by path so replacing surah 2 with 3 builds a new page instead of
         // updating the old one in place with its cached view model.
         AutoRoute(

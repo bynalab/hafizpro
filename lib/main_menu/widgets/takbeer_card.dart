@@ -1,11 +1,13 @@
 import 'dart:math' as math;
 
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:hafiz_test/main_menu/takbeer_screen.dart';
 import 'package:hafiz_test/providers/audio_providers.dart';
+import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/main_menu/widgets.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -64,10 +66,7 @@ class _TakbeerCardState extends ConsumerState<TakbeerCard>
     }
   }
 
-  void _openScreen() => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const TakbeerScreen()),
-      );
+  void _openScreen() => context.pushRoute(const TakbeerRoute());
 
   @override
   Widget build(BuildContext context) {

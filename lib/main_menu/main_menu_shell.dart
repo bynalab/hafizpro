@@ -1,10 +1,11 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hafiz_test/util/platform_config.dart';
 import 'package:hafiz_test/adhkar/adhkar_home_page.dart';
 import 'package:hafiz_test/adhkar/adhkar_settings_sheet.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
-import 'package:hafiz_test/settings/settings_screen.dart';
+import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/util/app_colors.dart';
 import 'package:hafiz_test/util/theme_controller.dart';
 import 'package:hafiz_test/locator.dart';
@@ -164,10 +165,7 @@ class _MainMenuShellState extends State<MainMenuShell> {
 
   Future<void> _openSettings() async {
     AnalyticsService.trackButtonClick('Settings', screen: 'Main Menu');
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const SettingsScreen()),
-    );
+    await context.pushRoute(const SettingsRoute());
     if (!mounted) return;
     setState(() {});
   }
