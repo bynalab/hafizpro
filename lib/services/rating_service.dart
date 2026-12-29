@@ -8,18 +8,18 @@ class RatingService {
   static const String _appStoreId = '6759380253';
 
   static const String _keyHasRated = 'has_rated_app';
-  static const String _keyRatingRequestCount = 'rating_request_count';
   static const String _keyLastRatingRequest = 'last_rating_request';
   static const String _keyTestSessionsCompleted = 'test_sessions_completed';
   static const String _keySurahsListened = 'surahs_listened';
   static const String _keyAppFirstLaunch = 'app_first_launch';
-  static const String _keyDaysSinceFirstLaunch = 'days_since_first_launch';
 
-  static const int _minTestSessions = 5;
-  static const int _minSurahsListened = 3;
-  static const int _minDaysSinceLaunch = 3;
-  static const int _maxRatingRequests = 3;
-  static const int _daysBetweenRequests = 7;
+  static const int _minDaysSinceLaunch = 1;
+  static const int _minSurahsListened = 1;
+  static const int _minTestSessions = 3;
+  static const int _minVersesRead = 20;
+
+  /// Google may not show the card if asked more than about once a month.
+  static const int _daysBetweenRequests = 30;
 
   static IStorageService get _storage => getIt<IStorageService>();
 
@@ -35,7 +35,8 @@ class RatingService {
       final review = InAppReview.instance;
       if (!await review.isAvailable()) return;
 
-      await _recordRequest();
+      await _storage.setInt(
+          _keyLastRatingRequest, DateTime.now().millisecondsSinceEpoch);
       AnalyticsService.trackEvent('Review Requested');
       await review.requestReview();
     } catch (e) {
@@ -46,29 +47,24 @@ class RatingService {
   static bool get _isReviewDue {
     if (_storage.getBool(_keyHasRated) == true) return false;
 
-    final requestCount = _storage.getInt(_keyRatingRequestCount) ?? 0;
-    if (requestCount >= _maxRatingRequests) return false;
+    final now = DateTime.now();
+    final firstLaunch =
+        DateTime.tryParse(_storage.getString(_keyAppFirstLaunch) ?? '');
+    if (firstLaunch == null ||
+        now.difference(firstLaunch).inDays < _minDaysSinceLaunch) {
+      return false;
+    }
 
     final lastRequest = DateTime.fromMillisecondsSinceEpoch(
       _storage.getInt(_keyLastRatingRequest) ?? 0,
     );
-    final daysSinceRequest = DateTime.now().difference(lastRequest).inDays;
-    if (daysSinceRequest < _daysBetweenRequests) return false;
+    if (now.difference(lastRequest).inDays < _daysBetweenRequests) return false;
 
-    final daysSinceLaunch = _storage.getInt(_keyDaysSinceFirstLaunch) ?? 0;
-    if (daysSinceLaunch < _minDaysSinceLaunch) return false;
-
-    final testSessions = _storage.getInt(_keyTestSessionsCompleted) ?? 0;
     final surahsListened = _storage.getInt(_keySurahsListened) ?? 0;
-    return testSessions >= _minTestSessions ||
-        surahsListened >= _minSurahsListened;
-  }
-
-  static Future<void> _recordRequest() async {
-    final requestCount = _storage.getInt(_keyRatingRequestCount) ?? 0;
-    await _storage.setInt(_keyRatingRequestCount, requestCount + 1);
-    await _storage.setInt(
-        _keyLastRatingRequest, DateTime.now().millisecondsSinceEpoch);
+    final testSessions = _storage.getInt(_keyTestSessionsCompleted) ?? 0;
+    return surahsListened >= _minSurahsListened ||
+        testSessions >= _minTestSessions ||
+        _storage.getTotalReadCount() >= _minVersesRead;
   }
 
   /// Track when user completes a test session
@@ -83,20 +79,11 @@ class RatingService {
     await _storage.setInt(_keySurahsListened, current + 1);
   }
 
-  /// Initialize app launch tracking
+  /// Remembers when the app was first opened.
   static Future<void> initializeAppLaunch() async {
-    // Set first launch date if not set
     if (_storage.getString(_keyAppFirstLaunch) == null) {
       await _storage.setString(
           _keyAppFirstLaunch, DateTime.now().toIso8601String());
-    }
-
-    // Update days since first launch
-    final firstLaunchStr = _storage.getString(_keyAppFirstLaunch);
-    if (firstLaunchStr != null) {
-      final firstLaunch = DateTime.parse(firstLaunchStr);
-      final daysSinceLaunch = DateTime.now().difference(firstLaunch).inDays;
-      await _storage.setInt(_keyDaysSinceFirstLaunch, daysSinceLaunch);
     }
   }
 
@@ -105,16 +92,5 @@ class RatingService {
     await InAppReview.instance.openStoreListing(appStoreId: _appStoreId);
     // The stores don't say who rated, so assume they did and stop asking.
     await _storage.setBool(_keyHasRated, true);
-  }
-
-  /// Get user engagement stats (for debugging)
-  static Future<Map<String, int>> getEngagementStats() async {
-    return {
-      'testSessions': _storage.getInt(_keyTestSessionsCompleted) ?? 0,
-      'surahsListened': _storage.getInt(_keySurahsListened) ?? 0,
-      'daysSinceLaunch': _storage.getInt(_keyDaysSinceFirstLaunch) ?? 0,
-      'ratingRequests': _storage.getInt(_keyRatingRequestCount) ?? 0,
-      'hasRated': _storage.getBool(_keyHasRated) == true ? 1 : 0,
-    };
   }
 }

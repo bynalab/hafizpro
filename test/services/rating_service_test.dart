@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -12,6 +14,9 @@ void main() {
   late int requests;
   late List<Object?> openedStorePages;
   late bool isAvailable;
+
+  String firstLaunch({required int hoursAgo}) =>
+      DateTime.now().subtract(Duration(hours: hoursAgo)).toIso8601String();
 
   setUp(() async {
     await setupTestStorage();
@@ -34,8 +39,8 @@ void main() {
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
     // Just enough use to be asked.
-    await storage.setInt('days_since_first_launch', 3);
-    await storage.setInt('surahs_listened', 3);
+    await storage.setString('app_first_launch', firstLaunch(hoursAgo: 25));
+    await storage.setInt('surahs_listened', 1);
   });
 
   tearDown(GetIt.instance.reset);
@@ -43,53 +48,61 @@ void main() {
   int daysAgo(int days) =>
       DateTime.now().subtract(Duration(days: days)).millisecondsSinceEpoch;
 
-  test('asks after three surahs, and not again right after', () async {
+  test('asks after one surah, and not again right after', () async {
     await RatingService.requestReviewIfDue();
     await RatingService.requestReviewIfDue();
 
     expect(requests, 1);
-    expect(storage.getInt('rating_request_count'), 1);
   });
 
-  test('asks after five test verses', () async {
+  test('asks after three test verses', () async {
     await storage.setInt('surahs_listened', 0);
-    await storage.setInt('test_sessions_completed', 5);
+    await storage.setInt('test_sessions_completed', 3);
 
+    await RatingService.requestReviewIfDue();
+
+    expect(requests, 1);
+  });
+
+  test('asks after twenty verses read, right as they are saved', () async {
+    await storage.setInt('surahs_listened', 0);
+
+    // Closing the reader saves without waiting, then home asks.
+    unawaited(
+        storage.markSpecificAyahsAsRead(2, {for (var n = 1; n <= 20; n++) n}));
     await RatingService.requestReviewIfDue();
 
     expect(requests, 1);
   });
 
   test('waits until the app has been used enough', () async {
-    await storage.setInt('surahs_listened', 2);
-    await storage.setInt('test_sessions_completed', 4);
+    await storage.setInt('surahs_listened', 0);
+    await storage.setInt('test_sessions_completed', 2);
+    await storage.markSpecificAyahsAsRead(2, {for (var n = 1; n <= 19; n++) n});
 
     await RatingService.requestReviewIfDue();
 
     expect(requests, 0);
   });
 
-  test('waits three days after the first launch', () async {
-    await storage.setInt('days_since_first_launch', 2);
+  test('waits a day after the first launch', () async {
+    await storage.setString('app_first_launch', firstLaunch(hoursAgo: 23));
 
     await RatingService.requestReviewIfDue();
 
     expect(requests, 0);
   });
 
-  test('asks again after a week, three times at most', () async {
-    await storage.setInt('rating_request_count', 2);
-    await storage.setInt('last_rating_request', daysAgo(6));
+  test('asks again after a month, every time', () async {
+    await storage.setInt('last_rating_request', daysAgo(29));
     await RatingService.requestReviewIfDue();
     expect(requests, 0);
 
-    await storage.setInt('last_rating_request', daysAgo(8));
-    await RatingService.requestReviewIfDue();
-    expect(requests, 1);
-
-    await storage.setInt('last_rating_request', daysAgo(8));
-    await RatingService.requestReviewIfDue();
-    expect(requests, 1);
+    for (var i = 1; i <= 5; i++) {
+      await storage.setInt('last_rating_request', daysAgo(31));
+      await RatingService.requestReviewIfDue();
+      expect(requests, i);
+    }
   });
 
   test('never asks someone who opened the store page from Settings', () async {
@@ -107,6 +120,6 @@ void main() {
     await RatingService.requestReviewIfDue();
 
     expect(requests, 0);
-    expect(storage.getInt('rating_request_count'), isNull);
+    expect(storage.getInt('last_rating_request'), isNull);
   });
 }
