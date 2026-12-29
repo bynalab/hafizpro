@@ -323,6 +323,12 @@ class AudioCenter extends ChangeNotifier {
 
   int get readingPlaylistIndexOffset => _readingPlaylistIndexOffset;
 
+  /// Whether the player is on the bismillah track added before verse 1.
+  bool get isAtBismillah =>
+      _playbackOwner == PlaybackOwner.reading &&
+      _readingPlaylistIndexOffset == 1 &&
+      audioPlayer.currentIndex == 0;
+
   /// 1-based verse numbers while a repeat range playlist is loaded.
   ({int start, int end})? get repeatingAyahRange {
     final end = _repeatRangeLastAyah;

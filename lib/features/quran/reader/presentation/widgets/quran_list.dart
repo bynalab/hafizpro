@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -10,6 +11,7 @@ import 'package:hafiz_test/model/bookmark.model.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/reading_progress_controller.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/verse_share_controller.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/ayah_card.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/bismillah_line.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_adjacent_reader_nav_bar.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
@@ -26,6 +28,7 @@ class QuranAyahList extends ConsumerWidget {
   final Surah surah;
   final bool showBismillah;
   final ValueNotifier<int?> playingIndexNotifier;
+  final ValueListenable<bool> isBismillahCurrent;
   final ValueNotifier<bool> isPlayingNotifier;
   final ItemScrollController scrollController;
   final ItemPositionsListener itemPositionsListener;
@@ -44,6 +47,7 @@ class QuranAyahList extends ConsumerWidget {
     required this.surah,
     required this.showBismillah,
     required this.playingIndexNotifier,
+    required this.isBismillahCurrent,
     required this.isPlayingNotifier,
     required this.audioCenter,
     required this.scrollController,
@@ -101,10 +105,8 @@ class QuranAyahList extends ConsumerWidget {
             return Padding(
               key: const ValueKey('bismillah'),
               padding: const EdgeInsets.fromLTRB(18, 6, 18, 12),
-              child: Text(
-                Bismillah.glyph,
-                textAlign: TextAlign.center,
-                textDirection: TextDirection.rtl,
+              child: BismillahLine(
+                isCurrent: isBismillahCurrent,
                 style: GoogleFonts.amiri(
                   fontSize: 24,
                   height: 2,
