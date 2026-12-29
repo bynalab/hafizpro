@@ -328,8 +328,10 @@ class AudioCenter extends ChangeNotifier {
 
     final from = start.clamp(0, full.ayahs.length - 1);
     final to = end.clamp(from, full.ayahs.length - 1);
-    final sources =
-        full.ayahs.sublist(from, to + 1).map((ayah) => ayah.audioSource).toList();
+    final sources = full.ayahs
+        .sublist(from, to + 1)
+        .map((ayah) => ayah.audioSource)
+        .toList();
 
     _playbackOwner = PlaybackOwner.reading;
     _readingWasPlaylist = true;
@@ -538,7 +540,8 @@ class AudioCenter extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final fullSurah = await _surahServices.getSurah(surah.number, forPlayback: true);
+      final fullSurah =
+          await _surahServices.getSurah(surah.number, forPlayback: true);
       if (fullSurah.ayahs.isEmpty) return;
 
       currentSurahName = fullSurah.englishName;
@@ -673,7 +676,8 @@ class AudioCenter extends ChangeNotifier {
       final playlist = <AudioSource>[];
 
       for (final range in juz.surahRanges()) {
-        final full = await _surahServices.getSurah(range.surahNumber, forPlayback: true);
+        final full =
+            await _surahServices.getSurah(range.surahNumber, forPlayback: true);
         if (full.ayahs.isEmpty) continue;
 
         final endAyah = range.endAyah ?? full.numberOfAyahs;

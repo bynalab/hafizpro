@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/locator.dart';
-import 'package:hafiz_test/main_menu.dart';
+import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
-import 'package:hafiz_test/splash_screen.dart';
 import 'package:hafiz_test/util/app_colors.dart';
 import 'package:hafiz_test/util/app_theme.dart';
 import 'package:hafiz_test/util/app_messenger.dart';
@@ -20,6 +20,7 @@ import 'package:just_audio_background/just_audio_background.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 final quranHafizKey = GlobalKey<_QuranHafizState>();
+final appRouter = AppRouter(navigatorKey: appNavigatorKey);
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,7 +32,7 @@ void main() async {
   );
 
   await setupLocator();
-  
+
   try {
     await getIt<AudioDownloadService>().init();
   } catch (e) {
@@ -58,7 +59,11 @@ void main() async {
     }
   }
 
-  runApp(QuranHafiz(key: quranHafizKey));
+  runApp(
+    ProviderScope(
+      child: QuranHafiz(key: quranHafizKey),
+    ),
+  );
 }
 
 class QuranHafiz extends StatefulWidget {
@@ -70,6 +75,7 @@ class QuranHafiz extends StatefulWidget {
 
 class _QuranHafizState extends State<QuranHafiz> with WidgetsBindingObserver {
   late final ThemeController _themeController;
+  late final RouterConfig<Object> _routerConfig = appRouter.config();
   bool _sessionEnded = false;
 
   ThemeMode get _themeMode {
@@ -168,12 +174,10 @@ class _QuranHafizState extends State<QuranHafiz> with WidgetsBindingObserver {
     return ValueListenableBuilder<Locale>(
       valueListenable: appLocale,
       builder: (context, locale, _) {
-        return MaterialApp(
-          navigatorKey: appNavigatorKey,
+        return MaterialApp.router(
           scaffoldMessengerKey: appScaffoldMessengerKey,
           debugShowCheckedModeBanner: false,
-          onGenerateTitle: (context) =>
-              AppLocalizations.of(context)!.appTitle,
+          onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
           themeMode: _themeMode,
@@ -192,10 +196,12 @@ class _QuranHafizState extends State<QuranHafiz> with WidgetsBindingObserver {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          home: kIsWeb ? const MainMenu() : const SplashScreen(),
-          builder: kIsWeb
-              ? (context, child) => _WebResponsiveWrapper(child: child!)
-              : null,
+          routerConfig: _routerConfig,
+          builder: (context, child) {
+            final content = child ?? const SizedBox.shrink();
+            if (!kIsWeb) return content;
+            return _WebResponsiveWrapper(child: content);
+          },
         );
       },
     );

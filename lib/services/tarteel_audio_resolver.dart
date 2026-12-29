@@ -31,7 +31,9 @@ class TarteelAudioResolver {
     required int surahNumber,
   }) async {
     final connectivityResult = await Connectivity().checkConnectivity();
-    if (connectivityResult.every((r) => r == ConnectivityResult.none)) return null;
+    if (connectivityResult.every((r) => r == ConnectivityResult.none)) {
+      return null;
+    }
 
     final profile = ReciterAudioProfiles.forReciter(reciterId);
     final sources = profile?.sources ?? const <ReciterAudioSource>[];
@@ -58,7 +60,9 @@ class TarteelAudioResolver {
     required int surahNumber,
   }) async {
     final connectivityResult = await Connectivity().checkConnectivity();
-    if (connectivityResult.every((r) => r == ConnectivityResult.none)) return null;
+    if (connectivityResult.every((r) => r == ConnectivityResult.none)) {
+      return null;
+    }
 
     final profile = ReciterAudioProfiles.forReciter(reciterId);
     final sources = profile?.sources ?? const <ReciterAudioSource>[];
@@ -85,8 +89,9 @@ class TarteelAudioResolver {
     final surahBase = TarteelAudio.surahBaseForReciter(reciterId);
     if (reciterType == RecitationType.surahbysurah && surahBase != null) {
       if (checkNetwork) {
-        int? sourceIndex = ReciterAudioProfiles.preferredSourceIndexForReciter(reciterId);
-        
+        int? sourceIndex =
+            ReciterAudioProfiles.preferredSourceIndexForReciter(reciterId);
+
         if (sourceIndex == null) {
           sourceIndex = await _firstReachableSurahSourceIndex(
             networkServices: networkServices,
@@ -113,8 +118,9 @@ class TarteelAudioResolver {
     final ayahBase = TarteelAudio.ayahBaseForReciter(reciterId);
     if (reciterType == RecitationType.versebyverse && ayahBase != null) {
       if (checkNetwork) {
-        int? sourceIndex = ReciterAudioProfiles.preferredSourceIndexForReciter(reciterId);
-        
+        int? sourceIndex =
+            ReciterAudioProfiles.preferredSourceIndexForReciter(reciterId);
+
         if (sourceIndex == null) {
           sourceIndex = await _firstReachableAyahSourceIndex(
             networkServices: networkServices,

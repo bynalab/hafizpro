@@ -44,7 +44,7 @@ Future<QuranSources> createQuranSources({
 }) async {
   final db = QuranDb();
   await db.init();
-  
+
   if (!getIt.isRegistered<QuranDb>()) {
     getIt.registerSingleton<QuranDb>(db);
   }

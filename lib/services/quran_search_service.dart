@@ -61,7 +61,8 @@ class QuranSearchService {
 
   static const int _networkFetchConcurrency = 8;
 
-  Future<Surah?> _fetchSurahUthmani(NetworkServices network, int surahNumber) async {
+  Future<Surah?> _fetchSurahUthmani(
+      NetworkServices network, int surahNumber) async {
     final path = 'surah/$surahNumber/quran-uthmani';
     final candidates =
         kIsWeb ? const <String?>[null] : QuranApiProviders.baseUrls;

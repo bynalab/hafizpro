@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/locator.dart';
 import 'package:hafiz_test/main_menu/widgets.dart';
-import 'package:hafiz_test/quran/quran_view.dart';
+import 'package:hafiz_test/routes/reader_navigation.dart';
 import 'package:hafiz_test/services/quran_search_service.dart';
 import 'package:hafiz_test/services/recitation_verification_service.dart';
 import 'package:hafiz_test/util/app_colors.dart';
@@ -83,14 +83,7 @@ class _AyahFinderPageState extends State<AyahFinderPage>
 
     final ayah = res.ayahNumber.clamp(1, surah.numberOfAyahs);
 
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => QuranView(
-          surah: surah,
-          initialAyahNumber: ayah,
-        ),
-      ),
-    );
+    context.pushSurahReader(surah, initialAyahNumber: ayah);
   }
 
   @override
@@ -290,7 +283,9 @@ class _AyahFinderHero extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: isListening ? context.l10n.ayahFinderStopListening : context.l10n.ayahFinderStartListening,
+      label: isListening
+          ? context.l10n.ayahFinderStopListening
+          : context.l10n.ayahFinderStartListening,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -601,9 +596,8 @@ class _MatchResultCard extends StatelessWidget {
                   ),
                   style: FilledButton.styleFrom(
                     foregroundColor: AppColors.green500,
-                    backgroundColor: isDark
-                        ? const Color(0xFF1A2E2E)
-                        : AppColors.green50,
+                    backgroundColor:
+                        isDark ? const Color(0xFF1A2E2E) : AppColors.green50,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 8,
@@ -656,7 +650,8 @@ class _InfoChip extends StatelessWidget {
           Icon(
             icon,
             size: 14,
-            color: emphasized ? accent : DashboardPalette.secondaryText(context),
+            color:
+                emphasized ? accent : DashboardPalette.secondaryText(context),
           ),
           const SizedBox(width: 6),
           Text(
@@ -664,9 +659,8 @@ class _InfoChip extends StatelessWidget {
             style: GoogleFonts.inter(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: emphasized
-                  ? accent
-                  : DashboardPalette.secondaryText(context),
+              color:
+                  emphasized ? accent : DashboardPalette.secondaryText(context),
             ),
           ),
         ],

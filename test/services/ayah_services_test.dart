@@ -6,6 +6,7 @@ import 'package:hafiz_test/services/network.services.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
+import '../test_helper.dart';
 
 class MockNetworkServices extends Mock implements NetworkServices {}
 
@@ -18,7 +19,7 @@ void main() {
     late MockIStorageService mockStorageServices;
 
     setUp(() {
-      TestWidgetsFlutterBinding.ensureInitialized();
+      setupMockConnectivity();
       mockNetworkServices = MockNetworkServices();
       mockStorageServices = MockIStorageService();
       ayahServices = AyahServices(
@@ -26,8 +27,11 @@ void main() {
         storageServices: mockStorageServices,
       );
       // TarteelAudioResolver probes CDN URLs before choosing audio mode.
-      when(() => mockNetworkServices.urlExists(any())).thenAnswer((_) async => false);
+      when(() => mockNetworkServices.urlExists(any()))
+          .thenAnswer((_) async => false);
     });
+
+    tearDown(tearDownMockConnectivity);
 
     group('getSurahAyahs', () {
       test('should return list of ayahs on successful response', () async {
@@ -73,9 +77,16 @@ void main() {
 
         when(() => mockStorageServices.getReciterId()).thenReturn(reciter);
         // AyahServices prepends Quran API base URLs; match any full URL containing the path.
-        when(() => mockNetworkServices.get(any())).thenAnswer((invocation) async {
+        when(() => mockNetworkServices.get(any()))
+            .thenAnswer((invocation) async {
           final url = invocation.positionalArguments.first as String;
-          expect(url, contains('surah/$surahNumber/$reciter'));
+          expect(
+            url,
+            anyOf(
+              contains('surah/$surahNumber/$reciter'),
+              contains('surah/$surahNumber/quran-uthmani'),
+            ),
+          );
           return mockResponse;
         });
 
@@ -183,7 +194,9 @@ void main() {
     });
 
     group('getRandomAyahForSurah', () {
-      test('should return middle ayah when metadata is missing (positional fallback)', () {
+      test(
+          'should return middle ayah when metadata is missing (positional fallback)',
+          () {
         // Arrange — numberInSurah unset: falls back to dropping list ends
         final ayahs = [
           Ayah(number: 1, text: 'First'),

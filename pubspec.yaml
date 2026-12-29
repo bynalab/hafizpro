@@ -49,6 +49,8 @@ dependencies:
   share_plus: ^10.1.4
   background_downloader: ^9.5.4
   wakelock_plus: ^1.4.0
+  flutter_riverpod: ^3.5.0
+  auto_route: ^11.2.0
 
 dev_dependencies:
   flutter_test:
@@ -60,8 +62,8 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.4
 
   flutter_lints: ^5.0.0
-  hive_generator: ^2.0.1
   build_runner: ^2.4.13
+  auto_route_generator: ^10.4.0
 
 flutter:
   generate: true

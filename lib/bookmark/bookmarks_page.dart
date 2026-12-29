@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/locator.dart';
 import 'package:hafiz_test/model/bookmark.model.dart';
-import 'package:hafiz_test/quran/quran_view.dart';
-import 'package:hafiz_test/juz/juz_quran_view.dart';
+import 'package:hafiz_test/routes/reader_navigation.dart';
 import 'package:hafiz_test/data/juz_list.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
@@ -102,25 +101,15 @@ class _BookmarksPageState extends State<BookmarksPage> {
     if (bookmark.viewContext == BookmarkViewContext.juz &&
         bookmark.juzNumber != null) {
       final juz = findJuzByNumber(bookmark.juzNumber!);
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => JuzQuranView(
-            juz: juz,
-            initialSurahNumber: bookmark.surah.number,
-            initialAyahNumber: bookmark.ayah.numberInSurah,
-          ),
-        ),
+      context.pushJuzReader(
+        juz,
+        initialSurahNumber: bookmark.surah.number,
+        initialAyahNumber: bookmark.ayah.numberInSurah,
       );
     } else {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => QuranView(
-            surah: bookmark.surah,
-            initialAyahNumber: bookmark.ayah.numberInSurah,
-          ),
-        ),
+      context.pushSurahReader(
+        bookmark.surah,
+        initialAyahNumber: bookmark.ayah.numberInSurah,
       );
     }
   }

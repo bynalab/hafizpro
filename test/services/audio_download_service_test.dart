@@ -23,7 +23,8 @@ void main() {
       expect(service.downloadProgress.value.isEmpty, true);
     });
 
-    test('downloadProgress updates value and fires notifications to listeners', () {
+    test('downloadProgress updates value and fires notifications to listeners',
+        () {
       var listenerCalled = false;
       service.downloadProgress.addListener(() {
         listenerCalled = true;
@@ -36,7 +37,8 @@ void main() {
       expect(listenerCalled, true);
     });
 
-    test('completedDownloads tracks finished entries and notifies listeners', () {
+    test('completedDownloads tracks finished entries and notifies listeners',
+        () {
       var listenerCalled = false;
       service.completedDownloads.addListener(() {
         listenerCalled = true;
@@ -49,7 +51,8 @@ void main() {
       expect(listenerCalled, true);
     });
 
-    test('completedDownloads correctly removes entries on deletion simulations', () {
+    test('completedDownloads correctly removes entries on deletion simulations',
+        () {
       final completed = {'1_ar.alafasy', '2_ar.alafasy'};
       service.completedDownloads.value = completed;
 

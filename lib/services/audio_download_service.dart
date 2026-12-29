@@ -10,7 +10,7 @@ import 'package:hafiz_test/locator.dart';
 
 class AudioDownloadService {
   AudioDownloadService();
-  
+
   String? _cachedDocDirPath;
 
   /// Tracks download progress for a specific surah by a specific reciter.
@@ -20,7 +20,7 @@ class AudioDownloadService {
   /// Tracks which surahs are fully downloaded.
   /// Key format: 'surahNumber_reciterId'
   final ValueNotifier<Set<String>> completedDownloads = ValueNotifier({});
-  
+
   final Map<String, List<String>> _activeDownloads = {};
 
   Future<void> init() async {
@@ -31,7 +31,8 @@ class AudioDownloadService {
       FileDownloader.defaultGroup,
       running: const TaskNotification('Downloading Audio', 'Please wait...'),
       complete: const TaskNotification('Download Finished', 'Audio is ready.'),
-      error: const TaskNotification('Download Failed', 'Could not download audio.'),
+      error: const TaskNotification(
+          'Download Failed', 'Could not download audio.'),
       progressBar: true,
     );
   }
@@ -81,13 +82,13 @@ class AudioDownloadService {
       final path = await getLocalAudioPath(reciterId, surahNumber);
       return await File(path).exists();
     } else if (selection.mode == TarteelMode.verse) {
-      // Check if all ayahs are downloaded using numberOfAyahs since the 
+      // Check if all ayahs are downloaded using numberOfAyahs since the
       // surah passed might only have metadata (no ayahs populated)
       if (surah.numberOfAyahs == 0) return false;
-      
+
       for (int i = 1; i <= surah.numberOfAyahs; i++) {
-        final path = await getLocalAudioPath(reciterId, surahNumber,
-            ayahNumber: i);
+        final path =
+            await getLocalAudioPath(reciterId, surahNumber, ayahNumber: i);
         if (!await File(path).exists()) return false;
       }
       return true;
@@ -125,7 +126,9 @@ class AudioDownloadService {
             ? await getIt<SurahSource>().getSurah(surahNumber)
             : surah;
         int completedAyahs = 0;
-        final totalAyahs = fullSurah.numberOfAyahs > 0 ? fullSurah.numberOfAyahs : fullSurah.ayahs.length;
+        final totalAyahs = fullSurah.numberOfAyahs > 0
+            ? fullSurah.numberOfAyahs
+            : fullSurah.ayahs.length;
 
         for (final ayah in fullSurah.ayahs) {
           final remoteUrl = TarteelAudio.ayahUrlForReciter(
@@ -136,10 +139,12 @@ class AudioDownloadService {
           );
           final localPath = await getLocalAudioPath(reciterId, surahNumber,
               ayahNumber: ayah.numberInSurah);
-          final filename = _getFileName(surahNumber, ayahNumber: ayah.numberInSurah);
+          final filename =
+              _getFileName(surahNumber, ayahNumber: ayah.numberInSurah);
 
           if (!await File(localPath).exists()) {
-            await _downloadFile(key, remoteUrl, reciterId, filename, (fileProgress) {
+            await _downloadFile(key, remoteUrl, reciterId, filename,
+                (fileProgress) {
               final overallProgress =
                   (completedAyahs + fileProgress) / totalAyahs;
               _updateProgress(key, overallProgress);
@@ -179,8 +184,8 @@ class AudioDownloadService {
     } else if (selection.mode == TarteelMode.verse) {
       if (surah.numberOfAyahs == 0) return;
       for (int i = 1; i <= surah.numberOfAyahs; i++) {
-        final path = await getLocalAudioPath(reciterId, surahNumber,
-            ayahNumber: i);
+        final path =
+            await getLocalAudioPath(reciterId, surahNumber, ayahNumber: i);
         final file = File(path);
         if (await file.exists()) {
           await file.delete();
@@ -194,7 +199,8 @@ class AudioDownloadService {
     completedDownloads.value = completed;
   }
 
-  Future<void> cancelDownload(int surahNumber, String reciterId, TarteelSelection selection, Surah surah) async {
+  Future<void> cancelDownload(int surahNumber, String reciterId,
+      TarteelSelection selection, Surah surah) async {
     final key = '${surahNumber}_$reciterId';
     if (_activeDownloads.containsKey(key)) {
       final taskIds = _activeDownloads[key]!;
@@ -203,7 +209,7 @@ class AudioDownloadService {
       }
       _activeDownloads.remove(key);
     }
-    
+
     // Clean up partial files
     await deleteSurah(surahNumber, reciterId, selection, surah);
   }
@@ -214,12 +220,12 @@ class AudioDownloadService {
     downloadProgress.value = currentProgress;
   }
 
-  Future<void> _downloadFile(
-      String key, String url, String reciterId, String filename, void Function(double) onProgress) async {
+  Future<void> _downloadFile(String key, String url, String reciterId,
+      String filename, void Function(double) onProgress) async {
     if (url.isEmpty) {
       throw ArgumentError.value(url, 'url', 'Empty download URL for key $key');
     }
-    
+
     final task = DownloadTask(
       url: url,
       filename: filename,
@@ -241,7 +247,7 @@ class AudioDownloadService {
           }
         },
       );
-      
+
       if (result.status == TaskStatus.canceled) {
         throw Exception('canceled');
       } else if (result.status != TaskStatus.complete) {

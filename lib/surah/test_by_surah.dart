@@ -1,5 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/data/surah_list.dart';
@@ -15,13 +17,13 @@ import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/settings/sheets/reciter_picker_sheet.dart';
 import 'package:hafiz_test/test_screen.dart';
-import 'package:hafiz_test/quran/quran_view.dart';
+import 'package:hafiz_test/routes/reader_navigation.dart';
 import 'package:hafiz_test/quran/widgets/error.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 import 'package:hafiz_test/util/util.dart';
 import 'package:hafiz_test/widget/compatibility_error_view.dart';
 
-class TestBySurah extends StatefulWidget {
+class TestBySurah extends ConsumerStatefulWidget {
   final int? surahNumber;
   final int? ayahNumber;
   final List<int>? surahNumbers;
@@ -34,12 +36,13 @@ class TestBySurah extends StatefulWidget {
   });
 
   @override
-  State<StatefulWidget> createState() => _TestPage();
+  ConsumerState<TestBySurah> createState() => _TestPage();
 }
 
-class _TestPage extends State<TestBySurah> {
+class _TestPage extends ConsumerState<TestBySurah> {
+  late final AudioCenter _audioCenter;
+
   final surahServices = getIt<SurahServices>();
-  final audioCenter = getIt<AudioCenter>();
   final storageServices = getIt<IStorageService>();
 
   bool isLoading = true;
@@ -63,16 +66,17 @@ class _TestPage extends State<TestBySurah> {
   @override
   void initState() {
     super.initState();
+    _audioCenter = ref.read(audioCenterProvider);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      audioCenter.beginTestSession();
+      _audioCenter.beginTestSession();
       init();
     });
   }
 
   @override
   void dispose() {
-    audioCenter.endTestSession();
+    _audioCenter.endTestSession();
     super.dispose();
   }
 
@@ -297,20 +301,11 @@ class _TestPage extends State<TestBySurah> {
                 isLoading: isLoading,
                 onReadFull: ({ayahNumber}) async {
                   final surahNumber = _currentSurahNumber ?? 0;
-                  final surahName = surah.englishName;
                   if (surahNumber <= 0) return;
 
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => QuranView(
-                        initialAyahNumber: ayahNumber,
-                        surah: Surah(
-                          number: surahNumber,
-                          englishName: surahName,
-                        ),
-                      ),
-                    ),
+                  await context.pushSurahReader(
+                    findSurahByNumber(surahNumber),
+                    initialAyahNumber: ayahNumber,
                   );
                 },
                 onRefresh: _onRefresh,

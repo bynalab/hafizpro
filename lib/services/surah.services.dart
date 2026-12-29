@@ -34,7 +34,7 @@ class SurahServices {
 
   /// Retrieves the processed Surah database structure, resolving local audio sources
   /// and, optionally, remote streaming mirrors.
-  /// 
+  ///
   /// The [forPlayback] flag specifies if the call is intended to initialize audio playback:
   /// - If `true`, the resolver will actively ping networks to locate the best online mirror
   ///   for streaming and throw an internet exception if the user is offline and the audio
@@ -44,7 +44,7 @@ class SurahServices {
   Future<Surah> getSurah(int surahNumber, {bool forPlayback = false}) async {
     try {
       final reciterId = storageServices.getReciterId();
-      
+
       // Get the format mode instantly without checking network
       TarteelSelection tarteel = await TarteelAudioResolver.resolve(
         networkServices: networkServices,
@@ -54,16 +54,17 @@ class SurahServices {
       );
 
       final surah = await surahSource.getSurah(surahNumber);
-      
+
       final isDownloaded = await audioDownloadService.isSurahDownloaded(
           surahNumber, reciterId, tarteel, surah);
-          
+
       // If we don't have all local files, we MUST ping the network to find the best mirror for streaming.
       if (!isDownloaded) {
         if (forPlayback) {
           final hasNet = await hasInternetConnection();
           if (!hasNet) {
-            throw Exception('Internet connection is required to stream this Surah.');
+            throw Exception(
+                'Internet connection is required to stream this Surah.');
           }
         }
 

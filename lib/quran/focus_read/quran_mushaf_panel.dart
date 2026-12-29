@@ -183,10 +183,8 @@ List<InlineSpan> _mushafAyahSpansForIndices({
 }) {
   final spans = <InlineSpan>[];
   final baseStyle = _mushafArabicTextStyle(prefs, textColor);
-  final highlightLight =
-      const Color(0xFF78B7C6).withValues(alpha: 0.12);
-  final highlightDark =
-      const Color(0xFF78B7C6).withValues(alpha: 0.18);
+  final highlightLight = const Color(0xFF78B7C6).withValues(alpha: 0.12);
+  final highlightDark = const Color(0xFF78B7C6).withValues(alpha: 0.18);
 
   for (var k = 0; k < lineIndicesInOrder.length; k++) {
     final lineIndex = lineIndicesInOrder[k];
@@ -194,9 +192,7 @@ List<InlineSpan> _mushafAyahSpansForIndices({
     final ayah = line.ayah;
     final displayText = line.displayArabic;
     final isCurrent = playingIdx == line.playingIndex;
-    final bg = isCurrent
-        ? (dark ? highlightDark : highlightLight)
-        : null;
+    final bg = isCurrent ? (dark ? highlightDark : highlightLight) : null;
 
     spans.add(
       TextSpan(
@@ -234,10 +230,8 @@ class _MushafSurahBoundaryHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final ruleColor =
         (dark ? Colors.white : AppColors.black500).withValues(alpha: 0.22);
-    final titleColor =
-        dark ? const Color(0xFFE5E7EB) : const Color(0xFF1F2937);
-    final subColor =
-        dark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
+    final titleColor = dark ? const Color(0xFFE5E7EB) : const Color(0xFF1F2937);
+    final subColor = dark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
 
     return Padding(
       padding: const EdgeInsets.only(top: 4, bottom: 10),
@@ -246,7 +240,8 @@ class _MushafSurahBoundaryHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Divider(height: 1, thickness: 1, color: ruleColor)),
+              Expanded(
+                  child: Divider(height: 1, thickness: 1, color: ruleColor)),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: Text(
@@ -260,7 +255,8 @@ class _MushafSurahBoundaryHeader extends StatelessWidget {
                   ),
                 ),
               ),
-              Expanded(child: Divider(height: 1, thickness: 1, color: ruleColor)),
+              Expanded(
+                  child: Divider(height: 1, thickness: 1, color: ruleColor)),
             ],
           ),
           if (surah.name.isNotEmpty) ...[

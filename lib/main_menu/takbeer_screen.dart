@@ -3,8 +3,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hafiz_test/locator.dart';
+import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/services/audio_services.dart';
 import 'package:just_audio/just_audio.dart';
@@ -85,7 +86,7 @@ class TakbeerAudioService extends ChangeNotifier {
     }
   }
 
-  Future<void> toggle() async {
+  Future<void> toggle(AudioCenter audioCenter) async {
     if (isLoading) return;
 
     if (isTakbeerActive && player.playing) {
@@ -98,7 +99,6 @@ class TakbeerAudioService extends ChangeNotifier {
 
     try {
       // Deactivate normal Quran recitation states in AudioCenter and save state for resumption
-      final audioCenter = getIt<AudioCenter>();
       audioCenter.saveStateForTakbeer();
 
       const tag = MediaItem(
@@ -136,14 +136,14 @@ class TakbeerAudioService extends ChangeNotifier {
 // Screen
 // ─────────────────────────────────────────────────────────────────────────────
 
-class TakbeerScreen extends StatefulWidget {
+class TakbeerScreen extends ConsumerStatefulWidget {
   const TakbeerScreen({super.key});
 
   @override
-  State<TakbeerScreen> createState() => _TakbeerScreenState();
+  ConsumerState<TakbeerScreen> createState() => _TakbeerScreenState();
 }
 
-class _TakbeerScreenState extends State<TakbeerScreen>
+class _TakbeerScreenState extends ConsumerState<TakbeerScreen>
     with TickerProviderStateMixin {
   final TakbeerAudioService _svc = TakbeerAudioService.instance;
 
@@ -516,7 +516,7 @@ class _TakbeerScreenState extends State<TakbeerScreen>
               child: child,
             ),
             child: GestureDetector(
-              onTap: _svc.toggle,
+              onTap: () => _svc.toggle(ref.read(audioCenterProvider)),
               child: Container(
                 width: 80,
                 height: 80,

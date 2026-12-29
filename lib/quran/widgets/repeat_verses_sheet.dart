@@ -186,7 +186,8 @@ class _RepeatVersesSheetState extends State<RepeatVersesSheet> {
                         : null,
                     style: FilledButton.styleFrom(
                       backgroundColor: primary,
-                      disabledBackgroundColor: onSurface.withValues(alpha: 0.08),
+                      disabledBackgroundColor:
+                          onSurface.withValues(alpha: 0.08),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
