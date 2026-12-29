@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'package:hafiz_test/widget/verse_picker_bottom_sheet.dart';
-import 'package:hafiz_test/widget/button.dart';
+import 'package:hafiz_test/shared/widgets/verse_picker_bottom_sheet.dart';
+import 'package:hafiz_test/shared/widgets/button.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/extension/quran_extension.dart';
-import 'package:hafiz_test/locator.dart';
+import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/services/audio_services.dart';
@@ -18,7 +18,7 @@ import 'package:hafiz_test/util/app_messenger.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 import 'package:hafiz_test/services/rating_service.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
-import 'package:hafiz_test/widget/quran_loader.dart';
+import 'package:hafiz_test/shared/widgets/quran_loader.dart';
 import 'package:just_audio/just_audio.dart';
 
 import 'package:hafiz_test/services/recitation_verification_service.dart';

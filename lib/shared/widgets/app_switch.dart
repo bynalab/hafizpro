@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hafiz_test/util/app_colors.dart';
+import 'package:hafiz_test/core/constants/app_colors.dart';
 
 class AppSwitch extends StatelessWidget {
   final bool value;

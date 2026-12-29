@@ -35,7 +35,7 @@ import 'package:hafiz_test/services/surah_source.dart';
 import 'package:hafiz_test/services/tarteel_audio_resolver.dart';
 import 'package:hafiz_test/features/quran/test/presentation/screens/test_by_surah.dart';
 import 'package:hafiz_test/util/app_messenger.dart';
-import 'package:hafiz_test/util/theme_controller.dart';
+import 'package:hafiz_test/theme/theme_controller.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:package_info_plus/package_info_plus.dart';

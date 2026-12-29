@@ -88,7 +88,7 @@ Use `git mv`, one feature per PR. Combine with step 2 when it's the same feature
 - [x] Turned the `_build...()` methods in `takbeer_screen.dart` and `download_manager_screen.dart` into widgets ([#79](https://github.com/bynalab/hafizpro/pull/79))
 - [x] Other Quran code → `features/quran/`: `reader/`, `lists/` (surah and juz lists) and `test/` (test screens) ([#80](https://github.com/bynalab/hafizpro/pull/80))
 - [x] Turned the `_build...()` methods in the Quran code into widgets. No function widgets are left in `lib/` ([#81](https://github.com/bynalab/hafizpro/pull/81))
-- [x] Splash and onboarding → `features/onboarding/`
+- [x] Splash and onboarding → `features/onboarding/` ([#82](https://github.com/bynalab/hafizpro/pull/82))
 
 Optional: split the list bodies out of the two reader screens (767 and 791 lines).
 
@@ -98,9 +98,9 @@ Optional: split the list bodies out of the two reader screens (767 and 791 lines
 
 Moves only, no behaviour change.
 
-- [ ] `lib/locator.dart` → `lib/core/di/locator.dart`
-- [ ] `lib/widget/` → `lib/shared/widgets/`
-- [ ] Colors and constants → `lib/core/`
+- [x] `lib/locator.dart` → `lib/core/di/locator.dart`
+- [x] `lib/widget/` → `lib/shared/widgets/`
+- [x] Colors and constants → `lib/core/constants/`, themes → `lib/theme/`
 - [ ] Optional: move the app widget from `main.dart` to `app.dart`
 
 ---
@@ -157,4 +157,4 @@ Checked in the code. Merged into `dev`.
 | Audio provider | `lib/providers/audio_providers.dart` |
 | Routes | `lib/routes/app_router.dart` |
 | Reader navigation helpers | `lib/routes/reader_navigation.dart` |
-| Service registration | `lib/locator.dart` |
+| Service registration | `lib/core/di/locator.dart` |

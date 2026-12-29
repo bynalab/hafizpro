@@ -5,7 +5,7 @@ import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/extension/quran_extension.dart';
-import 'package:hafiz_test/locator.dart';
+import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/data/juz_list.dart';
@@ -20,7 +20,7 @@ import 'package:hafiz_test/features/settings/presentation/widgets/reciter_picker
 import 'package:hafiz_test/features/quran/test/presentation/screens/test_screen.dart';
 import 'package:hafiz_test/shared/widgets/error.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
-import 'package:hafiz_test/widget/compatibility_error_view.dart';
+import 'package:hafiz_test/shared/widgets/compatibility_error_view.dart';
 
 @RoutePage(name: 'TestByJuzRoute')
 class TestByJuz extends ConsumerStatefulWidget {

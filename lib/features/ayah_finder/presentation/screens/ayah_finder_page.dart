@@ -2,12 +2,12 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/data/surah_list.dart';
-import 'package:hafiz_test/locator.dart';
+import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/core/constants/dashboard_palette.dart';
 import 'package:hafiz_test/routes/reader_navigation.dart';
 import 'package:hafiz_test/services/quran_search_service.dart';
 import 'package:hafiz_test/services/recitation_verification_service.dart';
-import 'package:hafiz_test/util/app_colors.dart';
+import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:hafiz_test/util/arabic_text_normalizer.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 

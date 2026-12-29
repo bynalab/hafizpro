@@ -82,7 +82,9 @@ flutter build ios --release
 
 ```
 lib/
-├── core/constants/         # App-wide constants
+├── core/
+│   ├── constants/          # Colors and other constants
+│   └── di/                 # Dependency injection setup (locator.dart)
 ├── data/                   # Static data: surahs, juz, reciters
 ├── extension/              # Dart extensions
 ├── features/
@@ -104,9 +106,8 @@ lib/
 ├── routes/                 # auto_route setup and navigation helpers
 ├── services/               # Audio, network, storage and other services
 ├── shared/widgets/         # Widgets used by several features
+├── theme/                  # Light and dark themes
 ├── util/                   # Utility classes
-├── widget/                 # Older shared widgets, moving to shared/widgets/
-├── locator.dart            # Dependency injection setup
 └── main.dart               # App entry point
 ```
 

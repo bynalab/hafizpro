@@ -10,7 +10,7 @@ import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_top
 import 'package:hafiz_test/features/quran/reader/providers/reader_service_providers.dart';
 import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_resume_banner.dart';
-import 'package:hafiz_test/locator.dart';
+import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/shared/widgets/error.dart';
@@ -33,7 +33,7 @@ import 'package:hafiz_test/util/tarteel_audio.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/reading_progress_controller.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 import 'package:hafiz_test/routes/reader_navigation.dart';
-import 'package:hafiz_test/widget/verse_picker_bottom_sheet.dart';
+import 'package:hafiz_test/shared/widgets/verse_picker_bottom_sheet.dart';
 
 class QuranView extends ConsumerStatefulWidget {
   final Surah surah;

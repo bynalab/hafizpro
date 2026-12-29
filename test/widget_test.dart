@@ -11,7 +11,7 @@ import 'package:hafiz_test/util/app_messenger.dart';
 import 'package:hafiz_test/services/audio_services.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/services/surah.services.dart';
-import 'package:hafiz_test/util/theme_controller.dart';
+import 'package:hafiz_test/theme/theme_controller.dart';
 import 'package:just_audio/just_audio.dart';
 import 'test_helper.dart';
 

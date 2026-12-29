@@ -5,9 +5,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
-import 'package:hafiz_test/locator.dart';
+import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
-import 'package:hafiz_test/util/app_colors.dart';
+import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
 @RoutePage()

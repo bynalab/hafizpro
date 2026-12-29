@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/core/constants/dashboard_palette.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/model/juz.model.dart';
-import 'package:hafiz_test/widget/star_burst_icon.dart';
+import 'package:hafiz_test/shared/widgets/star_burst_icon.dart';
 
 class JuzCard extends StatelessWidget {
   final JuzModel juz;

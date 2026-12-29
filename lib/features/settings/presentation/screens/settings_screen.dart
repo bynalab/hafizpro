@@ -5,7 +5,7 @@ import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/data/reciters.dart';
 import 'package:hafiz_test/extension/collection.dart';
-import 'package:hafiz_test/locator.dart';
+import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/rating_service.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
@@ -22,8 +22,8 @@ import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 import 'package:hafiz_test/util/locale_notifier.dart';
-import 'package:hafiz_test/widget/app_switch.dart';
-import 'package:hafiz_test/widget/quran_loader.dart';
+import 'package:hafiz_test/shared/widgets/app_switch.dart';
+import 'package:hafiz_test/shared/widgets/quran_loader.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()

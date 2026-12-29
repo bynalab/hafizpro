@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hafiz_test/locator.dart';
+import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/model/bookmark.model.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/verse_focus_item.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/reading_progress_controller.dart';
@@ -9,7 +9,7 @@ import 'package:hafiz_test/features/quran/reader/presentation/widgets/ayah_card.
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_adjacent_reader_nav_bar.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
-import 'package:hafiz_test/util/app_colors.dart';
+import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
 import 'package:hafiz_test/util/tarteel_audio.dart';

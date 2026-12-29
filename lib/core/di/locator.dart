@@ -16,7 +16,7 @@ import 'package:hafiz_test/services/recitation_verification_service.dart';
 
 import 'package:hafiz_test/services/tts_service.dart';
 import 'package:hafiz_test/util/surah_picker.dart';
-import 'package:hafiz_test/util/theme_controller.dart';
+import 'package:hafiz_test/theme/theme_controller.dart';
 
 final getIt = GetIt.instance;
 

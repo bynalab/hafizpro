@@ -7,7 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/data/juz_list.dart';
 import 'package:hafiz_test/data/surah_dashboard_search.dart';
 import 'package:hafiz_test/data/surah_list.dart';
-import 'package:hafiz_test/locator.dart';
+import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/model/juz.model.dart';
 import 'package:hafiz_test/routes/app_router.dart';
@@ -16,7 +16,7 @@ import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 // import 'package:hafiz_test/features/quran/lists/presentation/screens/surah_list_screen.dart';
-import 'package:hafiz_test/util/app_colors.dart';
+import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
 import 'package:hafiz_test/core/constants/dashboard_palette.dart';

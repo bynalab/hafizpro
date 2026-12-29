@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/core/constants/dashboard_palette.dart';
 import 'package:hafiz_test/model/surah.model.dart';
-import 'package:hafiz_test/widget/star_burst_icon.dart';
+import 'package:hafiz_test/shared/widgets/star_burst_icon.dart';
 
 class SurahCard extends StatelessWidget {
   final Surah surah;

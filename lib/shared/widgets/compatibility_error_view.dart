@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
-import 'package:hafiz_test/widget/button.dart';
+import 'package:hafiz_test/shared/widgets/button.dart';
 
 class CompatibilityErrorView extends StatelessWidget {
   final VoidCallback onChooseReciter;

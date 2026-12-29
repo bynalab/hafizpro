@@ -15,7 +15,7 @@ A short tour of the home screen for first-time users: highlight a few things, on
 ## What exists today
 
 - The first tour shipped in July 2025 and was dropped in the December 2025 home redesign (`b5019d0`). It highlighted settings, last read and the test cards, most of which have moved or gone, so it can't simply be restored.
-- Left over from it: `lib/widget/showcase.dart`, the `showcaseview` 4.0.1 package, `saveUserGuide()` and `hasViewedShowcase()` in storage, and four `mainMenu...Showcase...` strings in all six languages. Nothing in the app uses them.
+- Left over from it: `lib/shared/widgets/showcase.dart`, the `showcaseview` 4.0.1 package, `saveUserGuide()` and `hasViewedShowcase()` in storage, and four `mainMenu...Showcase...` strings in all six languages. Nothing in the app uses them.
 - The two `showcase-guide` stashes don't contain tour code. They are an old audio and test-screen refactor.
 
 ---

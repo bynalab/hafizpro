@@ -6,9 +6,9 @@ import 'package:hafiz_test/features/adhkar/presentation/screens/adhkar_home_page
 import 'package:hafiz_test/features/adhkar/presentation/widgets/adhkar_settings_sheet.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/routes/app_router.dart';
-import 'package:hafiz_test/util/app_colors.dart';
-import 'package:hafiz_test/util/theme_controller.dart';
-import 'package:hafiz_test/locator.dart';
+import 'package:hafiz_test/core/constants/app_colors.dart';
+import 'package:hafiz_test/theme/theme_controller.dart';
+import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';

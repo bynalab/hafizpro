@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:hafiz_test/features/takbeer/data/takbeer_audio_service.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
-import 'package:hafiz_test/util/constants.dart';
+import 'package:hafiz_test/core/constants/app_constants.dart';
 
 class AudioServices {
   AudioServices._internal();

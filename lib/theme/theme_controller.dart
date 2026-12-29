@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hafiz_test/locator.dart';
+import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 
 class ThemeController extends ChangeNotifier {

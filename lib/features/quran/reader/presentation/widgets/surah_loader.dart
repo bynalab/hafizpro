@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hafiz_test/widget/quran_loader.dart';
+import 'package:hafiz_test/shared/widgets/quran_loader.dart';
 
 class SurahLoader extends StatelessWidget {
   final String title;
