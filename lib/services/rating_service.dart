@@ -25,37 +25,52 @@ class RatingService {
 
   static IStorageService get _storage => getIt<IStorageService>();
 
-  /// Initialize the rating service and check if we should show rating dialog
-  static Future<bool> shouldShowRatingDialog() async {
-    // Don't show if user has already rated
-    if (_storage.getBool(_keyHasRated) == true) {
-      return false;
-    }
+  /// Shows the store's own rating card once someone has used the app enough.
+  ///
+  /// Don't show [RatingDialog] or ask anything first: Apple and Google don't
+  /// allow it. They also limit how often the card appears, and don't tell the
+  /// app whether it did.
+  static Future<void> requestReviewIfDue() async {
+    if (kIsWeb || !_isReviewDue) return;
 
-    // Don't show if we've exceeded max requests
+    try {
+      final review = InAppReview.instance;
+      if (!await review.isAvailable()) return;
+
+      await _recordRequest();
+      AnalyticsService.trackEvent('Review Requested');
+      await review.requestReview();
+    } catch (e) {
+      debugPrint('Error requesting a review: $e');
+    }
+  }
+
+  static bool get _isReviewDue {
+    if (_storage.getBool(_keyHasRated) == true) return false;
+
     final requestCount = _storage.getInt(_keyRatingRequestCount) ?? 0;
-    if (requestCount >= _maxRatingRequests) {
-      return false;
-    }
+    if (requestCount >= _maxRatingRequests) return false;
 
-    // Check if enough time has passed since last request
-    final lastRequest = _storage.getInt(_keyLastRatingRequest) ?? 0;
-    final now = DateTime.now().millisecondsSinceEpoch;
-    final daysSinceLastRequest = (now - lastRequest) / (1000 * 60 * 60 * 24);
+    final lastRequest = DateTime.fromMillisecondsSinceEpoch(
+      _storage.getInt(_keyLastRatingRequest) ?? 0,
+    );
+    final daysSinceRequest = DateTime.now().difference(lastRequest).inDays;
+    if (daysSinceRequest < _daysBetweenRequests) return false;
 
-    if (daysSinceLastRequest < _daysBetweenRequests) {
-      return false;
-    }
+    final daysSinceLaunch = _storage.getInt(_keyDaysSinceFirstLaunch) ?? 0;
+    if (daysSinceLaunch < _minDaysSinceLaunch) return false;
 
-    // Check engagement criteria
     final testSessions = _storage.getInt(_keyTestSessionsCompleted) ?? 0;
     final surahsListened = _storage.getInt(_keySurahsListened) ?? 0;
-    final daysSinceLaunch = _storage.getInt(_keyDaysSinceFirstLaunch) ?? 0;
+    return testSessions >= _minTestSessions ||
+        surahsListened >= _minSurahsListened;
+  }
 
-    // Show rating dialog if user meets engagement criteria
-    return (testSessions >= _minTestSessions ||
-            surahsListened >= _minSurahsListened) &&
-        daysSinceLaunch >= _minDaysSinceLaunch;
+  static Future<void> _recordRequest() async {
+    final requestCount = _storage.getInt(_keyRatingRequestCount) ?? 0;
+    await _storage.setInt(_keyRatingRequestCount, requestCount + 1);
+    await _storage.setInt(
+        _keyLastRatingRequest, DateTime.now().millisecondsSinceEpoch);
   }
 
   /// Track when user completes a test session
@@ -89,11 +104,7 @@ class RatingService {
 
   /// Show rating dialog
   static Future<void> showRatingDialog(BuildContext context) async {
-    // Update request count and timestamp
-    final requestCount = _storage.getInt(_keyRatingRequestCount) ?? 0;
-    await _storage.setInt(_keyRatingRequestCount, requestCount + 1);
-    await _storage.setInt(
-        _keyLastRatingRequest, DateTime.now().millisecondsSinceEpoch);
+    await _recordRequest();
 
     if (!context.mounted) return;
 

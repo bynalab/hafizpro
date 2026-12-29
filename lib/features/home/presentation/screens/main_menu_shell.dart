@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +8,7 @@ import 'package:hafiz_test/util/platform_config.dart';
 import 'package:hafiz_test/features/adhkar/presentation/screens/adhkar_home_page.dart';
 import 'package:hafiz_test/features/adhkar/presentation/widgets/adhkar_settings_sheet.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
+import 'package:hafiz_test/services/rating_service.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:hafiz_test/theme/theme_controller.dart';
@@ -25,7 +28,8 @@ class MainMenuShell extends StatefulWidget {
   State<StatefulWidget> createState() => _MainMenuShellState();
 }
 
-class _MainMenuShellState extends State<MainMenuShell> {
+class _MainMenuShellState extends State<MainMenuShell>
+    with AutoRouteAwareStateMixin<MainMenuShell> {
   final _themeController = getIt<ThemeController>();
 
   int _tabIndex = 0;
@@ -55,6 +59,10 @@ class _MainMenuShellState extends State<MainMenuShell> {
       });
     });
   }
+
+  /// Back on home is a good moment to ask: nothing is being read or tested.
+  @override
+  void didPopNext() => unawaited(RatingService.requestReviewIfDue());
 
   void _checkAndShowOfflineAudioPrompt() {
     if (kIsWeb) return;
