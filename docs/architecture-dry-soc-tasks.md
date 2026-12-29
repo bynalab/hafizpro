@@ -71,7 +71,6 @@ Left for later:
 - [ ] Links that open the phone app. Needs link settings in the Android and iOS projects and two files hosted on the website. Add an onboarding guard at the same time, so a link can't skip onboarding
 - [ ] The "Progress updated to Ayah 0" message: it shows the last verse read without gaps, which is 0 when reading starts partway through a surah
 - [ ] Hide Audio Downloads on web, where downloading can't work, and the "Offline Audio Available!" popup that advertises it
-- [ ] The speed button in both readers starts at "1.5x", but audio plays at 1x until you tap it: `_speed` is only sent to the player on tap
 
 Dialogs and bottom sheets stay on `Navigator`.
 

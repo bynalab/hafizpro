@@ -14,8 +14,6 @@ class BottomAudioControls extends ConsumerWidget {
   /// global player state.
   final bool isContextActive;
 
-  final double speed;
-  final Future<void> Function(double nextSpeed) onSpeedChanged;
   final Future<void> Function() onTogglePlayPause;
 
   /// Long-press on the loop button. Loads a chosen verse range and loops it.
@@ -26,8 +24,6 @@ class BottomAudioControls extends ConsumerWidget {
     required this.playingIndexListenable,
     required this.titleBuilder,
     required this.isContextActive,
-    required this.speed,
-    required this.onSpeedChanged,
     required this.onTogglePlayPause,
     this.onRepeatSelectedVerses,
   });
@@ -86,8 +82,6 @@ class BottomAudioControls extends ConsumerWidget {
       playingIndexListenable: playingIndexListenable,
       titleBuilder: titleBuilder,
       isContextActive: isContextActive,
-      speed: speed,
-      onSpeedChanged: onSpeedChanged,
       onTogglePlayPause: onTogglePlayPause,
       onRepeatSelectedVerses: onRepeatSelectedVerses,
     );
