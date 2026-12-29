@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
+import 'package:hafiz_test/model/juz.model.dart';
 
 /// Chooses ayahs for guess/recitation tests while avoiding surah edges when possible.
 ///
@@ -186,5 +187,23 @@ class TestRandomAyah {
     final pool = eligiblePool(ayahs, surahNumber: surahNumber);
     final range = random ?? Random();
     return pool[range.nextInt(pool.length)];
+  }
+
+  /// Picks a verse from [juz] without loading any text.
+  static (int surahNumber, int ayahNumber) pickFromJuz(
+    JuzModel juz, {
+    Random? random,
+  }) {
+    final ayahs = <Ayah>[];
+    for (final range in juz.surahRanges()) {
+      final surah = findSurahByNumber(range.surahNumber);
+      final lastAyah = range.endAyah ?? surah.numberOfAyahs;
+      for (var n = range.startAyah; n <= lastAyah; n++) {
+        ayahs.add(Ayah(numberInSurah: n, surah: surah));
+      }
+    }
+
+    final ayah = pick(ayahs, random: random);
+    return (ayah.surah!.number, ayah.numberInSurah);
   }
 }

@@ -15,6 +15,7 @@ import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/data/juz_list.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/core/di/locator.dart';
+import 'package:hafiz_test/features/quran/data/quran_repository.dart';
 import 'package:hafiz_test/features/bookmark/data/bookmark_repository.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/juz.model.dart';
@@ -28,7 +29,6 @@ import 'package:hafiz_test/shared/widgets/error.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_adjacent_reader_nav_bar.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/services/audio_center.dart';
-import 'package:hafiz_test/services/surah.services.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/mushaf_surah_layout.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_mushaf_panel.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_verse_focus_panel.dart';
@@ -61,7 +61,7 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
   ProviderSubscription<JuzReaderViewModel>? _viewModelSubscription;
   late final JuzReaderViewModel _viewModel;
   late final AudioCenter _audioCenter;
-  late final SurahServices _surahServices;
+  late final QuranRepository _quran;
   late final BookmarkRepository _bookmarks;
 
   JuzReaderViewModel get viewModel => _viewModel;
@@ -191,7 +191,7 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
       var globalAyahIndex = 0;
 
       for (final range in widget.juz.surahRanges()) {
-        final full = await _surahServices.getSurah(range.surahNumber);
+        final full = await _quran.getSurah(range.surahNumber);
         if (full.ayahs.isEmpty) continue;
 
         final endAyah = range.endAyah ?? full.numberOfAyahs;
@@ -303,7 +303,7 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
 
     _viewModel = ref.read(juzReaderViewModelProvider(widget.juz.number));
     _audioCenter = ref.read(audioCenterProvider);
-    _surahServices = ref.read(surahServicesProvider);
+    _quran = ref.read(quranRepositoryProvider);
     _bookmarks = ref.read(bookmarkRepositoryProvider);
 
     _viewModelSubscription = ref.listenManual(

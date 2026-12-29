@@ -12,6 +12,7 @@ import 'package:hafiz_test/features/adhkar/data/adhkar_service.dart';
 import 'package:hafiz_test/features/bookmark/presentation/screens/bookmarks_page.dart';
 import 'package:hafiz_test/data/juz_list.dart';
 import 'package:hafiz_test/data/surah_list.dart';
+import 'package:hafiz_test/features/quran/data/quran_repository.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/screens/juz_reader_screen.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/screens/quran_reader_screen.dart';
 import 'package:hafiz_test/features/quran/test/presentation/screens/test_by_juz.dart';
@@ -26,11 +27,9 @@ import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/routes/reader_navigation.dart';
 import 'package:hafiz_test/services/audio_download_service.dart';
 import 'package:hafiz_test/services/audio_services.dart';
-import 'package:hafiz_test/services/ayah.services.dart';
 import 'package:hafiz_test/services/notification_service.dart';
 import 'package:hafiz_test/services/recitation_verification_service.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
-import 'package:hafiz_test/services/surah.services.dart';
 import 'package:hafiz_test/services/surah_source.dart';
 import 'package:hafiz_test/services/tarteel_audio_resolver.dart';
 import 'package:hafiz_test/features/quran/test/presentation/screens/test_by_surah.dart';
@@ -42,9 +41,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../test_helper.dart';
 
-class MockSurahServices extends Mock implements SurahServices {}
-
-class MockAyahServices extends Mock implements AyahServices {}
+class MockQuranRepository extends Mock implements QuranRepository {}
 
 class MockNotificationService extends Mock implements NotificationService {}
 
@@ -56,7 +53,7 @@ class MockSurahSource extends Mock implements SurahSource {}
 
 void main() {
   late AudioPlayer audioPlayer;
-  late MockSurahServices surahServices;
+  late MockQuranRepository quran;
   late AppRouter router;
 
   setUp(() {
@@ -75,8 +72,8 @@ void main() {
     when(() => storage.checkAutoPlay()).thenReturn(false);
 
     // Readers stay on their loading state: these tests only cover navigation.
-    surahServices = MockSurahServices();
-    when(() => surahServices.getSurah(any()))
+    quran = MockQuranRepository();
+    when(() => quran.getSurah(any()))
         .thenAnswer((_) => Completer<Surah>().future);
 
     audioPlayer = AudioPlayer();
@@ -86,13 +83,8 @@ void main() {
         .thenAnswer((_) async {});
     when(() => audio.setLoopMode(LoopMode.off)).thenAnswer((_) async {});
 
-    getIt.registerSingleton<SurahServices>(surahServices);
     getIt.registerSingleton<ThemeController>(ThemeController());
 
-    final ayahServices = MockAyahServices();
-    when(() => ayahServices.getRandomAyahFromJuz(any()))
-        .thenAnswer((_) => Completer<Ayah>().future);
-    getIt.registerSingleton<AyahServices>(ayahServices);
     getIt.registerSingleton<RecitationVerificationService>(
       RecitationVerificationService(),
     );
@@ -114,6 +106,7 @@ void main() {
   Future<void> openHome(WidgetTester tester) async {
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [quranRepositoryProvider.overrideWithValue(quran)],
         child: MaterialApp.router(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -161,7 +154,7 @@ void main() {
       tester.widget<QuranView>(find.byType(QuranView)).surah.number,
       3,
     );
-    verify(() => surahServices.getSurah(3)).called(1);
+    verify(() => quran.getSurah(3)).called(1);
 
     await router.maybePop();
     await settle(tester);

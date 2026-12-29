@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hafiz_test/services/audio_download_service.dart';
 import 'package:hafiz_test/services/audio_services.dart';
-import 'package:hafiz_test/services/ayah.services.dart';
 import 'package:hafiz_test/services/notification_service.dart';
 import 'package:hafiz_test/services/quran_sources_factory.dart';
 import 'package:hafiz_test/services/surah_source.dart';
@@ -10,7 +9,6 @@ import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/services/storage/hive_storage_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hafiz_test/services/network.services.dart';
-import 'package:hafiz_test/services/surah.services.dart';
 import 'package:hafiz_test/services/quran_search_service.dart';
 import 'package:hafiz_test/services/recitation_verification_service.dart';
 
@@ -77,23 +75,6 @@ Future<void> setupLocator() async {
 
   getIt.registerSingleton<SurahSource>(sources.surahSource);
   getIt.registerSingleton<QuranSearchService>(sources.searchService);
-
-  getIt.registerSingleton<SurahServices>(
-    SurahServices(
-      networkServices: getIt<NetworkServices>(),
-      storageServices: getIt<IStorageService>(),
-      surahPicker: getIt<SurahPicker>(),
-      surahSource: getIt<SurahSource>(),
-      audioDownloadService: getIt<AudioDownloadService>(),
-    ),
-  );
-
-  getIt.registerSingleton<AyahServices>(
-    AyahServices(
-      networkServices: getIt<NetworkServices>(),
-      storageServices: getIt<IStorageService>(),
-    ),
-  );
 
   getIt.registerLazySingleton<RecitationVerificationService>(
     () => RecitationVerificationService(),

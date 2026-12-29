@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:hafiz_test/data/juz_list.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/extension/quran_extension.dart';
+import 'package:hafiz_test/features/quran/data/quran_repository.dart';
 import 'package:hafiz_test/model/juz.model.dart';
 import 'package:hafiz_test/model/playback_snapshot.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/services/audio_services.dart';
-import 'package:hafiz_test/services/surah.services.dart';
 import 'package:hafiz_test/util/app_messenger.dart';
 import 'package:hafiz_test/util/internet_checker.dart';
 import 'package:just_audio/just_audio.dart';
@@ -21,7 +21,7 @@ enum AudioPlayerUiState { hidden, collapsed, expanded }
 
 class AudioCenter extends ChangeNotifier {
   final AudioServices _audioServices;
-  final SurahServices _surahServices;
+  final QuranRepository _quran;
   StreamSubscription<PlayerState>? _playerStateSub;
   StreamSubscription<int?>? _indexSub;
   bool _isAutoAdvancing = false;
@@ -52,9 +52,7 @@ class AudioCenter extends ChangeNotifier {
     if (!_readingWasPlaylist) return false;
 
     final current = currentSurahNumber;
-    if (_isAutoAdvancing ||
-        current == null ||
-        current >= SurahServices.totalSurahs) {
+    if (_isAutoAdvancing || current == null || current >= surahList.length) {
       return false;
     }
 
@@ -223,7 +221,7 @@ class AudioCenter extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final fullSurah = await _surahServices.getSurah(snapshot.surahNumber);
+      final fullSurah = await _quran.getSurah(snapshot.surahNumber);
       if (fullSurah.ayahs.isEmpty) return;
 
       currentSurahName = fullSurah.englishName;
@@ -268,9 +266,9 @@ class AudioCenter extends ChangeNotifier {
 
   AudioCenter({
     required AudioServices audioServices,
-    required SurahServices surahServices,
+    required QuranRepository quran,
   })  : _audioServices = audioServices,
-        _surahServices = surahServices {
+        _quran = quran {
     _playerStateSub =
         _audioServices.audioPlayer.playerStateStream.listen((state) {
       if (_playbackOwner == PlaybackOwner.test) return;
@@ -323,7 +321,7 @@ class AudioCenter extends ChangeNotifier {
   Future<void> playRepeatingAyahs(Surah surah, int start, int end) async {
     if (isLoading) return;
 
-    final full = await _surahServices.getSurah(surah.number, forPlayback: true);
+    final full = await _quran.getSurah(surah.number, forPlayback: true);
     if (full.ayahs.isEmpty || full.isSurahLevelAudio) return;
 
     final from = start.clamp(0, full.ayahs.length - 1);
@@ -440,7 +438,7 @@ class AudioCenter extends ChangeNotifier {
     if (cached != null) return cached;
 
     try {
-      final surah1 = await _surahServices.getSurah(1);
+      final surah1 = await _quran.getSurah(1);
       if (surah1.ayahs.isEmpty) return null;
       if (surah1.isSurahLevelAudio) return null;
 
@@ -540,8 +538,7 @@ class AudioCenter extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final fullSurah =
-          await _surahServices.getSurah(surah.number, forPlayback: true);
+      final fullSurah = await _quran.getSurah(surah.number, forPlayback: true);
       if (fullSurah.ayahs.isEmpty) return;
 
       currentSurahName = fullSurah.englishName;
@@ -677,7 +674,7 @@ class AudioCenter extends ChangeNotifier {
 
       for (final range in juz.surahRanges()) {
         final full =
-            await _surahServices.getSurah(range.surahNumber, forPlayback: true);
+            await _quran.getSurah(range.surahNumber, forPlayback: true);
         if (full.ayahs.isEmpty) continue;
 
         final endAyah = range.endAyah ?? full.numberOfAyahs;
