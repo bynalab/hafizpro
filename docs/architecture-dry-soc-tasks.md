@@ -83,9 +83,9 @@ Use `git mv`, one feature per PR. Combine with step 2 when it's the same feature
 - [x] Bookmarks → `features/bookmark/` ([#77](https://github.com/bynalab/hafizpro/pull/77))
 - [x] Settings → `features/settings/` (#77)
 - [x] Adhkar → `features/adhkar/` (#77)
-- [x] Home and dashboard → `features/home/` (branch `feature/home-folder`). `main_menu/widgets.dart` is split into one file per widget: shared ones in `lib/shared/widgets/`, colors in `lib/core/constants/dashboard_palette.dart`
-- [x] Takbeer, downloads and ayah finder → their own feature folders (same branch)
-- [ ] Turn the `_build...()` methods in `takbeer_screen.dart` and `download_manager_screen.dart` into widgets
+- [x] Home and dashboard → `features/home/` ([#78](https://github.com/bynalab/hafizpro/pull/78)). `main_menu/widgets.dart` is split into one file per widget: shared ones in `lib/shared/widgets/`, colors in `lib/core/constants/dashboard_palette.dart`
+- [x] Takbeer, downloads and ayah finder → their own feature folders (#78)
+- [x] Turned the `_build...()` methods in `takbeer_screen.dart` and `download_manager_screen.dart` into widgets
 - [ ] Other Quran code → `features/quran/`, including `quran_viewmodel.dart` into `reader/`
 
 While moving the Quran code, also turn the `_build...()` methods in `bottom_audio_controls.dart` into widgets (style guide rule).
