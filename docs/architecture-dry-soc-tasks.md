@@ -17,13 +17,14 @@ Aligning the codebase with [code-style-guide.md](../code-style-guide.md) in smal
 
 ## 1. Now: ship the current branch
 
-Do these in order. Nothing new starts until this is merged.
+Do these in order. Step 2 work can start on branches stacked on this one.
 
 - [ ] **Device QA** (checklist below)
 - [x] **Format the code** so the CI format check passes
 - [x] **Fix the style guides** so they describe `auto_route`
 - [ ] **Decide the reading-progress rule.** Smart mode saves a session with 3+ new verses, or once 60% of the surah is read. Should 1–2 verses also count? (`lib/quran/reading_progress_controller.dart`)
-- [ ] **Commit, open a PR, merge with CI green**
+- [x] **Commit and open a PR into `dev`:** [#71](https://github.com/bynalab/hafizpro/pull/71)
+- [ ] **Merge into `dev`** after device QA. GitHub CI is blocked by account billing, so run `dart format .`, `flutter analyze` and `flutter test` locally until that's fixed
 
 ### Device QA
 
@@ -51,9 +52,9 @@ Reader:
 
 ## 2. Next: routes for the remaining screens
 
-Readers, splash, onboarding and home use auto_route. These screens still open with `Navigator` + `MaterialPageRoute`. One group per PR:
+Readers, splash, onboarding, home and bookmarks use auto_route. The unticked screens still open with `Navigator` + `MaterialPageRoute`. One group per PR:
 
-- [ ] **Bookmarks**
+- [x] **Bookmarks** (branch `feature/bookmarks-route`, stacked on the step 1 PR). The dashboard now refreshes when you come back from an auto_route screen
 - [ ] **Tests:** test by surah, test by juz, surah list, juz list, ayah finder
 - [ ] **Settings and downloads**, including the links in `lib/util/app_messenger.dart`
 - [ ] **Adhkar:** list and detail

@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -75,7 +76,9 @@ class QuranHafiz extends StatefulWidget {
 
 class _QuranHafizState extends State<QuranHafiz> with WidgetsBindingObserver {
   late final ThemeController _themeController;
-  late final RouterConfig<Object> _routerConfig = appRouter.config();
+  late final RouterConfig<Object> _routerConfig = appRouter.config(
+    navigatorObservers: () => [AutoRouteObserver()],
+  );
   bool _sessionEnded = false;
 
   ThemeMode get _themeMode {

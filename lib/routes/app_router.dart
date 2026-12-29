@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
+import 'package:hafiz_test/bookmark/bookmarks_page.dart';
 import 'package:hafiz_test/main_menu.dart';
 import 'package:hafiz_test/onboarding_screen.dart';
 import 'package:hafiz_test/routes/pages/juz_reader_page.dart';
@@ -34,6 +35,7 @@ class AppRouter extends RootStackRouter {
           transitionsBuilder: TransitionsBuilders.fadeIn,
           duration: const Duration(milliseconds: 900),
         ),
+        AutoRoute(page: BookmarksRoute.page, path: '/bookmarks'),
         // Key by path so replacing surah 2 with 3 builds a new page instead of
         // updating the old one in place with its cached view model.
         AutoRoute(
