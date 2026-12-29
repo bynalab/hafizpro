@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hafiz_test/util/platform_config.dart';
@@ -56,6 +57,8 @@ class _MainMenuShellState extends State<MainMenuShell> {
   }
 
   void _checkAndShowOfflineAudioPrompt() {
+    if (kIsWeb) return;
+
     final storage = getIt<IStorageService>();
     final hasSeen = storage.getBool('has_seen_offline_audio_prompt') ?? false;
     if (!hasSeen) {

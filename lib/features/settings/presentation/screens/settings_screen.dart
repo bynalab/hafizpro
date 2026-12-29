@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hafiz_test/providers/audio_providers.dart';
@@ -386,20 +387,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     },
                   ),
                   const SizedBox(height: 10),
-                  SettingsTile(
-                    leading:
-                        const LeadingCircle(Icons.download_for_offline_rounded),
-                    title: context.l10n.audioDownloadsTitle,
-                    subtitle: context.l10n.audioDownloadsSubtitle,
-                    trailing: Icon(
-                      Icons.chevron_right_rounded,
-                      color: isDark ? Colors.white : const Color(0xFF111827),
+                  if (!kIsWeb) ...[
+                    SettingsTile(
+                      leading: const LeadingCircle(
+                          Icons.download_for_offline_rounded),
+                      title: context.l10n.audioDownloadsTitle,
+                      subtitle: context.l10n.audioDownloadsSubtitle,
+                      trailing: Icon(
+                        Icons.chevron_right_rounded,
+                        color: isDark ? Colors.white : const Color(0xFF111827),
+                      ),
+                      onTap: () {
+                        context.pushRoute(const DownloadManagerRoute());
+                      },
                     ),
-                    onTap: () {
-                      context.pushRoute(const DownloadManagerRoute());
-                    },
-                  ),
-                  const SizedBox(height: 10),
+                    const SizedBox(height: 10),
+                  ],
                   SettingsTile(
                     leading: const LeadingCircle(Icons.language_rounded),
                     title: context.l10n.language,

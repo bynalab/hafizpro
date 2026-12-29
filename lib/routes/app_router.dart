@@ -54,7 +54,11 @@ class AppRouter extends RootStackRouter {
         AutoRoute(page: TestByJuzRoute.page, path: '/test/juz/:juzNumber'),
         AutoRoute(page: AyahFinderRoute.page, path: '/ayah-finder'),
         AutoRoute(page: SettingsRoute.page, path: '/settings'),
-        AutoRoute(page: DownloadManagerRoute.page, path: '/downloads'),
+        // Browsers can't save audio, so the web app has no downloads page.
+        if (kIsWeb)
+          RedirectRoute(path: '/downloads', redirectTo: '/')
+        else
+          AutoRoute(page: DownloadManagerRoute.page, path: '/downloads'),
         AutoRoute(page: AdhkarListRoute.page, path: '/adhkar/:adhkarId'),
         AutoRoute(
           page: AdhkarDetailRoute.page,
