@@ -5,9 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/features/quran/data/quran_repository.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/quran_viewmodel.dart';
 import 'package:hafiz_test/features/quran/reader/providers/reader_service_providers.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/providers/audio_providers.dart';
+import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/services/audio_services.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:just_audio/just_audio.dart';
@@ -25,13 +27,15 @@ void main() {
     registerFallbackValue(Duration.zero);
   });
 
-  setUp(setupTestStorage);
-  tearDown(GetIt.instance.reset);
+  late IStorageService storage;
+  late StreamController<PlayerState> states;
+  late QuranViewModel reader;
+  late AudioCenter audioCenter;
 
-  test('repeating a few verses does not mark the ones before as read',
-      () async {
-    final storage = await openTestStorage();
-    final states = StreamController<PlayerState>.broadcast();
+  setUp(() async {
+    await setupTestStorage();
+    storage = await openTestStorage();
+    states = StreamController<PlayerState>.broadcast();
     addTearDown(states.close);
 
     final player = MockAudioPlayer();
@@ -68,18 +72,36 @@ void main() {
       overrides: [quranRepositoryProvider.overrideWithValue(quran)],
     );
     addTearDown(container.dispose);
-    final reader =
+    reader =
         container.listen(quranReaderViewModelProvider(2), (_, __) {}).read();
+    audioCenter = container.read(audioCenterProvider);
     await reader.initialize(2);
     reader.initiateListeners();
+  });
 
-    await container
-        .read(audioCenterProvider)
-        .playRepeatingAyahs(reader.surah!, 99, 101);
-    reader.playingIndexNotifier.value = 101;
+  tearDown(GetIt.instance.reset);
+
+  Future<void> finishPlaying() async {
     states.add(PlayerState(false, ProcessingState.completed));
     await Future<void>.delayed(const Duration(milliseconds: 50));
+  }
+
+  test('a surah that plays to its end counts as listened, and the next starts',
+      () async {
+    await audioCenter.toggleSurah(reader.surah!);
+    await finishPlaying();
+
+    expect(storage.getInt('surahs_listened'), 1);
+    expect(audioCenter.currentSurahNumber, 3);
+  });
+
+  test('repeating a few verses marks nothing and is not a finished surah',
+      () async {
+    await audioCenter.playRepeatingAyahs(reader.surah!, 99, 101);
+    reader.playingIndexNotifier.value = 101;
+    await finishPlaying();
 
     expect(storage.getSurahReadCount(2), 0);
+    expect(storage.getInt('surahs_listened'), isNull);
   });
 }

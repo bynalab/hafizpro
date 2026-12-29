@@ -9,7 +9,9 @@ import 'package:hafiz_test/features/quran/data/quran_repository.dart';
 import 'package:hafiz_test/model/juz.model.dart';
 import 'package:hafiz_test/model/playback_snapshot.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
+import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/audio_services.dart';
+import 'package:hafiz_test/services/rating_service.dart';
 import 'package:hafiz_test/util/app_messenger.dart';
 import 'package:hafiz_test/util/internet_checker.dart';
 import 'package:just_audio/just_audio.dart';
@@ -96,8 +98,22 @@ class AudioCenter extends ChangeNotifier {
     final rangeEnd = _repeatRangeLastAyah;
     _repeatRangeLastAyah = null;
     if (rangeEnd != null && _continueSurahAfterRepeatRange(rangeEnd)) return;
+    if (rangeEnd == null) _trackFinishedSurah();
     if (_tryAutoAdvanceToNextSurah()) return;
     _resetPlaybackSession();
+  }
+
+  void _trackFinishedSurah() {
+    final name = currentSurahName;
+    if (_playbackOwner != PlaybackOwner.reading) return;
+    if (!_readingWasPlaylist || name == null) return;
+
+    AnalyticsService.trackAudioComplete(
+      name,
+      surahName: name,
+      wasPlaylist: true,
+    );
+    unawaited(RatingService.trackSurahListened());
   }
 
   /// A repeat range is a short playlist. When it finishes with looping off,

@@ -259,6 +259,16 @@ class SharedPrefsStorageService implements IStorageService {
   }
 
   @override
+  Set<int> getReadAyahs(int surahNumber) {
+    final progress = _loadProgress();
+    final (first, last) = _getSurahRange(surahNumber);
+    return {
+      for (var n = first; n <= last; n++)
+        if (progress.isRead(n)) n - first + 1,
+    };
+  }
+
+  @override
   bool isAyahCompleted(int surahNumber, int ayahNumber) {
     final globalIndex = _getGlobalIndex(surahNumber, ayahNumber);
     return _loadProgress().isRead(globalIndex + 1);

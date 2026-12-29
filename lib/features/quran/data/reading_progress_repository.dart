@@ -36,6 +36,9 @@ class ReadingProgressRepository {
   bool isRead(int surahNumber, int ayahNumber) =>
       _storage.isAyahCompleted(surahNumber, ayahNumber);
 
+  /// Every read verse of a surah.
+  Set<int> readAyahs(int surahNumber) => _storage.getReadAyahs(surahNumber);
+
   Future<void> markRead(int surahNumber, Set<int> ayahNumbers) =>
       _storage.markSpecificAyahsAsRead(surahNumber, ayahNumbers);
 
