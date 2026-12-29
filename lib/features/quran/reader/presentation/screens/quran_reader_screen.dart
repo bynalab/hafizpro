@@ -127,7 +127,6 @@ class _QuranViewState extends ConsumerState<QuranView> {
 
         _progressController = ReadingProgressController(
           surahNumber: widget.surah.number,
-          totalVerses: widget.surah.numberOfAyahs,
           storageService: _storage,
           onProgressSaved: _onProgressSaved,
           trackingMode: _trackingMode,

@@ -22,7 +22,7 @@ Do these in order. Step 2 work can start on branches stacked on this one.
 - [ ] **Device QA** (checklist below)
 - [x] **Format the code** so the CI format check passes
 - [x] **Fix the style guides** so they describe `auto_route`
-- [ ] **Decide the reading-progress rule.** Smart mode saves a session with 3+ new verses, or once 60% of the surah is read. Should 1–2 verses also count? (`lib/quran/reading_progress_controller.dart`)
+- [x] **Reading-progress rule:** in smart mode, sessions of 1–2 verses count. A verse needs 1.5 seconds on screen, and the session needs 2 verses or 5 seconds
 - [x] **Commit and open a PR into `dev`:** [#71](https://github.com/bynalab/hafizpro/pull/71)
 - [ ] **Merge into `dev`** after device QA. GitHub CI is blocked by account billing, so run `dart format .`, `flutter analyze` and `flutter test` locally until that's fixed
 
