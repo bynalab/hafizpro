@@ -147,9 +147,7 @@ class QuranAyahList extends ConsumerWidget {
                   : (isEven ? AppColors.gray500 : AppColors.gray50),
               showPlayButton: showPlayButton,
               onPlayPressed: (_) => onControlPressed(ayahIndex),
-              onMarkAsRead: (idx) {
-                readingProgressController?.markAsReadUpTo(idx);
-              },
+              onMarkAsRead: readingProgressController?.markAsReadUpTo,
               isBookmarked: bookmarks.isBookmarked(surah, ayah),
               onBookmark: (_) async {
                 await bookmarks.toggle(

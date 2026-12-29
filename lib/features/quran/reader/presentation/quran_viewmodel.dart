@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:hafiz_test/features/quran/data/quran_repository.dart';
-import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/services/rating_service.dart';
@@ -13,7 +12,6 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 class QuranViewModel {
   final AudioCenter audioCenter;
   final QuranRepository quran;
-  final ReadingProgressRepository progress;
 
   final itemScrollController = ItemScrollController();
   final itemPositionsListener = ItemPositionsListener.create();
@@ -21,7 +19,6 @@ class QuranViewModel {
   QuranViewModel({
     required this.audioCenter,
     required this.quran,
-    required this.progress,
   });
 
   Surah? surah;
@@ -132,15 +129,6 @@ class QuranViewModel {
 
         // Track surah listening completion for rating system
         RatingService.trackSurahListened();
-
-        // Mark current ayah as read in playlist
-        final idx = playingIndexNotifier.value;
-        if (idx != null && surah != null) {
-          progress.markReadUpTo(
-            surah!.number,
-            surah!.ayahs[idx].numberInSurah,
-          );
-        }
       }
     });
 

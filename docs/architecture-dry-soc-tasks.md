@@ -67,14 +67,14 @@ Every screen now opens with auto_route:
 - [x] **Fixed: surahs didn't load on web**, because the download check needs a folder browsers don't have (#76). Reaches the live web app with the next production release
 - [x] **Faster web loading** ([#89](https://github.com/bynalab/hafizpro/pull/89)). The app opens right away and the ayah finder's text downloads in the background. Juz readers download eight surahs at a time: juz 30 went from about 26 to 6 seconds in a local test. Each surah's Arabic text is downloaded once and shared by the readers and the finder
 - [x] **No audio downloads on web** ([#90](https://github.com/bynalab/hafizpro/pull/90)), because browsers can't save the files. The Settings row and the "Offline Audio Available!" popup are hidden, `/downloads` goes home, and the no-internet sheet no longer suggests downloading. Phones are unchanged
+- [x] **Reading progress fixes** ([#91](https://github.com/bynalab/hafizpro/pull/91)). The message names the furthest verse read instead of "Ayah 0". Resetting progress also clears resume banners. The "mark as read" button is hidden in juz readers, where reading isn't tracked. Repeating a few verses no longer marks everything before them as read
 
 Left for later:
 
 - [ ] Links that open the phone app. Needs link settings in the Android and iOS projects and two files hosted on the website. Add an onboarding guard at the same time, so a link can't skip onboarding
-- [ ] The "Progress updated to Ayah 0" message: it shows the last verse read without gaps, which is 0 when reading starts partway through a surah
-- [ ] When a surah's audio plays to the end, every verse up to the last one played is marked as read, even with progress tracking off or when playback started partway through
-- [ ] The "mark as read" button shows on verses in the juz reader but does nothing, because juz reading isn't tracked. Hide it or make it work
-- [ ] Resetting progress in reading insights doesn't remove a surah's resume banner
+- [ ] After reading partway through a surah, verses near its start aren't saved when read later. `ReadingProgressController` treats the number of verses read as the last verse read, so after reading 50 to 55 it skips verses 1 to 6
+- [ ] A surah that plays to its end isn't counted for the rating prompt or in analytics. `AudioCenter` moves on to the next surah before the reader sees that this one finished
+- [ ] Undo on the progress message does nothing for progress that was saved automatically. It only undoes the "mark as read" button
 
 Dialogs and bottom sheets stay on `Navigator`.
 

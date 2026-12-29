@@ -33,7 +33,7 @@ void main() {
     final progress = await openRepository();
 
     await progress.markRead(2, {1, 5});
-    await progress.markReadUpTo(1, 7);
+    await progress.markRead(1, {1, 2, 3, 4, 5, 6, 7});
 
     expect(progress.isRead(2, 5), isTrue);
     expect(progress.isRead(2, 4), isFalse);
@@ -73,15 +73,21 @@ void main() {
   test('resetting a surah keeps the others, resetting all clears them',
       () async {
     final progress = await openRepository();
-    await progress.markReadUpTo(1, 7);
+    await progress.markRead(1, {1, 2, 3, 4, 5, 6, 7});
     await progress.markRead(2, {1});
+    await progress.setResumeAyah(1, 3);
+    await progress.setResumeAyah(2, 12);
 
     await progress.resetSurah(1);
     expect(progress.readCount(1), 0);
     expect(progress.lastUpdated(1), isNull);
+    expect(progress.resumeAyah(1), isNull);
     expect(progress.readCount(2), 1);
+    expect(progress.resumeAyah(2), 12);
 
     await progress.resetAll();
     expect(progress.totalRead, 0);
+    expect(progress.lastUpdated(2), isNull);
+    expect(progress.resumeAyah(2), isNull);
   });
 }
