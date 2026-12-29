@@ -25,6 +25,7 @@ class _AyahFinderPageState extends State<AyahFinderPage>
   final _sttService = getIt<RecitationVerificationService>();
 
   bool _isListening = false;
+  bool _isLoadingText = true;
   String _recognizedText = '';
   List<QuranSearchResult> _results = [];
   late AnimationController _rippleController;
@@ -40,6 +41,17 @@ class _AyahFinderPageState extends State<AyahFinderPage>
       vsync: this,
       duration: const Duration(milliseconds: 2400),
     );
+    _loadText();
+  }
+
+  /// On web the text may still be downloading. Searches again once it's ready.
+  Future<void> _loadText() async {
+    await _searchService.init();
+    if (!mounted) return;
+    setState(() {
+      _isLoadingText = false;
+      _results = _searchService.search(_recognizedText);
+    });
   }
 
   @override
@@ -222,12 +234,14 @@ class _AyahFinderPageState extends State<AyahFinderPage>
           if (_results.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
-              child: _FinderEmptyState(
-                message: _recognizedText.isEmpty
-                    ? context.l10n.ayahFinderMatchesPlaceholder
-                    : context.l10n.ayahFinderNoMatchesYet,
-                isDark: isDark,
-              ),
+              child: _isLoadingText && _recognizedText.isNotEmpty
+                  ? const Center(child: CircularProgressIndicator())
+                  : _FinderEmptyState(
+                      message: _recognizedText.isEmpty
+                          ? context.l10n.ayahFinderMatchesPlaceholder
+                          : context.l10n.ayahFinderNoMatchesYet,
+                      isDark: isDark,
+                    ),
             )
           else
             SliverPadding(

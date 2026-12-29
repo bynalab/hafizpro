@@ -190,8 +190,13 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
 
       var globalAyahIndex = 0;
 
-      for (final range in widget.juz.surahRanges()) {
-        final full = await _quran.getSurah(range.surahNumber);
+      final ranges = widget.juz.surahRanges();
+      final surahs =
+          await _quran.getSurahs([for (final r in ranges) r.surahNumber]);
+      if (!mounted) return;
+
+      for (final (index, range) in ranges.indexed) {
+        final full = surahs[index];
         if (full.ayahs.isEmpty) continue;
 
         final endAyah = range.endAyah ?? full.numberOfAyahs;
@@ -289,6 +294,7 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
         _setPlayingIndexAndScroll(idx, animated: false);
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
         _hasError = true;

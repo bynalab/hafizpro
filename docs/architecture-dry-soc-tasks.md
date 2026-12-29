@@ -65,6 +65,7 @@ Every screen now opens with auto_route:
 
 - [x] **One way to open a surah or verse** ([#76](https://github.com/bynalab/hafizpro/pull/76)). Everything uses `reader_navigation.dart`, bookmarks open with `pushBookmark`, and web links carry the verse: `/surah/2?ayah=5`, `/juz/30?surah=114&ayah=2`. Back from a web link goes home
 - [x] **Fixed: surahs didn't load on web**, because the download check needs a folder browsers don't have (#76). Reaches the live web app with the next production release
+- [x] **Faster web loading** ([#89](https://github.com/bynalab/hafizpro/pull/89)). The app opens right away and the ayah finder's text downloads in the background. Juz readers download eight surahs at a time: juz 30 went from about 26 to 6 seconds in a local test. Each surah's Arabic text is downloaded once and shared by the readers and the finder
 
 Left for later:
 
@@ -73,8 +74,6 @@ Left for later:
 - [ ] When a surah's audio plays to the end, every verse up to the last one played is marked as read, even with progress tracking off or when playback started partway through
 - [ ] The "mark as read" button shows on verses in the juz reader but does nothing, because juz reading isn't tracked. Hide it or make it work
 - [ ] Resetting progress in reading insights doesn't remove a surah's resume banner
-- [ ] The web app stays blank until it has downloaded all 114 surahs for the ayah finder (about 14 seconds in a local test). `quran_sources_factory_web.dart` waits for the search index before the app starts
-- [ ] Juz readers on web download their surahs one after another. Juz 30 has 37 and took 26 seconds
 - [ ] Hide Audio Downloads on web, where downloading can't work, and the "Offline Audio Available!" popup that advertises it
 
 Dialogs and bottom sheets stay on `Navigator`.

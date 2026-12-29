@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hafiz_test/core/di/locator.dart';
@@ -35,6 +36,14 @@ class QuranRepository {
     required this.surahSource,
     required this.audioDownloadService,
   });
+
+  static const int _concurrentSurahs = 8;
+
+  /// Loads several surahs at once, in the order given.
+  Future<List<Surah>> getSurahs(List<int> surahNumbers) async => [
+        for (final batch in surahNumbers.slices(_concurrentSurahs))
+          ...await Future.wait(batch.map(getSurah)),
+      ];
 
   /// Retrieves the processed Surah database structure, resolving local audio sources
   /// and, optionally, remote streaming mirrors.
