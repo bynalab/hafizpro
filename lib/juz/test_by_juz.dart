@@ -16,7 +16,7 @@ import 'package:hafiz_test/services/ayah.services.dart';
 import 'package:hafiz_test/services/surah.services.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
-import 'package:hafiz_test/settings/sheets/reciter_picker_sheet.dart';
+import 'package:hafiz_test/features/settings/presentation/widgets/reciter_picker_sheet.dart';
 import 'package:hafiz_test/test_screen.dart';
 import 'package:hafiz_test/quran/widgets/error.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';

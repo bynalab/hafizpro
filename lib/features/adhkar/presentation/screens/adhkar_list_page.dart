@@ -2,7 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/widget/star_burst_icon.dart';
-import 'package:hafiz_test/adhkar/adhkar_service.dart';
+import 'package:hafiz_test/features/adhkar/data/adhkar_service.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 
 @RoutePage()
