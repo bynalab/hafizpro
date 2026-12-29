@@ -55,7 +55,6 @@ class _QuranViewState extends ConsumerState<QuranView> {
 
   final _storage = getIt<IStorageService>();
 
-  double _speed = 1.5;
   bool _isAutoSwitching = false;
   ReadingProgressController? _progressController;
   int? _resumeAyah;
@@ -698,16 +697,10 @@ class _QuranViewState extends ConsumerState<QuranView> {
                   ? false
                   : viewModel.audioCenter
                       .isCurrentSurah(viewModel.surah!.number),
-              speed: _speed,
               onRepeatSelectedVerses:
                   viewModel.surah == null || viewModel.surah!.isSurahLevelAudio
                       ? null
                       : () => _repeatSelectedVerses(context),
-              onSpeedChanged: (nextSpeed) async {
-                _speed = nextSpeed;
-                await viewModel.audioPlayer.setSpeed(_speed);
-                setState(() {});
-              },
               onTogglePlayPause: viewModel.togglePlayPause,
             ),
           ],

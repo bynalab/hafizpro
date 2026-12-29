@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/audio_loop_button.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/audio_play_pause_button.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/audio_progress_slider.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/audio_speed_button.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:just_audio/just_audio.dart';
@@ -16,8 +17,6 @@ class AudioBarExpanded extends StatelessWidget {
     required this.playingIndexListenable,
     required this.titleBuilder,
     required this.isContextActive,
-    required this.speed,
-    required this.onSpeedChanged,
     required this.onTogglePlayPause,
     required this.onRepeatSelectedVerses,
   });
@@ -26,8 +25,6 @@ class AudioBarExpanded extends StatelessWidget {
   final ValueListenable<int?> playingIndexListenable;
   final String Function(int? index) titleBuilder;
   final bool isContextActive;
-  final double speed;
-  final Future<void> Function(double nextSpeed) onSpeedChanged;
   final Future<void> Function() onTogglePlayPause;
   final Future<void> Function()? onRepeatSelectedVerses;
 
@@ -112,8 +109,6 @@ class AudioBarExpanded extends StatelessWidget {
                           onBar: onBar,
                           mutedOnBar: mutedOnBar,
                           isDark: isDark,
-                          speed: speed,
-                          onSpeedChanged: onSpeedChanged,
                           onTogglePlayPause: onTogglePlayPause,
                           onRepeatSelectedVerses: onRepeatSelectedVerses,
                         ),
@@ -137,8 +132,6 @@ class _MainControls extends StatelessWidget {
     required this.onBar,
     required this.mutedOnBar,
     required this.isDark,
-    required this.speed,
-    required this.onSpeedChanged,
     required this.onTogglePlayPause,
     required this.onRepeatSelectedVerses,
   });
@@ -148,8 +141,6 @@ class _MainControls extends StatelessWidget {
   final Color onBar;
   final Color mutedOnBar;
   final bool isDark;
-  final double speed;
-  final Future<void> Function(double nextSpeed) onSpeedChanged;
   final Future<void> Function() onTogglePlayPause;
   final Future<void> Function()? onRepeatSelectedVerses;
 
@@ -167,20 +158,7 @@ class _MainControls extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              GestureDetector(
-                onTap: () async {
-                  final nextSpeed = speed == 2.0 ? 1.0 : speed + 0.5;
-                  await onSpeedChanged(nextSpeed);
-                },
-                child: Text(
-                  '${speed.toStringAsFixed(1)}x',
-                  style: GoogleFonts.cairo(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: onBar,
-                  ),
-                ),
-              ),
+              AudioSpeedButton(audioPlayer: audioPlayer, color: onBar),
               IconButton(
                 onPressed: hasPrevious ? audioPlayer.seekToPrevious : null,
                 padding: EdgeInsets.zero,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -16,6 +18,7 @@ void main() {
   late MockAudioCenter center;
   late MockAudioPlayer player;
   late ValueNotifier<int?> playingIndex;
+  late StreamController<double> speeds;
 
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
@@ -24,6 +27,8 @@ void main() {
     player = MockAudioPlayer();
     playingIndex = ValueNotifier(null);
     addTearDown(playingIndex.dispose);
+    speeds = StreamController.broadcast();
+    addTearDown(speeds.close);
 
     when(() => center.audioPlayer).thenReturn(player);
     when(() => center.isLoading).thenReturn(false);
@@ -40,6 +45,11 @@ void main() {
     when(() => player.hasPrevious).thenReturn(false);
     when(() => player.hasNext).thenReturn(true);
     when(() => player.seekToNext()).thenAnswer((_) async {});
+    when(() => player.speed).thenReturn(1);
+    when(() => player.speedStream).thenAnswer((_) => speeds.stream);
+    when(() => player.setSpeed(any())).thenAnswer((call) async {
+      speeds.add(call.positionalArguments.first as double);
+    });
   });
 
   Future<void> pumpBar(WidgetTester tester, Widget bar) async {
@@ -55,8 +65,6 @@ void main() {
 
   AudioBarExpanded expandedBar({
     bool isContextActive = true,
-    double speed = 1,
-    ValueChanged<double>? onSpeed,
     VoidCallback? onToggle,
   }) {
     return AudioBarExpanded(
@@ -64,8 +72,6 @@ void main() {
       playingIndexListenable: playingIndex,
       titleBuilder: (index) => 'Verse ${index ?? '-'}',
       isContextActive: isContextActive,
-      speed: speed,
-      onSpeedChanged: (next) async => onSpeed?.call(next),
       onTogglePlayPause: () async => onToggle?.call(),
       onRepeatSelectedVerses: null,
     );
@@ -73,29 +79,31 @@ void main() {
 
   testWidgets('expanded bar plays, skips and changes speed', (tester) async {
     var toggles = 0;
-    final speeds = <double>[];
-    await pumpBar(
-      tester,
-      expandedBar(onToggle: () => toggles++, onSpeed: speeds.add),
-    );
+    await pumpBar(tester, expandedBar(onToggle: () => toggles++));
 
     await tester.tap(find.byIcon(Icons.pause));
     await tester.tap(find.text('1.0x'));
     await tester.tap(find.byType(IconButton).at(2));
 
     expect(toggles, 1);
-    expect(speeds, [1.5]);
+    verify(() => player.setSpeed(1.5)).called(1);
     verify(() => player.seekToNext()).called(1);
+    await tester.pump();
+    expect(find.text('1.5x'), findsOneWidget);
   });
 
-  testWidgets('speed goes back to 1x after 2x', (tester) async {
-    final speeds = <double>[];
-    await pumpBar(tester, expandedBar(speed: 2, onSpeed: speeds.add));
+  // 2.5x can only come from the test screen, which shares the player.
+  for (final (speed, label) in [(2.0, '2.0x'), (2.5, '2.5x')]) {
+    testWidgets('opens at the player speed $label, then goes back to 1x',
+        (tester) async {
+      when(() => player.speed).thenReturn(speed);
+      await pumpBar(tester, expandedBar());
 
-    await tester.tap(find.text('2.0x'));
+      await tester.tap(find.text(label));
 
-    expect(speeds, [1.0]);
-  });
+      verify(() => player.setSpeed(1)).called(1);
+    });
+  }
 
   testWidgets('expanded bar ignores audio from another surah', (tester) async {
     await pumpBar(tester, expandedBar(isContextActive: false));

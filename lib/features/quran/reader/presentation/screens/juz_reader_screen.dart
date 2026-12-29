@@ -70,8 +70,6 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
   bool _hasError = false;
   String _error = '';
 
-  double _speed = 1.5;
-
   final _layout = ReaderAlternateLayoutCoordinator();
 
   List<_JuzEntry> _entries = const [];
@@ -687,12 +685,6 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
             playingIndexListenable: viewModel.playingIndexNotifier,
             titleBuilder: _titleForGlobalIndex,
             isContextActive: _audioCenter.isCurrentJuz(widget.juz.number),
-            speed: _speed,
-            onSpeedChanged: (nextSpeed) async {
-              _speed = nextSpeed;
-              await _audioCenter.audioPlayer.setSpeed(_speed);
-              setState(() {});
-            },
             onTogglePlayPause: () async {
               await _audioCenter.toggleJuz(widget.juz);
             },
