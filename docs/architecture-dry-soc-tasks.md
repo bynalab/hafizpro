@@ -9,8 +9,8 @@ Aligning the codebase with [code-style-guide.md](../code-style-guide.md) in smal
 | 1. Ship the reader branch | Done |
 | 2. Finish the routes | Done |
 | 3. Feature folders | Done |
-| 4. `core/` and `shared/` folders | **Next** |
-| 5. Repositories | Later |
+| 4. `core/` and `shared/` folders | Done |
+| 5. Repositories | **Next**, plan first |
 
 Planned features have their own lists: [guided tour](guided-tour-tasks.md) and [big screens](big-screen-tasks.md).
 
@@ -70,7 +70,8 @@ Left for later:
 
 - [ ] Links that open the phone app. Needs link settings in the Android and iOS projects and two files hosted on the website. Add an onboarding guard at the same time, so a link can't skip onboarding
 - [ ] The "Progress updated to Ayah 0" message: it shows the last verse read without gaps, which is 0 when reading starts partway through a surah
-- [ ] Hide Audio Downloads on web, where downloading can't work
+- [ ] Hide Audio Downloads on web, where downloading can't work, and the "Offline Audio Available!" popup that advertises it
+- [ ] The speed button in both readers starts at "1.5x", but audio plays at 1x until you tap it: `_speed` is only sent to the player on tap
 
 Dialogs and bottom sheets stay on `Navigator`.
 
@@ -94,21 +95,29 @@ Optional: split the list bodies out of the two reader screens (767 and 791 lines
 
 ---
 
-## 4. Next: `core/` and `shared/`
+## 4. Done: `core/` and `shared/`
 
 Moves only, no behaviour change.
 
-- [x] `lib/locator.dart` → `lib/core/di/locator.dart`
+- [x] `lib/locator.dart` → `lib/core/di/locator.dart` ([#83](https://github.com/bynalab/hafizpro/pull/83))
 - [x] `lib/widget/` → `lib/shared/widgets/`
 - [x] Colors and constants → `lib/core/constants/`, themes → `lib/theme/`
-- [ ] Optional: move the app widget from `main.dart` to `app.dart`
+- [x] App widget moved from `main.dart` to `app.dart`
 
 ---
 
-## 5. Later: repositories
+## 5. Next: repositories
 
-- [ ] Quran repository, so screens don't call ayah/surah services directly
-- [ ] Progress and bookmarks repository, so screens don't call storage directly
+Screens get data from a repository through a Riverpod provider instead of calling `getIt<IStorageService>()` and the services themselves. Storage stays underneath and the saved data format doesn't change, so nobody loses progress or bookmarks. One PR each, with tests:
+
+- [ ] **Bookmarks:** `features/bookmark/data/bookmark_repository.dart`. Used by the dashboard, the bookmarks page and the readers. The add-or-remove code is copied in three reader files and becomes one `toggle()`
+- [ ] **Reading progress:** counts, completion, last-read gaps and tracking mode. Used by the dashboard, reading insights and the surah reader
+- [ ] **Quran:** `features/quran/data/quran_repository.dart` replaces `SurahServices` and `AyahServices`. Used by the readers, the test screens and `AudioCenter`. `AyahServices.getSurahAyahs` is only called by its own tests, so it can go
+- [ ] Optional: **settings** (reciter, autoplay, language). `settings_controller.dart` already covers most of it
+
+Needs a decision, because it changes behaviour:
+
+- [ ] Test by juz always downloads the juz text, so it can't start offline, even though the phone app already has the text in its database. The Quran repository could pick the verse from there
 
 ---
 
