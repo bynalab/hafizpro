@@ -1,15 +1,12 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:hafiz_test/enum/surah_select_action.dart';
-import 'package:hafiz_test/juz/juz_list_screen.dart';
-import 'package:hafiz_test/surah/surah_list_screen.dart';
-import 'package:hafiz_test/surah/test_by_surah.dart';
+import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/util/app_colors.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
-import 'package:hafiz_test/main_menu/ayah_finder_page.dart';
 import 'package:hafiz_test/main_menu/widgets.dart';
 
 class TestMenuPage extends StatelessWidget {
@@ -110,14 +107,7 @@ class TestMenuPage extends StatelessWidget {
             icon:
                 const Icon(Icons.nights_stay_rounded, color: Color(0xFF9C2A5B)),
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const SurahListScreen(
-                    actionType: SurahSelectionAction.test,
-                  ),
-                ),
-              );
+              context.pushRoute(SurahListRoute());
             },
           ),
           const SizedBox(height: 14),
@@ -128,10 +118,7 @@ class TestMenuPage extends StatelessWidget {
             subtitle: context.l10n.testMenuOptionByJuzSubtitle,
             icon: const Icon(Icons.mosque_rounded, color: Color(0xFF0A3A45)),
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const JuzListScreen()),
-              );
+              context.pushRoute(const JuzListRoute());
             },
           ),
           const SizedBox(height: 14),
@@ -143,10 +130,7 @@ class TestMenuPage extends StatelessWidget {
             icon: const Icon(Icons.brightness_3_rounded,
                 color: Color(0xFF9B4A3D)),
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const TestBySurah()),
-              );
+              context.pushRoute(TestBySurahRoute());
             },
           ),
           const SizedBox(height: 14),
@@ -159,10 +143,7 @@ class TestMenuPage extends StatelessWidget {
             icon: const Icon(Icons.auto_awesome_rounded,
                 color: Color(0xFF004B40)),
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const AyahFinderPage()),
-              );
+              context.pushRoute(const AyahFinderRoute());
             },
           ),
         ],

@@ -1,11 +1,18 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hafiz_test/bookmark/bookmarks_page.dart';
+import 'package:hafiz_test/enum/surah_select_action.dart';
+import 'package:hafiz_test/juz/juz_list_screen.dart';
+import 'package:hafiz_test/juz/test_by_juz.dart';
 import 'package:hafiz_test/main_menu.dart';
+import 'package:hafiz_test/main_menu/ayah_finder_page.dart';
 import 'package:hafiz_test/onboarding_screen.dart';
 import 'package:hafiz_test/routes/pages/juz_reader_page.dart';
 import 'package:hafiz_test/routes/pages/quran_reader_page.dart';
 import 'package:hafiz_test/splash_screen.dart';
+import 'package:hafiz_test/surah/surah_list_screen.dart';
+import 'package:hafiz_test/surah/test_by_surah.dart';
 
 part 'app_router.gr.dart';
 
@@ -36,6 +43,11 @@ class AppRouter extends RootStackRouter {
           duration: const Duration(milliseconds: 900),
         ),
         AutoRoute(page: BookmarksRoute.page, path: '/bookmarks'),
+        AutoRoute(page: SurahListRoute.page, path: '/test/surahs'),
+        AutoRoute(page: TestBySurahRoute.page, path: '/test/surah'),
+        AutoRoute(page: JuzListRoute.page, path: '/test/juz'),
+        AutoRoute(page: TestByJuzRoute.page, path: '/test/juz/:juzNumber'),
+        AutoRoute(page: AyahFinderRoute.page, path: '/ayah-finder'),
         // Key by path so replacing surah 2 with 3 builds a new page instead of
         // updating the old one in place with its cached view model.
         AutoRoute(

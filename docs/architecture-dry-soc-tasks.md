@@ -52,10 +52,10 @@ Reader:
 
 ## 2. Next: routes for the remaining screens
 
-Readers, splash, onboarding, home and bookmarks use auto_route. The unticked screens still open with `Navigator` + `MaterialPageRoute`. One group per PR:
+Readers, splash, onboarding, home, bookmarks and the test screens use auto_route. The unticked screens still open with `Navigator` + `MaterialPageRoute`. One group per PR:
 
 - [x] **Bookmarks** (branch `feature/bookmarks-route`, stacked on the step 1 PR). The dashboard now refreshes when you come back from an auto_route screen
-- [ ] **Tests:** test by surah, test by juz, surah list, juz list, ayah finder
+- [x] **Tests:** test by surah, test by juz, surah list, juz list, ayah finder (branch `feature/test-routes`, stacked on the bookmarks PR)
 - [ ] **Settings and downloads**, including the links in `lib/util/app_messenger.dart`
 - [ ] **Adhkar:** list and detail
 - [ ] **Reading insights and Takbeer**
@@ -69,7 +69,7 @@ Dialogs and bottom sheets stay on `Navigator`.
 
 **Clean up first**, so unused code isn't migrated. Nothing in `lib` uses these; confirm they aren't planned before deleting:
 
-- [ ] `LastReadCard`, `SurahListWidget`, `TestMenuCard`, `SearchableDropdown`, `LinkButton`
+- [ ] `LastReadCard`, `SurahListWidget`, `JuzListWidget`, `TestMenuCard`, `SearchableDropdown`, `LinkButton`
 - [ ] The `read` mode of `SurahListScreen`
 - [ ] `TakbeerCard` is commented out on the dashboard: keep it if it's seasonal
 

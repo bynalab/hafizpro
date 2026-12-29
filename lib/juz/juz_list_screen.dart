@@ -1,13 +1,15 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/data/juz_list.dart';
-import 'package:hafiz_test/juz/test_by_juz.dart';
 import 'package:hafiz_test/main_menu/widgets.dart';
 import 'package:hafiz_test/model/juz.model.dart';
+import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
+@RoutePage()
 class JuzListScreen extends StatefulWidget {
   const JuzListScreen({super.key});
 
@@ -269,12 +271,7 @@ class _JuzListBody extends StatelessWidget {
                       showPlayButton: false,
                       onTap: () {
                         AnalyticsService.trackJuzSelected(juzNumber);
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => TestByJuz(juzNumber: juzNumber),
-                          ),
-                        );
+                        context.pushRoute(TestByJuzRoute(juzNumber: juzNumber));
                       },
                     );
                   },

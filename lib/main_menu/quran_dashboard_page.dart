@@ -18,7 +18,6 @@ import 'package:hafiz_test/routes/reader_navigation.dart';
 import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
-import 'package:hafiz_test/surah/test_by_surah.dart';
 // import 'package:hafiz_test/surah/surah_list_screen.dart';
 // import 'package:hafiz_test/enum/surah_select_action.dart';
 import 'package:hafiz_test/util/app_colors.dart';
@@ -148,12 +147,7 @@ class _QuranDashboardPageState extends ConsumerState<QuranDashboardPage>
                       onTap: () {
                         AnalyticsService.trackButtonClick('Challenge Yourself',
                             screen: 'Main Menu');
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const TestBySurah(),
-                          ),
-                        );
+                        context.pushRoute(TestBySurahRoute());
                       },
                       right: Image.asset(
                         'assets/img/quran_question_icon.png',
@@ -398,13 +392,10 @@ class _ContinueLastTestCard extends StatelessWidget {
       background: DashboardPalette.cardTeal(context),
       title: context.l10n.dashboardContinueLastTestTitle,
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => TestBySurah(
-              surahNumber: surah.number,
-              ayahNumber: ayah.numberInSurah,
-            ),
+        context.pushRoute(
+          TestBySurahRoute(
+            surahNumber: surah.number,
+            ayahNumber: ayah.numberInSurah,
           ),
         );
       },

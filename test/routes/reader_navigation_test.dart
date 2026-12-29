@@ -10,8 +10,10 @@ import 'package:hafiz_test/data/juz_list.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/screens/juz_reader_screen.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/screens/quran_reader_screen.dart';
+import 'package:hafiz_test/juz/test_by_juz.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/main_menu.dart';
+import 'package:hafiz_test/main_menu/widgets.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/bookmark.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
@@ -19,8 +21,11 @@ import 'package:hafiz_test/onboarding_screen.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/routes/reader_navigation.dart';
 import 'package:hafiz_test/services/audio_services.dart';
+import 'package:hafiz_test/services/ayah.services.dart';
+import 'package:hafiz_test/services/recitation_verification_service.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/services/surah.services.dart';
+import 'package:hafiz_test/surah/test_by_surah.dart';
 import 'package:hafiz_test/util/theme_controller.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
@@ -28,6 +33,8 @@ import 'package:mocktail/mocktail.dart';
 import '../test_helper.dart';
 
 class MockSurahServices extends Mock implements SurahServices {}
+
+class MockAyahServices extends Mock implements AyahServices {}
 
 void main() {
   late AudioPlayer audioPlayer;
@@ -47,6 +54,7 @@ void main() {
     when(() => storage.getLastRead()).thenReturn(null);
     when(() => storage.getBookmarks()).thenReturn([]);
     when(() => storage.getProgressTrackingMode()).thenReturn('off');
+    when(() => storage.checkAutoPlay()).thenReturn(false);
 
     // Readers stay on their loading state: these tests only cover navigation.
     surahServices = MockSurahServices();
@@ -56,9 +64,20 @@ void main() {
     audioPlayer = AudioPlayer();
     final audio = getIt<AudioServices>() as MockAudioServices;
     when(() => audio.audioPlayer).thenReturn(audioPlayer);
+    when(() => audio.stop(trackEvent: any(named: 'trackEvent')))
+        .thenAnswer((_) async {});
+    when(() => audio.setLoopMode(LoopMode.off)).thenAnswer((_) async {});
 
     getIt.registerSingleton<SurahServices>(surahServices);
     getIt.registerSingleton<ThemeController>(ThemeController());
+
+    final ayahServices = MockAyahServices();
+    when(() => ayahServices.getRandomAyahFromJuz(any()))
+        .thenAnswer((_) => Completer<Ayah>().future);
+    getIt.registerSingleton<AyahServices>(ayahServices);
+    getIt.registerSingleton<RecitationVerificationService>(
+      RecitationVerificationService(),
+    );
     router = AppRouter();
   });
 
@@ -277,5 +296,61 @@ void main() {
     await router.maybePop();
     await settle(tester);
     expect(find.textContaining('7 of'), findsOneWidget);
+  });
+
+  testWidgets('custom surah test gets the selected surahs, back keeps the list',
+      (tester) async {
+    await openHome(tester);
+    unawaited(router.push(SurahListRoute()));
+    await settle(tester);
+
+    await tester.tap(find.text('Al-Baqara'));
+    await tester.tap(find.text('Al-Faatiha'));
+    await tester.pump();
+    await tester.tap(find.text('Continue'));
+    await settle(tester);
+    expect(
+      tester.widget<TestBySurah>(find.byType(TestBySurah)).surahNumbers,
+      [1, 2],
+    );
+
+    await router.maybePop();
+    await settle(tester);
+    expect(router.current.name, SurahListRoute.name);
+    expect(find.text('Continue'), findsOneWidget);
+  });
+
+  testWidgets('juz list opens the test for the tapped juz', (tester) async {
+    await openHome(tester);
+    unawaited(router.push(const JuzListRoute()));
+    await settle(tester);
+
+    await tester.tap(find.byType(JuzCard).at(1));
+    await settle(tester);
+    expect(tester.widget<TestByJuz>(find.byType(TestByJuz)).juzNumber, 2);
+
+    await router.maybePop();
+    await settle(tester);
+    expect(router.current.name, JuzListRoute.name);
+  });
+
+  testWidgets('dashboard shows the latest test after coming back from one',
+      (tester) async {
+    final storage = GetIt.instance<IStorageService>() as MockIStorageService;
+    when(() => storage.getLastRead())
+        .thenReturn((findSurahByNumber(2), Ayah(numberInSurah: 5)));
+    await openHome(tester);
+
+    await tester.tap(find.text('Verse 5'));
+    await settle(tester);
+    final test = tester.widget<TestBySurah>(find.byType(TestBySurah));
+    expect(test.surahNumber, 2);
+    expect(test.ayahNumber, 5);
+    when(() => storage.getLastRead())
+        .thenReturn((findSurahByNumber(2), Ayah(numberInSurah: 9)));
+
+    await router.maybePop();
+    await settle(tester);
+    expect(find.text('Verse 9'), findsOneWidget);
   });
 }
