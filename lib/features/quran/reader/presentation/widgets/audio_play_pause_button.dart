@@ -1,0 +1,90 @@
+import 'package:flutter/material.dart';
+import 'package:hafiz_test/services/audio_center.dart';
+import 'package:just_audio/just_audio.dart';
+
+class AudioPlayPauseButton extends StatelessWidget {
+  const AudioPlayPauseButton({
+    super.key,
+    required this.audioCenter,
+    required this.isContextActive,
+    required this.onBar,
+    required this.isCollapsed,
+    required this.onTogglePlayPause,
+  });
+
+  final AudioCenter audioCenter;
+  final bool isContextActive;
+  final Color onBar;
+  final bool isCollapsed;
+  final Future<void> Function() onTogglePlayPause;
+
+  @override
+  Widget build(BuildContext context) {
+    final audioPlayer = audioCenter.audioPlayer;
+    return StreamBuilder<PlayerState>(
+      stream: audioPlayer.playerStateStream,
+      builder: (context, snap) {
+        final isActuallyPlaying = snap.data?.playing ?? false;
+        final playing = isContextActive && isActuallyPlaying;
+        final isLoading = isContextActive && audioCenter.isLoading;
+
+        if (isCollapsed) {
+          return GestureDetector(
+            onTap: isLoading ? null : () => onTogglePlayPause(),
+            child: Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: onBar, width: 1.5),
+              ),
+              child: isLoading
+                  ? Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: onBar,
+                      ),
+                    )
+                  : Icon(
+                      playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                      size: 20,
+                      color: onBar,
+                    ),
+            ),
+          );
+        }
+
+        return Container(
+          width: 50,
+          height: 50,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Theme.of(context).brightness == Brightness.dark
+                ? const Color(0xFF0E0E0E)
+                : const Color(0xFF111827),
+          ),
+          child: IconButton(
+            onPressed: isLoading ? null : () => onTogglePlayPause(),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints.expand(),
+            icon: isLoading
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: Colors.white,
+                    ),
+                  )
+                : Icon(
+                    playing ? Icons.pause : Icons.play_arrow,
+                    size: 28,
+                    color: Colors.white,
+                  ),
+          ),
+        );
+      },
+    );
+  }
+}

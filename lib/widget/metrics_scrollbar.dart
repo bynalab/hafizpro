@@ -70,17 +70,57 @@ class _MetricsScrollbarState extends State<MetricsScrollbar> {
     return false;
   }
 
-  Widget _buildThumbOverlay() {
-    final m = _scrollMetrics;
-    if (m == null) return const SizedBox.shrink();
+  @override
+  Widget build(BuildContext context) {
+    final metrics = _scrollMetrics;
 
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: _onScrollMetricsNotification,
+      child: NotificationListener<ScrollNotification>(
+        onNotification: _onScrollNotification,
+        child: Stack(
+          children: [
+            widget.child,
+            PositionedDirectional(
+              top: 0,
+              end: 0,
+              bottom: 0,
+              width: widget.gutterWidth,
+              child: IgnorePointer(
+                child: metrics == null
+                    ? const SizedBox.shrink()
+                    : _ScrollThumb(
+                        metrics: metrics,
+                        thickness: widget.thickness,
+                        trackMargin: widget.trackVerticalMargin,
+                      ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ScrollThumb extends StatelessWidget {
+  const _ScrollThumb({
+    required this.metrics,
+    required this.thickness,
+    required this.trackMargin,
+  });
+
+  final ScrollMetrics metrics;
+  final double thickness;
+  final double trackMargin;
+
+  @override
+  Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final min = m.minScrollExtent;
-    final max = m.maxScrollExtent;
+    final min = metrics.minScrollExtent;
+    final max = metrics.maxScrollExtent;
     final range = max - min;
-    final viewport = m.viewportDimension;
-    final barWidth = widget.thickness;
-    final trackMargin = widget.trackVerticalMargin;
+    final viewport = metrics.viewportDimension;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -100,7 +140,7 @@ class _MetricsScrollbarState extends State<MetricsScrollbar> {
           thumbH = math.max(24.0, thumbH);
           thumbH = math.min(thumbH, innerTrack);
           final scrollable = math.max(0.0, innerTrack - thumbH);
-          thumbTop = ((m.pixels - min) / range) * scrollable;
+          thumbTop = ((metrics.pixels - min) / range) * scrollable;
           thumbTop = thumbTop.clamp(0.0, scrollable);
         }
 
@@ -114,7 +154,7 @@ class _MetricsScrollbarState extends State<MetricsScrollbar> {
           child: Padding(
             padding: const EdgeInsetsDirectional.only(end: 2),
             child: SizedBox(
-              width: barWidth,
+              width: thickness,
               height: trackH,
               child: Stack(
                 clipBehavior: Clip.none,
@@ -127,7 +167,7 @@ class _MetricsScrollbarState extends State<MetricsScrollbar> {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: trackColor,
-                        borderRadius: BorderRadius.circular(barWidth / 2),
+                        borderRadius: BorderRadius.circular(thickness / 2),
                       ),
                     ),
                   ),
@@ -139,7 +179,7 @@ class _MetricsScrollbarState extends State<MetricsScrollbar> {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: thumbColor,
-                        borderRadius: BorderRadius.circular(barWidth / 2),
+                        borderRadius: BorderRadius.circular(thickness / 2),
                       ),
                     ),
                   ),
@@ -149,30 +189,6 @@ class _MetricsScrollbarState extends State<MetricsScrollbar> {
           ),
         );
       },
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return NotificationListener<ScrollMetricsNotification>(
-      onNotification: _onScrollMetricsNotification,
-      child: NotificationListener<ScrollNotification>(
-        onNotification: _onScrollNotification,
-        child: Stack(
-          children: [
-            widget.child,
-            PositionedDirectional(
-              top: 0,
-              end: 0,
-              bottom: 0,
-              width: widget.gutterWidth,
-              child: IgnorePointer(
-                child: _buildThumbOverlay(),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
