@@ -8,8 +8,8 @@ Aligning the codebase with [code-style-guide.md](../code-style-guide.md) in smal
 |------|--------|
 | 1. Ship the reader branch | Done |
 | 2. Finish the routes | Done |
-| 3. Feature folders | **In progress** |
-| 4. `core/` and `shared/` folders | Later |
+| 3. Feature folders | Done |
+| 4. `core/` and `shared/` folders | **Next** |
 | 5. Repositories | Later |
 
 Planned features have their own lists: [guided tour](guided-tour-tasks.md) and [big screens](big-screen-tasks.md).
@@ -76,7 +76,7 @@ Dialogs and bottom sheets stay on `Navigator`.
 
 ---
 
-## 3. In progress: feature folders
+## 3. Done: feature folders
 
 Use `git mv`, one feature per PR. Combine with step 2 when it's the same feature.
 
@@ -87,14 +87,14 @@ Use `git mv`, one feature per PR. Combine with step 2 when it's the same feature
 - [x] Takbeer, downloads and ayah finder → their own feature folders (#78)
 - [x] Turned the `_build...()` methods in `takbeer_screen.dart` and `download_manager_screen.dart` into widgets ([#79](https://github.com/bynalab/hafizpro/pull/79))
 - [x] Other Quran code → `features/quran/`: `reader/`, `lists/` (surah and juz lists) and `test/` (test screens) ([#80](https://github.com/bynalab/hafizpro/pull/80))
-- [x] Turned the `_build...()` methods in the Quran code into widgets. No function widgets are left in `lib/`
-- [ ] Splash and onboarding → `features/onboarding/`
+- [x] Turned the `_build...()` methods in the Quran code into widgets. No function widgets are left in `lib/` ([#81](https://github.com/bynalab/hafizpro/pull/81))
+- [x] Splash and onboarding → `features/onboarding/`
 
 Optional: split the list bodies out of the two reader screens (767 and 791 lines).
 
 ---
 
-## 4. Later: `core/` and `shared/`
+## 4. Next: `core/` and `shared/`
 
 Moves only, no behaviour change.
 

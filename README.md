@@ -82,35 +82,32 @@ flutter build ios --release
 
 ```
 lib/
-├── data/                    # Static data files
-│   ├── juz_list.dart       # Juz (Part) definitions
-│   ├── reciters.dart       # Available reciters
-│   └── surah_list.dart     # Surah (Chapter) list
-├── enum/                   # Enumerations
-│   └── surah_select_action.dart
+├── core/constants/         # App-wide constants
+├── data/                   # Static data: surahs, juz, reciters
 ├── extension/              # Dart extensions
-│   ├── collection.dart
-│   └── quran_extension.dart
-├── juz/                    # Juz-related screens
+├── features/
+│   ├── adhkar/
+│   ├── ayah_finder/
+│   ├── bookmark/
+│   ├── downloads/
+│   ├── home/               # Dashboard, bottom bar, test menu, reading insights
+│   ├── onboarding/         # Splash and onboarding
+│   ├── quran/
+│   │   ├── lists/          # Surah and juz lists
+│   │   ├── reader/         # Surah and juz readers
+│   │   └── test/           # Memorization tests
+│   ├── settings/
+│   └── takbeer/
+├── l10n/                   # Translations
 ├── model/                  # Data models
-│   ├── ayah.model.dart
-│   ├── reciter.model.dart
-│   └── surah.model.dart
-├── quran/                  # Quran-related functionality
-├── services/               # Business logic services
-│   ├── audio_services.dart
-│   ├── ayah.services.dart
-│   ├── network.services.dart
-│   ├── storage/            # Storage implementations
-│   └── surah.services.dart
-├── surah/                  # Surah-related screens
+├── providers/              # App-wide Riverpod providers
+├── routes/                 # auto_route setup and navigation helpers
+├── services/               # Audio, network, storage and other services
+├── shared/widgets/         # Widgets used by several features
 ├── util/                   # Utility classes
-├── widget/                 # Reusable UI components
-├── locator.dart           # Dependency injection setup
-├── main.dart              # App entry point
-├── main_menu.dart         # Main menu screen
-├── settings_dialog.dart   # Settings configuration
-└── splash_screen.dart     # App splash screen
+├── widget/                 # Older shared widgets, moving to shared/widgets/
+├── locator.dart            # Dependency injection setup
+└── main.dart               # App entry point
 ```
 
 ## 🧪 Testing

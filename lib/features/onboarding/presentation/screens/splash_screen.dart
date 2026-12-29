@@ -2,7 +2,7 @@ import 'dart:math';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hafiz_test/onboarding_screen.dart';
+import 'package:hafiz_test/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/locator.dart';
