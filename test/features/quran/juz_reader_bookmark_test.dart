@@ -1,0 +1,87 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:hafiz_test/data/juz_list.dart';
+import 'package:hafiz_test/data/surah_list.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/screens/juz_reader_screen.dart';
+import 'package:hafiz_test/l10n/app_localizations.dart';
+import 'package:hafiz_test/model/ayah.model.dart';
+import 'package:hafiz_test/services/audio_services.dart';
+import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
+import 'package:hafiz_test/services/storage/shared_prefs_storage_service.dart';
+import 'package:hafiz_test/services/surah.services.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class MockSurahServices extends Mock implements SurahServices {}
+
+class MockAudioServices extends Mock implements AudioServices {}
+
+void main() {
+  final getIt = GetIt.instance;
+  late IStorageService storage;
+
+  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+
+  setUp(() async {
+    await getIt.reset();
+    SharedPreferences.setMockInitialValues({});
+    storage = SharedPrefsStorageService(await SharedPreferences.getInstance());
+
+    // Like the web API, these verses don't say which surah they belong to.
+    final surahServices = MockSurahServices();
+    when(() => surahServices.getSurah(any())).thenAnswer((call) async {
+      final surah = findSurahByNumber(call.positionalArguments.first as int);
+      return surah.copyWith(
+        ayahs: [
+          for (var i = 1; i <= surah.numberOfAyahs; i++)
+            Ayah(numberInSurah: i, text: 'verse $i'),
+        ],
+      );
+    });
+
+    final audioPlayer = AudioPlayer();
+    addTearDown(audioPlayer.dispose);
+    final audio = MockAudioServices();
+    when(() => audio.audioPlayer).thenReturn(audioPlayer);
+
+    getIt
+      ..registerSingleton<IStorageService>(storage)
+      ..registerSingleton<SurahServices>(surahServices)
+      ..registerSingleton<AudioServices>(audio);
+  });
+
+  tearDown(getIt.reset);
+
+  testWidgets('a verse can be bookmarked and un-bookmarked from a juz',
+      (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: JuzQuranView(juz: findJuzByNumber(30)),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byIcon(Icons.bookmark_rounded), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.bookmark_outline_rounded).first);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byIcon(Icons.bookmark_rounded), findsOneWidget);
+    expect(storage.getBookmarks().single.surah.number, 78);
+    expect(storage.getBookmarks().single.juzNumber, 30);
+
+    await tester.tap(find.byIcon(Icons.bookmark_rounded));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byIcon(Icons.bookmark_rounded), findsNothing);
+    expect(storage.getBookmarks(), isEmpty);
+  });
+}

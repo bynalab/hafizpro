@@ -10,7 +10,7 @@ Aligning the codebase with [code-style-guide.md](../code-style-guide.md) in smal
 | 2. Finish the routes | Done |
 | 3. Feature folders | Done |
 | 4. `core/` and `shared/` folders | Done |
-| 5. Repositories | **Next**, plan first |
+| 5. Repositories | **In progress** |
 
 Planned features have their own lists: [guided tour](guided-tour-tasks.md) and [big screens](big-screen-tasks.md).
 
@@ -105,18 +105,18 @@ Moves only, no behaviour change.
 
 ---
 
-## 5. Next: repositories
+## 5. In progress: repositories
 
 Screens get data from a repository through a Riverpod provider instead of calling `getIt<IStorageService>()` and the services themselves. Storage stays underneath and the saved data format doesn't change, so nobody loses progress or bookmarks. One PR each, with tests:
 
-- [ ] **Bookmarks:** `features/bookmark/data/bookmark_repository.dart`. Used by the dashboard, the bookmarks page and the readers. The add-or-remove code is copied in three reader files and becomes one `toggle()`
+- [x] **Bookmarks:** `features/bookmark/data/bookmark_repository.dart`. Used by the dashboard, the bookmarks page and the readers. The add-or-remove code copied in three reader files is now one `toggle()`. Also fixes juz bookmarks on web, where the icon never filled in and a bookmark couldn't be removed from the juz list
 - [ ] **Reading progress:** counts, completion, last-read gaps and tracking mode. Used by the dashboard, reading insights and the surah reader
 - [ ] **Quran:** `features/quran/data/quran_repository.dart` replaces `SurahServices` and `AyahServices`. Used by the readers, the test screens and `AudioCenter`. `AyahServices.getSurahAyahs` is only called by its own tests, so it can go
 - [ ] Optional: **settings** (reciter, autoplay, language). `settings_controller.dart` already covers most of it
 
-Needs a decision, because it changes behaviour:
+Agreed on 2026-12-29, as part of the Quran repository:
 
-- [ ] Test by juz always downloads the juz text, so it can't start offline, even though the phone app already has the text in its database. The Quran repository could pick the verse from there
+- [ ] Test by juz picks its verse from the phone's database, so it can start offline. It always downloads the juz text today. Web keeps downloading
 
 ---
 

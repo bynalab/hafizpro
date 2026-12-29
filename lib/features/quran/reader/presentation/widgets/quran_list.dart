@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/core/di/locator.dart';
+import 'package:hafiz_test/features/bookmark/data/bookmark_repository.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/model/bookmark.model.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/reading_progress_controller.dart';
@@ -18,7 +20,7 @@ import 'package:hafiz_test/util/tarteel_audio.dart';
 import 'package:hafiz_test/shared/widgets/metrics_scrollbar.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
-class QuranAyahList extends StatelessWidget {
+class QuranAyahList extends ConsumerWidget {
   final Surah surah;
   final bool showBismillah;
   final ValueNotifier<int?> playingIndexNotifier;
@@ -59,9 +61,10 @@ class QuranAyahList extends StatelessWidget {
   int get _footerListIndex => surah.ayahs.length + _offset;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final storage = getIt<IStorageService>();
+    final bookmarks = ref.watch(bookmarkRepositoryProvider);
     final prefs = ReadingPreferences.fromStorage(storage);
 
     final reciterId = storage.getReciterId();
@@ -119,9 +122,6 @@ class QuranAyahList extends StatelessWidget {
           final isCompleted =
               storage.isAyahCompleted(surah.number, ayah.numberInSurah);
 
-          final isBookmarked =
-              storage.isBookmarked(surah.number, ayah.numberInSurah);
-
           return VisibilityDetector(
             key: ValueKey('ayah_vis_${ayah.numberInSurah}'),
             onVisibilityChanged: (info) {
@@ -149,20 +149,13 @@ class QuranAyahList extends StatelessWidget {
               onMarkAsRead: (idx) {
                 readingProgressController?.markAsReadUpTo(idx);
               },
-              isBookmarked: isBookmarked,
-              onBookmark: (idx) async {
-                if (isBookmarked) {
-                  await storage.removeBookmark(
-                      surah.number, ayah.numberInSurah);
-                } else {
-                  final selectedAyah = surah.ayahs[idx];
-                  await storage.addBookmark(Bookmark(
-                    surah: surah,
-                    ayah: selectedAyah,
-                    viewContext: BookmarkViewContext.surah,
-                    timestamp: DateTime.now(),
-                  ));
-                }
+              isBookmarked: bookmarks.isBookmarked(surah, ayah),
+              onBookmark: (_) async {
+                await bookmarks.toggle(
+                  surah: surah,
+                  ayah: ayah,
+                  viewContext: BookmarkViewContext.surah,
+                );
                 onBookmarkUpdated?.call();
               },
               onShare: () => VerseShareController.shareVerse(

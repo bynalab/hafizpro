@@ -1,34 +1,29 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hafiz_test/core/di/locator.dart';
+import 'package:hafiz_test/features/bookmark/data/bookmark_repository.dart';
 import 'package:hafiz_test/model/bookmark.model.dart';
 import 'package:hafiz_test/routes/reader_navigation.dart';
-import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
 @RoutePage()
-class BookmarksPage extends StatefulWidget {
+class BookmarksPage extends ConsumerStatefulWidget {
   const BookmarksPage({super.key});
 
   @override
-  State<BookmarksPage> createState() => _BookmarksPageState();
+  ConsumerState<BookmarksPage> createState() => _BookmarksPageState();
 }
 
-class _BookmarksPageState extends State<BookmarksPage> {
-  final _storage = getIt<IStorageService>();
+class _BookmarksPageState extends ConsumerState<BookmarksPage> {
+  late final BookmarkRepository _repository;
   List<Bookmark> _bookmarks = [];
 
   @override
   void initState() {
     super.initState();
-    _loadBookmarks();
-  }
-
-  void _loadBookmarks() {
-    setState(() {
-      _bookmarks = _storage.getBookmarks();
-    });
+    _repository = ref.read(bookmarkRepositoryProvider);
+    _bookmarks = _repository.getAll();
   }
 
   @override
@@ -108,9 +103,9 @@ class _BookmarksPageState extends State<BookmarksPage> {
     );
 
     if (confirmed == true) {
-      await _storage.removeBookmark(
-          bookmark.surah.number, bookmark.ayah.numberInSurah);
-      _loadBookmarks();
+      await _repository.remove(bookmark);
+      if (!mounted) return;
+      setState(() => _bookmarks = _repository.getAll());
     }
   }
 }
