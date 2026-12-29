@@ -4,6 +4,8 @@ import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart'
 class ReadingProgressController {
   final int surahNumber;
   final ReadingProgressRepository repository;
+
+  /// Called with the furthest verse read this session.
   final Function(int) onProgressSaved;
   final String trackingMode;
 
@@ -162,7 +164,7 @@ class ReadingProgressController {
     final ayahNumbers = _confirmedReadVerses.map((idx) => idx + 1).toSet();
 
     repository.markRead(surahNumber, ayahNumbers);
-    onProgressSaved(highestContiguousIndex + 1);
+    onProgressSaved(highestOverallConfirmed + 1);
     debugPrint(
         'Reading Progress: Saved progress for ${ayahNumbers.length} verses (Mode: $trackingMode).');
   }

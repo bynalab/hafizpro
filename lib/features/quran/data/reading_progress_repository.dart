@@ -39,10 +39,6 @@ class ReadingProgressRepository {
   Future<void> markRead(int surahNumber, Set<int> ayahNumbers) =>
       _storage.markSpecificAyahsAsRead(surahNumber, ayahNumbers);
 
-  /// Marks every verse from the first one to [ayahNumber].
-  Future<void> markReadUpTo(int surahNumber, int ayahNumber) =>
-      _storage.markAyahsAsRead(surahNumber, ayahNumber);
-
   Future<void> markUnread(int surahNumber, Set<int> ayahNumbers) =>
       _storage.unmarkSpecificAyahsAsRead(surahNumber, ayahNumbers);
 

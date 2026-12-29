@@ -61,4 +61,37 @@ void main() {
 
     verifyNever(() => storage.markSpecificAyahsAsRead(any(), any()));
   });
+
+  test('reports the furthest verse when reading starts partway', () async {
+    when(() => storage.setSurahGap(any(), any())).thenAnswer((_) async {});
+    int? reported;
+    final controller = ReadingProgressController(
+      surahNumber: 2,
+      repository: ReadingProgressRepository(storage),
+      onProgressSaved: (ayah) => reported = ayah,
+      trackingMode: 'smart',
+    )
+      ..onVerseVisibilityChanged(49, 1)
+      ..onVerseVisibilityChanged(50, 1);
+    await Future<void>.delayed(const Duration(milliseconds: 1600));
+
+    controller.saveProgress();
+
+    expect(reported, 51);
+  });
+
+  test('reports the verse that was tapped in manual mode', () {
+    when(() => storage.setSurahGap(any(), any())).thenAnswer((_) async {});
+    final reported = <int>[];
+    ReadingProgressController(
+      surahNumber: 2,
+      repository: ReadingProgressRepository(storage),
+      onProgressSaved: reported.add,
+      trackingMode: 'manual',
+    )
+      ..markAsReadUpTo(9)
+      ..markAsReadUpTo(19);
+
+    expect(reported, [10, 20]);
+  });
 }

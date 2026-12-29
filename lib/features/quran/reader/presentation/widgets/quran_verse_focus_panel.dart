@@ -254,9 +254,7 @@ class _AyahFocusPage extends ConsumerWidget {
             backgroundColor: backgroundColor,
             showPlayButton: showPlayButton,
             onPlayPressed: (_) => onControlPressed(pi),
-            onMarkAsRead: (idx) {
-              readingProgressController?.markAsReadUpTo(idx);
-            },
+            onMarkAsRead: readingProgressController?.markAsReadUpTo,
             isBookmarked: bookmarks.isBookmarked(surah, ayah),
             onBookmark: (_) async {
               await bookmarks.toggle(

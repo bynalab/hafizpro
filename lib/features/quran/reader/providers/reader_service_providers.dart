@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hafiz_test/features/quran/data/quran_repository.dart';
-import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
 import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/juz_reader_view_model.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/quran_viewmodel.dart';
@@ -20,7 +19,6 @@ final quranReaderViewModelProvider =
     final viewModel = QuranViewModel(
       audioCenter: ref.read(audioCenterProvider),
       quran: ref.read(quranRepositoryProvider),
-      progress: ref.read(readingProgressRepositoryProvider),
     );
     ref.onDispose(viewModel.dispose);
     return viewModel;

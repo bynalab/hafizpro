@@ -74,6 +74,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byIcon(Icons.bookmark_rounded), findsNothing);
+    // Juz reading isn't tracked, so there is no "mark as read" button.
+    expect(find.byIcon(Icons.done_all), findsNothing);
 
     await tester.tap(find.byIcon(Icons.bookmark_outline_rounded).first);
     await tester.pump();

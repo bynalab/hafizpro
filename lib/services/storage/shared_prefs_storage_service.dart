@@ -246,19 +246,6 @@ class SharedPrefsStorageService implements IStorageService {
     await _updateSurahTimestamp(surahNumber);
   }
 
-  @override
-  Future<void> markAyahsAsRead(int surahNumber, int upToAyahNumber) async {
-    final progress = _loadProgress();
-
-    for (int i = 1; i <= upToAyahNumber; i++) {
-      final globalIndex = _getGlobalIndex(surahNumber, i);
-      progress.markRead(globalIndex + 1);
-    }
-
-    await _saveProgress(progress);
-    await _updateSurahTimestamp(surahNumber);
-  }
-
   Future<void> _updateSurahTimestamp(int surahNumber) async {
     final raw = prefs.getString(_keySurahUpdates);
     Map<String, dynamic> updates = {};
@@ -314,6 +301,7 @@ class SharedPrefsStorageService implements IStorageService {
     final range = _getSurahRange(surahNumber);
     progress.clearRange(range.$1, range.$2);
     await _saveProgress(progress);
+    await setSurahGap(surahNumber, null);
 
     // Clear timestamp
     final raw = prefs.getString(_keySurahUpdates);
@@ -369,5 +357,8 @@ class SharedPrefsStorageService implements IStorageService {
   Future<void> clearAllProgress() async {
     await _saveProgress(VerseProgress(_totalVerses));
     await prefs.remove(_keySurahUpdates);
+    for (final surah in surahList) {
+      await setSurahGap(surah.number, null);
+    }
   }
 }

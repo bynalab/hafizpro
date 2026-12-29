@@ -15,6 +15,8 @@ class AyahCard extends StatelessWidget {
   final Color backgroundColor;
   final ReadingPreferences prefs;
   final bool isCompleted;
+
+  /// Leave null where reading isn't tracked, to hide the button.
   final void Function(int)? onMarkAsRead;
   final bool showPlayButton;
 
@@ -135,7 +137,7 @@ class AyahCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  if (prefs.trackingMode != 'off') ...[
+                  if (prefs.trackingMode != 'off' && onMarkAsRead != null) ...[
                     GestureDetector(
                       onTap: () => onMarkAsRead?.call(index),
                       child: Container(

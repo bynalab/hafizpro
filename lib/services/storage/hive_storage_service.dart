@@ -206,17 +206,6 @@ class HiveStorageService implements IStorageService {
   }
 
   @override
-  Future<void> markAyahsAsRead(int surahNumber, int upToAyahNumber) async {
-    final progress = _loadProgress();
-    for (int i = 1; i <= upToAyahNumber; i++) {
-      final globalIndex = _getGlobalIndex(surahNumber, i);
-      progress.markRead(globalIndex + 1);
-    }
-    await _saveProgress(progress);
-    await _updateSurahTimestamp(surahNumber);
-  }
-
-  @override
   bool isAyahCompleted(int surahNumber, int ayahNumber) {
     final globalIndex = _getGlobalIndex(surahNumber, ayahNumber);
     return _loadProgress().isRead(globalIndex + 1);
@@ -267,16 +256,15 @@ class HiveStorageService implements IStorageService {
     progress.clearRange(range.$1, range.$2);
     await _saveProgress(progress);
     await _settingsBox.delete('surah_update_$surahNumber');
+    await setSurahGap(surahNumber, null);
   }
 
   @override
   Future<void> clearAllProgress() async {
     await _saveProgress(VerseProgress(_totalVerses));
-    final keysToDelete = _settingsBox.keys
-        .where((k) => k.toString().startsWith('surah_update_'))
-        .toList();
-    for (final key in keysToDelete) {
-      await _settingsBox.delete(key);
+    for (final surah in surahList) {
+      await _settingsBox.delete('surah_update_${surah.number}');
+      await setSurahGap(surah.number, null);
     }
   }
 
