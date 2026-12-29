@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hafiz_test/providers/audio_providers.dart';
@@ -21,10 +22,11 @@ import 'package:hafiz_test/quran/widgets/error.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 import 'package:hafiz_test/widget/compatibility_error_view.dart';
 
+@RoutePage(name: 'TestByJuzRoute')
 class TestByJuz extends ConsumerStatefulWidget {
   final int juzNumber;
 
-  const TestByJuz({super.key, required this.juzNumber});
+  const TestByJuz({super.key, @PathParam() required this.juzNumber});
 
   @override
   ConsumerState<TestByJuz> createState() => _TestPage();

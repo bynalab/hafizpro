@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/data/surah_list.dart';
@@ -5,15 +6,20 @@ import 'package:hafiz_test/enum/surah_select_action.dart';
 import 'package:hafiz_test/main_menu/widgets.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/screens/quran_reader_screen.dart';
+import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/routes/reader_navigation.dart';
 import 'package:hafiz_test/surah/test_by_surah.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
+@RoutePage()
 class SurahListScreen extends StatefulWidget {
   final SurahSelectionAction actionType;
 
-  const SurahListScreen({super.key, required this.actionType});
+  const SurahListScreen({
+    super.key,
+    this.actionType = SurahSelectionAction.test,
+  });
 
   @override
   State<SurahListScreen> createState() => _SurahListScreenState();
@@ -98,12 +104,7 @@ class _SurahListScreenState extends State<SurahListScreen> {
                 context.pushSurahReader(surah);
                 break;
               default:
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => TestBySurah(surahNumber: surahNumber),
-                  ),
-                );
+                context.pushRoute(TestBySurahRoute(surahNumber: surahNumber));
             }
           },
         );
@@ -131,12 +132,9 @@ class _SurahListScreenState extends State<SurahListScreen> {
                 height: 54,
                 child: FloatingActionButton.extended(
                   onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => TestBySurah(
-                          surahNumbers: _selectedSurahs.toList()..sort(),
-                        ),
+                    context.pushRoute(
+                      TestBySurahRoute(
+                        surahNumbers: _selectedSurahs.toList()..sort(),
                       ),
                     );
                   },

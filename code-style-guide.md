@@ -140,7 +140,7 @@ Use these versions and libraries unless a change is explicitly approved.
 
 ### Navigation
 
-- **`auto_route`** — splash, onboarding, home, bookmarks and the surah/juz readers (`lib/routes/`). Use it for new screens. Open readers with `pushSurahReader` / `pushJuzReader`.
+- **`auto_route`** — splash, onboarding, home, bookmarks, the test screens and the surah/juz readers (`lib/routes/`). Use it for new screens. Open readers with `pushSurahReader` / `pushJuzReader`.
 - **`Navigator` + `MaterialPageRoute`** — screens not migrated yet; see [architecture tasks](docs/architecture-dry-soc-tasks.md). Dialogs and bottom sheets stay on `Navigator`.
 - After changing a route, run `dart run build_runner build` and commit `app_router.gr.dart`.
 
