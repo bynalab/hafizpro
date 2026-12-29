@@ -9,7 +9,7 @@ import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_sur
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_top_bar.dart';
 import 'package:hafiz_test/features/quran/reader/providers/reader_service_providers.dart';
 import 'package:hafiz_test/providers/audio_providers.dart';
-import 'package:hafiz_test/core/constants/dashboard_palette.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_resume_banner.dart';
 import 'package:hafiz_test/locator.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/model/surah.model.dart';
@@ -414,6 +414,33 @@ class _QuranViewState extends ConsumerState<QuranView> {
     }
   }
 
+  void _resumeReading(int ayahNumber) {
+    final targetIdx = ayahNumber - 1;
+    viewModel.playingIndexNotifier.value = targetIdx;
+    final mode = ReadingPreferences.fromStorage(_storage).readerViewMode;
+    if (mode == QuranReaderViewMode.verseFocus) {
+      final max = viewModel.surah!.ayahs.length - 1;
+      final p = targetIdx.clamp(0, max);
+      _layout.focusPageController?.jumpToPage(p);
+      setState(() => _layout.focusPageIndex = p);
+    } else if (mode == QuranReaderViewMode.mushaf) {
+      final slices = buildMushafSlicesForSurah(viewModel.surah!.ayahs);
+      if (slices.isNotEmpty) {
+        final p = mushafSliceIndexForAyahIndex(slices, targetIdx);
+        _layout.mushafPageController?.jumpToPage(p);
+        setState(() => _layout.mushafPageIndex = p);
+      }
+    } else if (mode == QuranReaderViewMode.normal) {
+      _scrollWithRetry(targetIdx, animated: true);
+    }
+    _dismissResumeBanner();
+  }
+
+  void _dismissResumeBanner() {
+    _storage.setSurahGap(widget.surah.number, null);
+    setState(() => _resumeAyah = null);
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.listen(audioCenterProvider, (_, __) => _onAudioCenterChanged());
@@ -496,7 +523,12 @@ class _QuranViewState extends ConsumerState<QuranView> {
           children: [
             Column(
               children: [
-                if (_resumeAyah != null) _buildResumeBanner(),
+                if (_resumeAyah case final ayahNumber?)
+                  ReaderResumeBanner(
+                    ayahNumber: ayahNumber,
+                    onContinue: () => _resumeReading(ayahNumber),
+                    onDismiss: _dismissResumeBanner,
+                  ),
                 Expanded(
                   child: viewModel.surah == null
                       ? const SizedBox.shrink()
@@ -680,74 +712,6 @@ class _QuranViewState extends ConsumerState<QuranView> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildResumeBanner() {
-    final cardBg = DashboardPalette.cardTeal(context);
-    final primaryText = DashboardPalette.primaryText(context);
-
-    return Container(
-      width: double.infinity,
-      color: cardBg,
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-      child: Row(
-        children: [
-          Icon(Icons.history_edu_rounded,
-              size: 20, color: primaryText.withValues(alpha: 0.7)),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              context.l10n.quranResumeReadingPrompt(_resumeAyah!),
-              style: GoogleFonts.inter(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: primaryText,
-              ),
-            ),
-          ),
-          TextButton(
-            onPressed: () {
-              final targetIdx = _resumeAyah! - 1;
-              viewModel.playingIndexNotifier.value = targetIdx;
-              final mode =
-                  ReadingPreferences.fromStorage(_storage).readerViewMode;
-              if (mode == QuranReaderViewMode.verseFocus) {
-                final max = viewModel.surah!.ayahs.length - 1;
-                final p = targetIdx.clamp(0, max);
-                _layout.focusPageController?.jumpToPage(p);
-                setState(() => _layout.focusPageIndex = p);
-              } else if (mode == QuranReaderViewMode.mushaf) {
-                final slices =
-                    buildMushafSlicesForSurah(viewModel.surah!.ayahs);
-                if (slices.isNotEmpty) {
-                  final p = mushafSliceIndexForAyahIndex(slices, targetIdx);
-                  _layout.mushafPageController?.jumpToPage(p);
-                  setState(() => _layout.mushafPageIndex = p);
-                }
-              } else if (mode == QuranReaderViewMode.normal) {
-                _scrollWithRetry(targetIdx, animated: true);
-              }
-              _storage.setSurahGap(widget.surah.number, null);
-              setState(() => _resumeAyah = null);
-            },
-            style: TextButton.styleFrom(
-              visualDensity: VisualDensity.compact,
-              foregroundColor: const Color(0xFF78B7C6),
-            ),
-            child: Text(context.l10n.lastReadContinueButton),
-          ),
-          IconButton(
-            onPressed: () {
-              _storage.setSurahGap(widget.surah.number, null);
-              setState(() => _resumeAyah = null);
-            },
-            icon: Icon(Icons.close_rounded,
-                size: 18, color: primaryText.withValues(alpha: 0.4)),
-            visualDensity: VisualDensity.compact,
-          ),
-        ],
       ),
     );
   }

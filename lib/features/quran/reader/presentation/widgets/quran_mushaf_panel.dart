@@ -278,34 +278,26 @@ class _MushafSurahBoundaryHeader extends StatelessWidget {
   }
 }
 
-class _MushafSlicePage extends StatelessWidget {
-  const _MushafSlicePage({
+/// Continuous Arabic text for a run of verses, highlighting the one playing.
+class _MushafAyahBlock extends StatelessWidget {
+  const _MushafAyahBlock({
     required this.lines,
-    required this.slice,
-    required this.prefs,
-    required this.dark,
+    required this.lineIndicesInOrder,
     required this.playingIndexNotifier,
-    required this.readingProgressController,
-    required this.showSurahBoundaries,
+    required this.prefs,
+    required this.textColor,
+    required this.dark,
   });
 
   final List<MushafVerseLine> lines;
-  final MushafPageSlice slice;
-  final ReadingPreferences prefs;
-  final bool dark;
+  final List<int> lineIndicesInOrder;
   final ValueNotifier<int?> playingIndexNotifier;
-  final ReadingProgressController? readingProgressController;
-  final bool showSurahBoundaries;
+  final ReadingPreferences prefs;
+  final Color textColor;
+  final bool dark;
 
-  bool _lineStartsSurahBlock(int lineIndex) {
-    if (lineIndex <= 0) return true;
-    return lines[lineIndex - 1].surah.number != lines[lineIndex].surah.number;
-  }
-
-  Widget _richBlockForIndices(
-    List<int> lineIndicesInOrder,
-    Color textColor,
-  ) {
+  @override
+  Widget build(BuildContext context) {
     if (lineIndicesInOrder.isEmpty) return const SizedBox.shrink();
     return AnimatedBuilder(
       animation: playingIndexNotifier,
@@ -338,6 +330,31 @@ class _MushafSlicePage extends StatelessWidget {
       },
     );
   }
+}
+
+class _MushafSlicePage extends StatelessWidget {
+  const _MushafSlicePage({
+    required this.lines,
+    required this.slice,
+    required this.prefs,
+    required this.dark,
+    required this.playingIndexNotifier,
+    required this.readingProgressController,
+    required this.showSurahBoundaries,
+  });
+
+  final List<MushafVerseLine> lines;
+  final MushafPageSlice slice;
+  final ReadingPreferences prefs;
+  final bool dark;
+  final ValueNotifier<int?> playingIndexNotifier;
+  final ReadingProgressController? readingProgressController;
+  final bool showSurahBoundaries;
+
+  bool _lineStartsSurahBlock(int lineIndex) {
+    if (lineIndex <= 0) return true;
+    return lines[lineIndex - 1].surah.number != lines[lineIndex].surah.number;
+  }
 
   List<Widget> _buildJuzBoundaryChildren(Color textColor) {
     final children = <Widget>[];
@@ -345,7 +362,14 @@ class _MushafSlicePage extends StatelessWidget {
 
     void flushGroup() {
       if (group.isEmpty) return;
-      children.add(_richBlockForIndices(group, textColor));
+      children.add(_MushafAyahBlock(
+        lines: lines,
+        lineIndicesInOrder: group,
+        playingIndexNotifier: playingIndexNotifier,
+        prefs: prefs,
+        textColor: textColor,
+        dark: dark,
+      ));
       group = <int>[];
     }
 
@@ -412,7 +436,14 @@ class _MushafSlicePage extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
               ],
-              _richBlockForIndices(slice.ayahIndices, textColor),
+              _MushafAyahBlock(
+                lines: lines,
+                lineIndicesInOrder: slice.ayahIndices,
+                playingIndexNotifier: playingIndexNotifier,
+                prefs: prefs,
+                textColor: textColor,
+                dark: dark,
+              ),
             ],
           );
 
