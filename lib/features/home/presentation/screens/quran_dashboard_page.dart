@@ -3,16 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:just_audio/just_audio.dart';
 
 import 'package:hafiz_test/data/juz_list.dart';
 import 'package:hafiz_test/data/surah_dashboard_search.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/locator.dart';
 import 'package:hafiz_test/model/surah.model.dart';
-import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/juz.model.dart';
-import 'package:hafiz_test/model/bookmark.model.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/routes/reader_navigation.dart';
 import 'package:hafiz_test/providers/audio_providers.dart';
@@ -21,11 +18,19 @@ import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 // import 'package:hafiz_test/surah/surah_list_screen.dart';
 import 'package:hafiz_test/util/app_colors.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
-// import 'package:hafiz_test/widget/cumulative_playlist_progress_bar.dart';
 
-import 'package:hafiz_test/main_menu/widgets.dart';
-import 'package:hafiz_test/main_menu/widgets/quran_progress_card.dart';
-// import 'package:hafiz_test/main_menu/widgets/takbeer_card.dart';
+import 'package:hafiz_test/core/constants/dashboard_palette.dart';
+import 'package:hafiz_test/features/home/presentation/widgets/dashboard_feature_card.dart';
+import 'package:hafiz_test/features/home/presentation/widgets/search_field.dart';
+import 'package:hafiz_test/features/home/presentation/widgets/segmented_switch.dart';
+import 'package:hafiz_test/shared/widgets/circle_icon_button.dart';
+import 'package:hafiz_test/shared/widgets/juz_card.dart';
+import 'package:hafiz_test/shared/widgets/surah_card.dart';
+import 'package:hafiz_test/features/home/presentation/widgets/continue_last_test_card.dart';
+import 'package:hafiz_test/features/home/presentation/widgets/continue_reading_card.dart';
+import 'package:hafiz_test/features/home/presentation/widgets/now_playing_card.dart';
+import 'package:hafiz_test/features/home/presentation/widgets/quran_progress_card.dart';
+// import 'package:hafiz_test/features/takbeer/presentation/widgets/takbeer_card.dart';
 
 class QuranDashboardPage extends ConsumerStatefulWidget {
   const QuranDashboardPage({
@@ -186,9 +191,9 @@ class _QuranDashboardPageState extends ConsumerState<QuranDashboardPage>
                       ),
                     )
                   else
-                    _ContinueLastTestCard(lastRead: lastRead),
+                    ContinueLastTestCard(lastRead: lastRead),
                   const SizedBox(height: 10),
-                  _ContinueReadingCard(bookmark: bookmark),
+                  ContinueReadingCard(bookmark: bookmark),
                   // const SizedBox(height: 10),
                   // const TakbeerCard(),
                   Builder(
@@ -210,7 +215,7 @@ class _QuranDashboardPageState extends ConsumerState<QuranDashboardPage>
                       return Column(
                         children: [
                           const SizedBox(height: 10),
-                          _NowPlayingCard(
+                          NowPlayingCard(
                             audioPlayer: audioCenter.audioPlayer,
                             title: title,
                             isLoading: audioCenter.isLoading,
@@ -246,7 +251,7 @@ class _QuranDashboardPageState extends ConsumerState<QuranDashboardPage>
                       );
                     },
                   ),
-                  // _ContinueReadingCard(lastRead: lastRead),
+                  // ContinueReadingCard(lastRead: lastRead),
                   const SizedBox(height: 16),
                   Text(
                     context.l10n.dashboardListenReadHeader,
@@ -374,311 +379,5 @@ class _PinnedSegmentHeaderDelegate extends SliverPersistentHeaderDelegate {
     return minExtent != oldDelegate.minExtent ||
         maxExtent != oldDelegate.maxExtent ||
         child != oldDelegate.child;
-  }
-}
-
-class _ContinueLastTestCard extends StatelessWidget {
-  const _ContinueLastTestCard({required this.lastRead});
-
-  final (Surah, Ayah) lastRead;
-
-  @override
-  Widget build(BuildContext context) {
-    final surah = lastRead.$1;
-    final ayah = lastRead.$2;
-
-    return DashboardFeatureCard(
-      background: DashboardPalette.cardTeal(context),
-      title: context.l10n.dashboardContinueLastTestTitle,
-      onTap: () {
-        context.pushRoute(
-          TestBySurahRoute(
-            surahNumber: surah.number,
-            ayahNumber: ayah.numberInSurah,
-          ),
-        );
-      },
-      right: Image.asset(
-        'assets/img/quran_question_icon.png',
-        width: 72,
-        height: 72,
-        fit: BoxFit.contain,
-      ),
-      child: Row(
-        children: [
-          SvgPicture.asset(
-            'assets/img/brain.svg',
-            width: 22,
-            height: 22,
-            colorFilter: ColorFilter.mode(
-              DashboardPalette.primaryText(context),
-              BlendMode.srcIn,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  surah.englishName,
-                  style: GoogleFonts.cairo(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: DashboardPalette.primaryText(context),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  context.l10n.verseNumberLabel(ayah.numberInSurah),
-                  style: GoogleFonts.inter(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: DashboardPalette.secondaryText(context),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Icon(
-            Icons.arrow_forward,
-            color: DashboardPalette.primaryText(context),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ContinueReadingCard extends StatelessWidget {
-  const _ContinueReadingCard({required this.bookmark});
-
-  final Bookmark? bookmark;
-
-  @override
-  Widget build(BuildContext context) {
-    if (bookmark == null) return const SizedBox.shrink();
-
-    final isDark = DashboardPalette.isDark(context);
-    final surah = bookmark!.surah;
-    final ayah = bookmark!.ayah;
-    final isJuzContext = bookmark!.viewContext == BookmarkViewContext.juz;
-
-    String contextText = '';
-    if (isJuzContext) {
-      contextText =
-          'Juz ${bookmark!.juzNumber}, ${surah.englishName}, Verse ${ayah.numberInSurah}';
-    } else {
-      contextText = '${surah.englishName}, Verse ${ayah.numberInSurah}';
-    }
-
-    return DashboardFeatureCard(
-      background: DashboardPalette.cardPeach(context),
-      title: context.l10n.lastReadTitle,
-      trailingTitle: GestureDetector(
-        onTap: () {
-          context.pushRoute(const BookmarksRoute());
-        },
-        child: Text(
-          context.l10n.seeAllBookmarks,
-          style: GoogleFonts.inter(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: DashboardPalette.primaryText(context).withValues(alpha: 0.7),
-            decoration: TextDecoration.underline,
-          ),
-        ),
-      ),
-      onTap: () => context.pushBookmark(bookmark!),
-      right: Image.asset(
-        'assets/img/open_book_glass_icon.png',
-        width: 64,
-        height: 64,
-        fit: BoxFit.contain,
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: isDark ? Colors.black26 : Colors.white54,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(Icons.menu_book_rounded,
-                size: 18, color: DashboardPalette.primaryText(context)),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  isJuzContext
-                      ? 'Juz ${bookmark!.juzNumber}'
-                      : surah.englishName,
-                  style: GoogleFonts.cairo(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: DashboardPalette.primaryText(context),
-                  ),
-                ),
-                Text(
-                  contextText,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.inter(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: DashboardPalette.secondaryText(context),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Icon(Icons.arrow_forward_ios_rounded,
-              size: 14, color: DashboardPalette.primaryText(context)),
-        ],
-      ),
-    );
-  }
-}
-
-class _NowPlayingCard extends StatelessWidget {
-  final String title;
-  final AudioPlayer audioPlayer;
-  final VoidCallback onTap;
-  final bool isLoading;
-
-  const _NowPlayingCard({
-    required this.audioPlayer,
-    required this.title,
-    required this.isLoading,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return DashboardFeatureCard(
-      onTap: onTap,
-      background: DashboardPalette.cardPurple(context),
-      title: context.l10n.dashboardNowPlayingTitle,
-      right: Image.asset(
-        'assets/img/headset_icon.png',
-        width: 84,
-        height: 84,
-        fit: BoxFit.contain,
-      ),
-      child: StreamBuilder<PlayerState>(
-        stream: audioPlayer.playerStateStream,
-        builder: (context, snap) {
-          final state = snap.data;
-          final processingState =
-              state?.processingState ?? audioPlayer.processingState;
-          final playing = (state?.playing ?? audioPlayer.playing) &&
-              processingState != ProcessingState.completed;
-
-          return Row(
-            children: [
-              Icon(
-                Icons.graphic_eq_rounded,
-                color: DashboardPalette.primaryText(context),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: GoogleFonts.inter(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: DashboardPalette.primaryText(context),
-                      ),
-                    ),
-                    // const SizedBox(height: 10),
-                    // CumulativePlaylistProgressBar(
-                    //   audioPlayer: audioPlayer,
-                    //   minHeight: 4,
-                    //   backgroundColor:
-                    //       const Color(0xFF111827).withValues(alpha: 0.15),
-                    //   valueColor: const Color(0xFF111827),
-                    // ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        IconButton(
-                          onPressed: !isLoading && audioPlayer.hasPrevious
-                              ? () => audioPlayer.seekToPrevious()
-                              : null,
-                          icon: SvgPicture.asset(
-                            'assets/icons/previous.svg',
-                            width: 22,
-                            height: 22,
-                            colorFilter: ColorFilter.mode(
-                              DashboardPalette.primaryText(context),
-                              BlendMode.srcIn,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: isLoading
-                              ? null
-                              : () async {
-                                  if (playing) {
-                                    await audioPlayer.pause();
-                                  } else {
-                                    if (processingState ==
-                                        ProcessingState.completed) {
-                                      await audioPlayer.seek(Duration.zero,
-                                          index: 0);
-                                    }
-                                    await audioPlayer.play();
-                                  }
-                                },
-                          icon: isLoading
-                              ? SizedBox(
-                                  width: 24,
-                                  height: 24,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      DashboardPalette.primaryText(context),
-                                    ),
-                                  ),
-                                )
-                              : Icon(
-                                  playing
-                                      ? Icons.pause_circle_filled_rounded
-                                      : Icons.play_circle_filled_rounded,
-                                  size: 36,
-                                ),
-                        ),
-                        IconButton(
-                          onPressed: !isLoading && audioPlayer.hasNext
-                              ? () => audioPlayer.seekToNext()
-                              : null,
-                          icon: SvgPicture.asset(
-                            'assets/icons/next.svg',
-                            width: 22,
-                            height: 22,
-                            colorFilter: ColorFilter.mode(
-                              DashboardPalette.primaryText(context),
-                              BlendMode.srcIn,
-                            ),
-                          ),
-                        ),
-                      ],
-                    )
-                  ],
-                ),
-              ),
-            ],
-          );
-        },
-      ),
-    );
   }
 }

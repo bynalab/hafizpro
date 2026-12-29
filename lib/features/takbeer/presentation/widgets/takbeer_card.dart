@@ -5,10 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:hafiz_test/main_menu/takbeer_screen.dart';
+import 'package:hafiz_test/features/takbeer/data/takbeer_audio_service.dart';
+import 'package:hafiz_test/features/takbeer/presentation/screens/takbeer_screen.dart';
 import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/routes/app_router.dart';
-import 'package:hafiz_test/main_menu/widgets.dart';
+import 'package:hafiz_test/core/constants/dashboard_palette.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Card widget

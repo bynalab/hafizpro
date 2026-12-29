@@ -6,11 +6,11 @@ import 'package:hafiz_test/features/adhkar/presentation/screens/adhkar_list_page
 import 'package:hafiz_test/features/bookmark/presentation/screens/bookmarks_page.dart';
 import 'package:hafiz_test/juz/juz_list_screen.dart';
 import 'package:hafiz_test/juz/test_by_juz.dart';
-import 'package:hafiz_test/main_menu.dart';
-import 'package:hafiz_test/main_menu/ayah_finder_page.dart';
-import 'package:hafiz_test/main_menu/download_manager_screen.dart';
-import 'package:hafiz_test/main_menu/reading_insights_page.dart';
-import 'package:hafiz_test/main_menu/takbeer_screen.dart';
+import 'package:hafiz_test/features/home/presentation/screens/main_menu.dart';
+import 'package:hafiz_test/features/ayah_finder/presentation/screens/ayah_finder_page.dart';
+import 'package:hafiz_test/features/downloads/presentation/screens/download_manager_screen.dart';
+import 'package:hafiz_test/features/home/presentation/screens/reading_insights_page.dart';
+import 'package:hafiz_test/features/takbeer/presentation/screens/takbeer_screen.dart';
 import 'package:hafiz_test/onboarding_screen.dart';
 import 'package:hafiz_test/routes/pages/juz_reader_page.dart';
 import 'package:hafiz_test/routes/pages/quran_reader_page.dart';

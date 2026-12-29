@@ -9,7 +9,7 @@ import 'package:hafiz_test/util/app_colors.dart';
 import 'package:hafiz_test/util/util.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
-import 'package:hafiz_test/main_menu/widgets.dart';
+import 'package:hafiz_test/core/constants/dashboard_palette.dart';
 import 'package:hafiz_test/widget/star_burst_icon.dart';
 
 @RoutePage()
