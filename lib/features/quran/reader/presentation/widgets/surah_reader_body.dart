@@ -69,7 +69,7 @@ class SurahReaderBody extends StatelessWidget {
             onChanged();
           },
           playingIndexNotifier: viewModel.playingIndexNotifier,
-          isBismillahCurrent: viewModel.isBismillahCurrentNotifier,
+          currentBismillah: viewModel.currentBismillahNotifier,
           dark: isDark,
           contentBottomInset: BottomAudioControls.readerBottomClearance(
             context,
@@ -96,7 +96,7 @@ class SurahReaderBody extends StatelessWidget {
           },
           onControlPressed: viewModel.onAyahControlPressed,
           playingIndexNotifier: viewModel.playingIndexNotifier,
-          isBismillahCurrent: viewModel.isBismillahCurrentNotifier,
+          currentBismillah: viewModel.currentBismillahNotifier,
           isPlayingNotifier: viewModel.isPlayingNotifier,
           audioCenter: viewModel.audioCenter,
           dark: isDark,
@@ -115,7 +115,7 @@ class SurahReaderBody extends StatelessWidget {
           surah: surah,
           showBismillah: showBismillah,
           playingIndexNotifier: viewModel.playingIndexNotifier,
-          isBismillahCurrent: viewModel.isBismillahCurrentNotifier,
+          currentBismillah: viewModel.currentBismillahNotifier,
           isPlayingNotifier: viewModel.isPlayingNotifier,
           audioCenter: viewModel.audioCenter,
           scrollController: viewModel.itemScrollController,

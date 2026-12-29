@@ -34,7 +34,7 @@ class QuranVerseFocusPanel extends StatelessWidget {
     required this.onPageChanged,
     required this.onControlPressed,
     required this.playingIndexNotifier,
-    this.isBismillahCurrent,
+    required this.currentBismillah,
     required this.isPlayingNotifier,
     required this.audioCenter,
     required this.dark,
@@ -58,8 +58,8 @@ class QuranVerseFocusPanel extends StatelessWidget {
   final void Function(int playingIndex) onControlPressed;
   final ValueNotifier<int?> playingIndexNotifier;
 
-  /// Leave null where the audio doesn't play the bismillah.
-  final ValueListenable<bool>? isBismillahCurrent;
+  /// The verse that the bismillah being recited comes before.
+  final ValueListenable<int?> currentBismillah;
   final ValueNotifier<bool> isPlayingNotifier;
   final AudioCenter audioCenter;
   final bool dark;
@@ -111,7 +111,7 @@ class QuranVerseFocusPanel extends StatelessWidget {
                         prefs: prefs,
                         dark: dark,
                         playingIndexNotifier: playingIndexNotifier,
-                        isBismillahCurrent: isBismillahCurrent,
+                        currentBismillah: currentBismillah,
                         isPlayingNotifier: isPlayingNotifier,
                         audioCenter: audioCenter,
                         onControlPressed: onControlPressed,
@@ -186,7 +186,7 @@ class _AyahFocusPage extends ConsumerWidget {
     required this.prefs,
     required this.dark,
     required this.playingIndexNotifier,
-    this.isBismillahCurrent,
+    required this.currentBismillah,
     required this.isPlayingNotifier,
     required this.audioCenter,
     required this.onControlPressed,
@@ -203,8 +203,8 @@ class _AyahFocusPage extends ConsumerWidget {
   final bool dark;
   final ValueNotifier<int?> playingIndexNotifier;
 
-  /// Leave null where the audio doesn't play the bismillah.
-  final ValueListenable<bool>? isBismillahCurrent;
+  /// The verse that the bismillah being recited comes before.
+  final ValueListenable<int?> currentBismillah;
   final ValueNotifier<bool> isPlayingNotifier;
   final AudioCenter audioCenter;
   final void Function(int playingIndex) onControlPressed;
@@ -306,7 +306,8 @@ class _AyahFocusPage extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               BismillahLine(
-                                isCurrent: isBismillahCurrent,
+                                verseIndex: pi,
+                                current: currentBismillah,
                                 style: GoogleFonts.amiri(
                                   fontSize: 28,
                                   height: 2.2,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -8,11 +9,13 @@ import 'package:hafiz_test/extension/quran_extension.dart';
 import 'package:hafiz_test/features/quran/data/quran_repository.dart';
 import 'package:hafiz_test/model/juz.model.dart';
 import 'package:hafiz_test/model/playback_snapshot.model.dart';
+import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/audio_services.dart';
 import 'package:hafiz_test/services/rating_service.dart';
 import 'package:hafiz_test/util/app_messenger.dart';
+import 'package:hafiz_test/util/bismillah.dart';
 import 'package:hafiz_test/util/internet_checker.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:hafiz_test/features/takbeer/data/takbeer_audio_service.dart';
@@ -20,6 +23,10 @@ import 'package:hafiz_test/features/takbeer/data/takbeer_audio_service.dart';
 enum PlaybackOwner { reading, test, juz }
 
 enum AudioPlayerUiState { hidden, collapsed, expanded }
+
+/// Where a juz is playing: a verse, counted from the start of the juz, or the
+/// bismillah before it.
+typedef JuzPosition = ({int verseIndex, bool isBismillah});
 
 class AudioCenter extends ChangeNotifier {
   final AudioServices _audioServices;
@@ -32,13 +39,15 @@ class AudioCenter extends ChangeNotifier {
 
   /// Last ayah index when the loaded playlist is only a repeat range.
   int? _repeatRangeLastAyah;
-  AudioSource? _bismillahAudioSource;
   PlaybackOwner _playbackOwner = PlaybackOwner.reading;
   AudioPlayerUiState _uiState = AudioPlayerUiState.hidden;
   PlaybackSnapshot? _readingSnapshot;
   PlaybackSnapshot? _takbeerResumeSnapshot;
 
-  final ValueNotifier<int?> juzPlayingIndexNotifier = ValueNotifier<int?>(null);
+  final juzPositionNotifier = ValueNotifier<JuzPosition?>(null);
+
+  /// What each track of the loaded juz is.
+  List<JuzPosition> _juzTracks = const [];
 
   PlaybackOwner get playbackOwner => _playbackOwner;
   AudioPlayerUiState get uiState => _uiState;
@@ -90,7 +99,7 @@ class AudioCenter extends ChangeNotifier {
     currentSurahNumber = null;
     currentSurahName = null;
     currentJuzNumber = null;
-    juzPlayingIndexNotifier.value = null;
+    juzPositionNotifier.value = null;
     notifyListeners();
   }
 
@@ -193,7 +202,7 @@ class AudioCenter extends ChangeNotifier {
     _playbackOwner = PlaybackOwner.test;
     _indexSub?.cancel();
     _indexSub = null;
-    juzPlayingIndexNotifier.value = null;
+    juzPositionNotifier.value = null;
 
     if (_audioServices.audioPlayer.playing) {
       unawaited(_audioServices.pause(audioName: currentSurahName));
@@ -214,7 +223,7 @@ class AudioCenter extends ChangeNotifier {
 
     _indexSub?.cancel();
     _indexSub = null;
-    juzPlayingIndexNotifier.value = null;
+    juzPositionNotifier.value = null;
 
     await _audioServices.stop(trackEvent: false);
     _resetPlaybackSession();
@@ -255,9 +264,9 @@ class AudioCenter extends ChangeNotifier {
 
         final playlist = <AudioSource>[];
         if (canPrepend) {
-          final bismillah = await _getBismillahSource();
+          final bismillah = await _getBismillah();
           if (bismillah != null) {
-            playlist.add(bismillah);
+            playlist.add(bismillah.audioSource);
             _readingPlaylistIndexOffset = 1;
           }
         }
@@ -379,9 +388,6 @@ class AudioCenter extends ChangeNotifier {
   }
 
   Future<void> onReciterChanged() async {
-    // Reciter change affects all verse URLs (including our cached Bismillah).
-    _bismillahAudioSource = null;
-
     final audioPlayer = _audioServices.audioPlayer;
     final wasPlaying = audioPlayer.playing;
 
@@ -417,7 +423,7 @@ class AudioCenter extends ChangeNotifier {
 
     if (_playbackOwner == PlaybackOwner.juz && currentJuzNumber != null) {
       final j = currentJuzNumber!;
-      final startIndex = (audioPlayer.currentIndex ?? 0);
+      final startIndex = juzPositionNotifier.value?.verseIndex ?? 0;
       await toggleJuz(
         findJuzByNumber(j),
         startIndex: startIndex,
@@ -455,18 +461,15 @@ class AudioCenter extends ChangeNotifier {
     return true;
   }
 
-  Future<AudioSource?> _getBismillahSource() async {
-    final cached = _bismillahAudioSource;
-    if (cached != null) return cached;
-
+  /// Null when it can't be played, such as offline without Al-Fatihah
+  /// downloaded. Verses should still play then.
+  Future<Ayah?> _getBismillah() async {
     try {
-      final surah1 = await _quran.getSurah(1);
+      final surah1 = await _quran.getSurah(1, forPlayback: true);
       if (surah1.ayahs.isEmpty) return null;
       if (surah1.isSurahLevelAudio) return null;
 
-      final src = surah1.ayahs.first.audioSource;
-      _bismillahAudioSource = src;
-      return src;
+      return surah1.ayahs.first;
     } catch (_) {
       return null;
     }
@@ -517,7 +520,7 @@ class AudioCenter extends ChangeNotifier {
         currentJuzNumber = null;
         _indexSub?.cancel();
         _indexSub = null;
-        juzPlayingIndexNotifier.value = null;
+        juzPositionNotifier.value = null;
       }
 
       await _restoreReadingSession(snapshot);
@@ -532,7 +535,7 @@ class AudioCenter extends ChangeNotifier {
       currentJuzNumber = null;
       _indexSub?.cancel();
       _indexSub = null;
-      juzPlayingIndexNotifier.value = null;
+      juzPositionNotifier.value = null;
     }
 
     final audioPlayer = _audioServices.audioPlayer;
@@ -576,12 +579,13 @@ class AudioCenter extends ChangeNotifier {
           startIndex: startIndex,
           fullSurah: fullSurah,
         )
-            ? await _getBismillahSource()
+            ? await _getBismillah()
             : null;
 
         _readingPlaylistIndexOffset = bismillah == null ? 0 : 1;
 
-        final playlist = fullSurah.audioSources.prependBismillah(bismillah);
+        final playlist =
+            fullSurah.audioSources.prependBismillah(bismillah?.audioSource);
 
         if (_uiState == AudioPlayerUiState.hidden) {
           _uiState = AudioPlayerUiState.expanded;
@@ -622,7 +626,7 @@ class AudioCenter extends ChangeNotifier {
       currentJuzNumber = null;
       _indexSub?.cancel();
       _indexSub = null;
-      juzPlayingIndexNotifier.value = null;
+      juzPositionNotifier.value = null;
     }
 
     final audioPlayer = _audioServices.audioPlayer;
@@ -640,6 +644,28 @@ class AudioCenter extends ChangeNotifier {
     }
 
     await toggleSurah(surah, startIndex: index);
+  }
+
+  /// Plays from a verse, counted from the start of the juz, and carries on.
+  Future<void> playJuzFromVerse(JuzModel juz, int verseIndex) async {
+    if (isLoading) return;
+
+    final isLoaded = _playbackOwner == PlaybackOwner.juz &&
+        isCurrentJuz(juz.number) &&
+        audioPlayer.sequence.isNotEmpty;
+    if (!isLoaded) return toggleJuz(juz, startIndex: verseIndex);
+
+    final track =
+        _juzTracks.indexOf((verseIndex: verseIndex, isBismillah: false));
+    if (track < 0) return;
+
+    if (_uiState == AudioPlayerUiState.hidden) {
+      _uiState = AudioPlayerUiState.expanded;
+    }
+    await audioPlayer.seek(Duration.zero, index: track);
+    isPlaying = true;
+    notifyListeners();
+    unawaited(_audioServices.play(audioName: currentSurahName));
   }
 
   Future<void> toggleJuz(
@@ -670,12 +696,6 @@ class AudioCenter extends ChangeNotifier {
           _uiState = AudioPlayerUiState.expanded;
         }
 
-        // Resume playback without rewinding. Only seek when a non-zero index
-        // is explicitly requested (e.g. user taps a specific verse).
-        if (startIndex != 0) {
-          final clamped = startIndex.clamp(0, audioPlayer.sequence.length - 1);
-          await audioPlayer.seek(Duration.zero, index: clamped);
-        }
         isPlaying = true;
         notifyListeners();
         unawaited(_audioServices.play(audioName: currentSurahName));
@@ -688,11 +708,18 @@ class AudioCenter extends ChangeNotifier {
     currentJuzNumber = juz.number;
     currentSurahNumber = null;
     currentSurahName = 'Juz ${juz.number}';
-    juzPlayingIndexNotifier.value = null;
+    juzPositionNotifier.value = null;
     notifyListeners();
 
     try {
       final playlist = <AudioSource>[];
+      final tracks = <JuzPosition>[];
+      var verseIndex = 0;
+
+      final hasBismillah = juz
+          .surahRanges()
+          .any((r) => r.startAyah == 1 && Bismillah.shouldShow(r.surahNumber));
+      final bismillah = hasBismillah ? await _getBismillah() : null;
 
       for (final range in juz.surahRanges()) {
         final full =
@@ -709,7 +736,18 @@ class AudioCenter extends ChangeNotifier {
         if (clampedEnd < clampedStart) continue;
 
         final slice = full.ayahs.sublist(clampedStart, clampedEnd + 1);
-        playlist.addAll(slice.map((a) => a.audioSource));
+        if (bismillah != null &&
+            clampedStart == 0 &&
+            Bismillah.shouldShow(range.surahNumber) &&
+            !full.isSurahLevelAudio) {
+          // The player needs a separate source for each track.
+          playlist.add(bismillah.audioSource);
+          tracks.add((verseIndex: verseIndex, isBismillah: true));
+        }
+        for (final ayah in slice) {
+          playlist.add(ayah.audioSource);
+          tracks.add((verseIndex: verseIndex++, isBismillah: false));
+        }
       }
 
       if (playlist.isEmpty) {
@@ -721,14 +759,17 @@ class AudioCenter extends ChangeNotifier {
       }
 
       await _audioServices.setPlaylistAudio(playlist);
-      final clamped = startIndex.clamp(0, playlist.length - 1);
-      await audioPlayer.seek(Duration.zero, index: clamped);
+      _juzTracks = tracks;
+      // The first track for a verse is its bismillah, if it has one.
+      final firstTrack = tracks.indexWhere((t) => t.verseIndex == startIndex);
+      await audioPlayer.seek(Duration.zero, index: max(0, firstTrack));
 
       await _indexSub?.cancel();
       _indexSub = audioPlayer.currentIndexStream.listen((idx) {
         if (_playbackOwner != PlaybackOwner.juz) return;
         if (currentJuzNumber != juz.number) return;
-        juzPlayingIndexNotifier.value = idx;
+        juzPositionNotifier.value =
+            idx == null ? null : _juzTracks.elementAtOrNull(idx);
       });
 
       unawaited(_audioServices.play(audioName: currentSurahName));
@@ -753,7 +794,7 @@ class AudioCenter extends ChangeNotifier {
     isPlaying = false;
     _indexSub?.cancel();
     _indexSub = null;
-    juzPlayingIndexNotifier.value = null;
+    juzPositionNotifier.value = null;
     _uiState = AudioPlayerUiState.hidden;
     notifyListeners();
     await _audioServices.stop(audioName: currentSurahName);
@@ -763,7 +804,7 @@ class AudioCenter extends ChangeNotifier {
   void dispose() {
     _playerStateSub?.cancel();
     _indexSub?.cancel();
-    juzPlayingIndexNotifier.dispose();
+    juzPositionNotifier.dispose();
 
     super.dispose();
   }

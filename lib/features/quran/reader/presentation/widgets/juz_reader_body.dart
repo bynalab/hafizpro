@@ -80,6 +80,7 @@ class JuzReaderBody extends StatelessWidget {
             onChanged();
           },
           playingIndexNotifier: viewModel.playingIndexNotifier,
+          currentBismillah: viewModel.currentBismillahNotifier,
           dark: isDark,
           contentBottomInset: BottomAudioControls.readerBottomClearance(
             context,
@@ -114,6 +115,7 @@ class JuzReaderBody extends StatelessWidget {
           },
           onControlPressed: onPlayPressed,
           playingIndexNotifier: viewModel.playingIndexNotifier,
+          currentBismillah: viewModel.currentBismillahNotifier,
           isPlayingNotifier: viewModel.isPlayingNotifier,
           audioCenter: viewModel.audioCenter,
           dark: isDark,

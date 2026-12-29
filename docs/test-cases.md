@@ -63,14 +63,14 @@ Run in **List, Focus and Mushaf**, for a surah and for a juz.
 
 - [ ] **5.1 ★ Play a surah:** bismillah first (not for 1 and 9), highlighted while it plays, then verse 1. After that the current verse is highlighted
 - [ ] **5.2 ★ Follows along:** List scrolls to the current verse, Focus turns the page, and Mushaf turns the page and scrolls to the verse
-- [ ] **5.3 ★ Play one verse:** its play button starts there
+- [ ] **5.3 ★ Play one verse:** its play button starts there, also while another verse is playing, in a surah and in a juz
 - [ ] **5.4 Pause and resume:** continues from the same place
 - [ ] **5.5 Player bar:** collapses and expands, the slider moves the audio, and text isn't hidden behind it
 - [ ] **5.6 Speed:** 1x → 1.5x → 2x → 1x
 - [ ] **5.7 Repeat:** off → surah → verse → off, and each one repeats correctly
 - [ ] **5.8 Repeat verses:** hold the repeat button, pick 3 to 5 → only those repeat. Turn repeat off → the surah continues after verse 5
 - [ ] **5.9 ★ End of surah:** the next surah starts and the reader moves to it
-- [ ] **5.10 Play a juz:** continues from one surah to the next
+- [ ] **5.10 Play a juz:** continues from one surah to the next, with the bismillah played and highlighted in between (not before 1 and 9)
 - [ ] **5.11 ★ Screen off:** audio continues, and the lock screen controls work
 - [ ] **5.12 Interruptions:** a phone call, another audio app, unplugged headphones → no overlapping sound, no crash
 - [ ] **5.13 Leave the reader:** audio continues, and home shows Now Playing

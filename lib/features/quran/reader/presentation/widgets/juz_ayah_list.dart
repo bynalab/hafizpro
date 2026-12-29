@@ -69,11 +69,13 @@ class JuzAyahList extends ConsumerWidget {
           case JuzSurahTitle(:final title):
             return _SurahMarker(title: title);
 
-          case JuzBismillah():
+          case JuzBismillah(:final verseIndex):
             return Padding(
-              key: const ValueKey('bismillah'),
+              key: ValueKey('bismillah_$verseIndex'),
               padding: const EdgeInsets.fromLTRB(18, 6, 18, 12),
               child: BismillahLine(
+                verseIndex: verseIndex,
+                current: viewModel.currentBismillahNotifier,
                 style: GoogleFonts.amiri(
                   fontSize: 24,
                   height: 2,

@@ -89,14 +89,16 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
     final mode = ReadingPreferences.fromStorage(_storage).readerViewMode;
     _layout.syncWithMode(
       mode: mode,
-      playingIndex: viewModel.playingIndexNotifier.value,
+      playingIndex: viewModel.playingIndexNotifier.value ??
+          viewModel.currentBismillahNotifier.value,
       focusPageCount: _ayahs.length,
       mushafAyahs: [for (final entry in _ayahs) entry.ayah],
     );
   }
 
   void _onPlayingIndexChangedForReader() {
-    final idx = viewModel.playingIndexNotifier.value;
+    final idx = viewModel.playingIndexNotifier.value ??
+        viewModel.currentBismillahNotifier.value;
     if (idx == null || _ayahs.isEmpty) return;
 
     final mode = ReadingPreferences.fromStorage(_storage).readerViewMode;
@@ -150,14 +152,14 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
 
-        final idx = viewModel.initialPlayingIndex(
+        final position = viewModel.initialPosition(
           initialAyahIndex: widget.initialAyahIndex,
           initialSurahNumber: widget.initialSurahNumber,
           initialAyahNumber: widget.initialAyahNumber,
           ayahs: _ayahs,
         );
 
-        _setPlayingIndexAndScroll(idx, animated: false);
+        _showPosition(position, animated: false);
       });
     } catch (e) {
       if (!mounted) return;
@@ -186,7 +188,9 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
     _viewModel.initiateListeners();
     _viewModel.playingIndexNotifier
         .addListener(_onPlayingIndexChangedForReader);
-    _audioCenter.juzPlayingIndexNotifier.addListener(_onJuzAudioIndexChanged);
+    _viewModel.currentBismillahNotifier
+        .addListener(_onPlayingIndexChangedForReader);
+    _audioCenter.juzPositionNotifier.addListener(_onJuzAudioIndexChanged);
     _load();
   }
 
@@ -194,10 +198,11 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
   void dispose() {
     _viewModel.playingIndexNotifier
         .removeListener(_onPlayingIndexChangedForReader);
+    _viewModel.currentBismillahNotifier
+        .removeListener(_onPlayingIndexChangedForReader);
     viewModel.itemPositionsListener.itemPositions
         .removeListener(_onPositionsChanged);
-    _audioCenter.juzPlayingIndexNotifier
-        .removeListener(_onJuzAudioIndexChanged);
+    _audioCenter.juzPositionNotifier.removeListener(_onJuzAudioIndexChanged);
     _viewModelSubscription?.close();
     _layout.dispose();
     super.dispose();
@@ -207,26 +212,23 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
     if (!mounted) return;
     if (!_audioCenter.isCurrentJuz(widget.juz.number)) return;
 
-    final idx = _audioCenter.juzPlayingIndexNotifier.value;
-    _setPlayingIndexAndScroll(idx, animated: true);
+    _showPosition(_audioCenter.juzPositionNotifier.value, animated: true);
   }
 
-  void _setPlayingIndexAndScroll(int? idx, {required bool animated}) {
-    if (idx == null) return;
-
+  void _showPosition(JuzPosition? position, {required bool animated}) {
     final layoutMode = ReadingPreferences.fromStorage(_storage).readerViewMode;
     final scrollList = layoutMode == QuranReaderViewMode.normal;
 
     if (scrollList && !viewModel.itemScrollController.isAttached) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        _setPlayingIndexAndScroll(idx, animated: animated);
+        _showPosition(position, animated: animated);
       });
       return;
     }
 
-    viewModel.scrollToGlobalIndex(
-      idx,
+    viewModel.showPosition(
+      position,
       animated: animated,
       scrollList: scrollList,
     );
@@ -298,8 +300,10 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
             playingIndex: () => viewModel.playingIndexNotifier.value,
             syncLayout: _syncReaderModeWithView,
             rebuild: () => setState(() {}),
-            scrollToPlayingIndex: (i, {required animated}) =>
-                _setPlayingIndexAndScroll(i, animated: animated),
+            scrollToPlayingIndex: (i, {required animated}) => _showPosition(
+              (verseIndex: i, isBismillah: false),
+              animated: animated,
+            ),
           );
         },
       ),

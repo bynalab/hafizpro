@@ -96,7 +96,9 @@ class _QuranViewState extends ConsumerState<QuranView> {
 
   void _onBismillahChanged() {
     final surahVm = viewModel.surah;
-    if (!viewModel.isBismillahCurrentNotifier.value || surahVm == null) return;
+    if (viewModel.currentBismillahNotifier.value == null || surahVm == null) {
+      return;
+    }
 
     _layout.followPlayingIndex(
       mode: ReadingPreferences.fromStorage(_storage).readerViewMode,
@@ -138,7 +140,7 @@ class _QuranViewState extends ConsumerState<QuranView> {
 
     viewModel.initiateListeners();
     viewModel.playingIndexNotifier.addListener(_onPlayingIndexChanged);
-    viewModel.isBismillahCurrentNotifier.addListener(_onBismillahChanged);
+    viewModel.currentBismillahNotifier.addListener(_onBismillahChanged);
     viewModel.initialize(widget.surah.number).then((_) {
       if (mounted) {
         _trackingMode = _progress.trackingMode;
@@ -252,7 +254,7 @@ class _QuranViewState extends ConsumerState<QuranView> {
     _layout.dispose();
     _progressController?.dispose();
     viewModel.playingIndexNotifier.removeListener(_onPlayingIndexChanged);
-    viewModel.isBismillahCurrentNotifier.removeListener(_onBismillahChanged);
+    viewModel.currentBismillahNotifier.removeListener(_onBismillahChanged);
     _viewModelSubscription?.close();
 
     super.dispose();

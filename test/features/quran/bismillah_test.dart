@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hafiz_test/data/juz_list.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/features/quran/data/quran_repository.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/quran_viewmodel.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/screens/juz_reader_screen.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/screens/quran_reader_screen.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/bismillah_line.dart';
 import 'package:hafiz_test/features/quran/reader/providers/reader_service_providers.dart';
@@ -86,6 +88,8 @@ void main() {
     when(() => services.setPlaylistAudio(any())).thenAnswer((call) async {
       playlist = call.positionalArguments.first as List<AudioSource>;
     });
+    when(() => services.pause(audioName: any(named: 'audioName')))
+        .thenAnswer((_) async {});
     when(() => services.play(audioName: any(named: 'audioName')))
         .thenAnswer((_) async {});
 
@@ -134,18 +138,18 @@ void main() {
     }
 
     void expectBismillah(QuranViewModel reader) {
-      expect(reader.isBismillahCurrentNotifier.value, isTrue);
+      expect(reader.currentBismillahNotifier.value, 0);
       expect(reader.playingIndexNotifier.value, isNull);
     }
 
     void expectVerse(QuranViewModel reader, int index) {
-      expect(reader.isBismillahCurrentNotifier.value, isFalse);
+      expect(reader.currentBismillahNotifier.value, isNull);
       expect(reader.playingIndexNotifier.value, index);
     }
 
     test('the bismillah first, then the verses, and again on repeat', () async {
       final reader = await openSurah(78);
-      expect(reader.isBismillahCurrentNotifier.value, isFalse);
+      expect(reader.currentBismillahNotifier.value, isNull);
 
       await reader.togglePlayPause();
       expectBismillah(reader);
@@ -209,11 +213,12 @@ void main() {
       goToTrack(0);
       expectBismillah(reader);
       await audio.toggleSurah(findSurahByNumber(112));
-      expect(reader.isBismillahCurrentNotifier.value, isFalse);
+      expect(reader.currentBismillahNotifier.value, isNull);
     });
 
     test('verse 1 is current when the bismillah audio is missing', () async {
-      when(() => quran.getSurah(1)).thenThrow(Exception('offline'));
+      when(() => quran.getSurah(1, forPlayback: true))
+          .thenThrow(Exception('offline'));
       final reader = await openSurah(78);
 
       await reader.togglePlayPause();
@@ -222,7 +227,155 @@ void main() {
     });
   });
 
+  group('in a juz', () {
+    // An-Naba has 40 verses, so An-Nazi'at starts at index 40.
+    const nazi = 40;
+    final juz30 = findJuzByNumber(30);
+
+    void expectPosition(int verseIndex, {required bool isBismillah}) {
+      expect(
+        audio.juzPositionNotifier.value,
+        (verseIndex: verseIndex, isBismillah: isBismillah),
+      );
+    }
+
+    test('it plays before each surah, from its own source', () async {
+      await audio.toggleJuz(juz30);
+
+      expect(playlist, hasLength(564 + 37));
+      expect(playlist.toSet(), hasLength(playlist.length));
+      final bismillahs = playlist
+          .cast<UriAudioSource>()
+          .where((source) => source.uri.path == '/1/1.mp3');
+      expect(bismillahs, hasLength(37));
+    });
+
+    test('verse numbers stay right after each one', () async {
+      await audio.toggleJuz(juz30);
+      goToTrack(0);
+      expectPosition(0, isBismillah: true);
+      goToTrack(1);
+      expectPosition(0, isBismillah: false);
+      goToTrack(40);
+      expectPosition(39, isBismillah: false);
+      goToTrack(41);
+      expectPosition(nazi, isBismillah: true);
+      goToTrack(42);
+      expectPosition(nazi, isBismillah: false);
+      goToTrack(600);
+      expectPosition(563, isBismillah: false);
+    });
+
+    test('not in the middle of a surah, or before 1 and 9', () async {
+      await audio.toggleJuz(findJuzByNumber(2));
+      expect(playlist, hasLength(findJuzByNumber(2).ayahCount));
+
+      // Al-Fatihah has none, Al-Baqarah has one.
+      await audio.toggleJuz(findJuzByNumber(1));
+      expect(playlist, hasLength(findJuzByNumber(1).ayahCount + 1));
+
+      // Al-Anfal starts in juz 9, so juz 10 only reaches At-Tawbah.
+      await audio.toggleJuz(findJuzByNumber(10));
+      expect(playlist, hasLength(findJuzByNumber(10).ayahCount));
+    });
+
+    test('starting at a surah includes it, a later verse does not', () async {
+      await audio.toggleJuz(juz30, startIndex: nazi);
+      goToTrack(track!);
+      expectPosition(nazi, isBismillah: true);
+
+      await audio.toggleJuz(juz30, startIndex: nazi + 5, forceReload: true);
+      goToTrack(track!);
+      expectPosition(nazi + 5, isBismillah: false);
+    });
+
+    test('tapping another verse while it plays goes to that verse', () async {
+      await audio.toggleJuz(juz30);
+      await audio.playJuzFromVerse(juz30, nazi + 5);
+
+      expectPosition(nazi + 5, isBismillah: false);
+      expect(audio.isPlaying, isTrue);
+    });
+
+    test('changing reciter stays on the same verse', () async {
+      await audio.toggleJuz(juz30);
+      await audio.playJuzFromVerse(juz30, nazi + 5);
+
+      await audio.onReciterChanged();
+      goToTrack(track!);
+
+      expectPosition(nazi + 5, isBismillah: false);
+    });
+
+    test('only the verses play when its audio is missing', () async {
+      when(() => quran.getSurah(1, forPlayback: true))
+          .thenThrow(Exception('offline'));
+
+      await audio.toggleJuz(juz30);
+
+      expect(playlist, hasLength(564));
+      goToTrack(nazi);
+      expectPosition(nazi, isBismillah: false);
+    });
+  });
+
   for (final mode in QuranReaderViewMode.values) {
+    testWidgets('juz: ${mode.name} layout moves to it and highlights it',
+        (tester) async {
+      Finder highlighted() => find.byWidgetPredicate(
+            (widget) =>
+                widget is BismillahLine &&
+                widget.current.value == widget.verseIndex,
+          );
+      Future<void> settle() async {
+        for (var i = 0; i < 25; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      when(() => quran.getSurahs(any())).thenAnswer(
+        (call) async => [
+          for (final number in call.positionalArguments.first as List<int>)
+            await quran.getSurah(number),
+        ],
+      );
+      final juz = findJuzByNumber(30);
+      await setQuranReaderViewModePreference(storage, mode);
+      await audio.toggleJuz(juz);
+      goToTrack(41);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: JuzQuranView(juz: juz),
+          ),
+        ),
+      );
+
+      // Opened during the second surah's bismillah.
+      await settle();
+      expect(highlighted().hitTestable(), findsOneWidget);
+
+      goToTrack(42);
+      await settle();
+      expect(highlighted(), findsNothing);
+
+      // The end of the second surah, then the third one's bismillah.
+      goToTrack(87);
+      await settle();
+      expect(highlighted(), findsNothing);
+      goToTrack(88);
+      await settle();
+      expect(highlighted().hitTestable(), findsOneWidget);
+      expect(
+        tester.widget<BismillahLine>(highlighted()).verseIndex,
+        86,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('${mode.name} layout highlights it, and returns to it',
         (tester) async {
       await setQuranReaderViewModePreference(storage, mode);

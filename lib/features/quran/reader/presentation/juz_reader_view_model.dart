@@ -12,7 +12,14 @@ class JuzReaderViewModel {
   JuzReaderViewModel({
     required this.juzNumber,
     required this.audioCenter,
-  });
+  }) {
+    // The bismillah and a verse are never current together.
+    playingIndexNotifier.addListener(() {
+      if (playingIndexNotifier.value != null) {
+        currentBismillahNotifier.value = null;
+      }
+    });
+  }
 
   final int juzNumber;
   final AudioCenter audioCenter;
@@ -20,7 +27,11 @@ class JuzReaderViewModel {
   final itemScrollController = ItemScrollController();
   final itemPositionsListener = ItemPositionsListener.create();
 
+  /// The current verse. Null while a bismillah is current.
   final playingIndexNotifier = ValueNotifier<int?>(null);
+
+  /// The verse that the current bismillah comes before.
+  final currentBismillahNotifier = ValueNotifier<int?>(null);
   final isPlayingNotifier = ValueNotifier<bool>(false);
 
   List<int> _globalAyahIndexToEntryIndex = const [];
@@ -45,20 +56,32 @@ class JuzReaderViewModel {
     });
   }
 
-  void scrollToGlobalIndex(
-    int? idx, {
+  void showPosition(
+    JuzPosition? position, {
     required bool animated,
     required bool scrollList,
   }) {
-    if (idx == null) return;
+    if (position == null) {
+      currentBismillahNotifier.value = null;
+      return;
+    }
+
+    final (verseIndex: idx, :isBismillah) = position;
     if (_globalAyahIndexToEntryIndex.isEmpty) return;
     if (idx < 0 || idx >= _globalAyahIndexToEntryIndex.length) return;
 
-    playingIndexNotifier.value = idx;
+    if (isBismillah) {
+      playingIndexNotifier.value = null;
+      currentBismillahNotifier.value = idx;
+    } else {
+      playingIndexNotifier.value = idx;
+    }
 
     if (!scrollList) return;
 
-    final entryIndex = _globalAyahIndexToEntryIndex[idx];
+    // The bismillah is the row above its verse.
+    final entryIndex =
+        _globalAyahIndexToEntryIndex[idx] - (isBismillah ? 1 : 0);
 
     if (!itemScrollController.isAttached) return;
 
@@ -74,7 +97,7 @@ class JuzReaderViewModel {
     }
   }
 
-  int? initialPlayingIndex({
+  JuzPosition? initialPosition({
     int? initialAyahIndex,
     int? initialSurahNumber,
     int? initialAyahNumber,
@@ -86,11 +109,10 @@ class JuzReaderViewModel {
       initialAyahNumber: initialAyahNumber,
       ayahs: ayahs,
     );
-    if (fromArgs != null) return fromArgs;
+    if (fromArgs != null) return (verseIndex: fromArgs, isBismillah: false);
 
     if (audioCenter.isCurrentJuz(juzNumber)) {
-      return audioCenter.juzPlayingIndexNotifier.value ??
-          audioPlayer.currentIndex;
+      return audioCenter.juzPositionNotifier.value;
     }
 
     return null;
@@ -138,12 +160,13 @@ class JuzReaderViewModel {
     if (globalIndex >= _globalAyahIndexToEntryIndex.length) return;
 
     isPlayingNotifier.value = true;
-    await audioCenter.toggleJuz(juz, startIndex: globalIndex);
+    await audioCenter.playJuzFromVerse(juz, globalIndex);
   }
 
   void dispose() {
     _playerStateSub?.cancel();
     playingIndexNotifier.dispose();
+    currentBismillahNotifier.dispose();
     isPlayingNotifier.dispose();
   }
 }
