@@ -8,6 +8,8 @@ import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/features/quran/data/quran_repository.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/screens/juz_reader_screen.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/screens/quran_reader_screen.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_mushaf_panel.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_top_bar.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
@@ -127,5 +129,23 @@ void main() {
     expect(find.text(findSurahByNumber(112).englishName), findsWidgets);
     expect(find.text(Bismillah.glyph), findsWidgets);
     expect(verse('verse 78:1'), findsNothing);
+  });
+
+  testWidgets('changing the reader settings keeps the current verse',
+      (tester) async {
+    await openReader(
+      tester,
+      QuranView(surah: findSurahByNumber(78), initialAyahNumber: 30),
+      QuranReaderViewMode.verseFocus,
+    );
+    expect(verse('verse 78:30'), findsOneWidget);
+
+    await setQuranReaderViewModePreference(storage, QuranReaderViewMode.mushaf);
+    tester.widget<ReaderTopBar>(find.byType(ReaderTopBar)).onSettingsChanged();
+    await tester.pumpAndSettle();
+
+    final panel =
+        tester.widget<QuranMushafPanel>(find.byType(QuranMushafPanel));
+    expect(panel.playingIndexNotifier.value, 29);
   });
 }
