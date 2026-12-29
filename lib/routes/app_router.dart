@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:hafiz_test/adhkar/adhkar_detail_page.dart';
 import 'package:hafiz_test/adhkar/adhkar_list_page.dart';
 import 'package:hafiz_test/bookmark/bookmarks_page.dart';
-import 'package:hafiz_test/enum/surah_select_action.dart';
 import 'package:hafiz_test/juz/juz_list_screen.dart';
 import 'package:hafiz_test/juz/test_by_juz.dart';
 import 'package:hafiz_test/main_menu.dart';
