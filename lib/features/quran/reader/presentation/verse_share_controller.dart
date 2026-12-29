@@ -7,7 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
-import 'package:hafiz_test/quran/share/verse_share_image.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/verse_share_image.dart';
 import 'package:hafiz_test/util/app_messenger.dart';
 import 'package:hafiz_test/util/quran_arabic_display.dart';
 import 'package:path_provider/path_provider.dart';

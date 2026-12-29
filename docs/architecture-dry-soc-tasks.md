@@ -85,10 +85,10 @@ Use `git mv`, one feature per PR. Combine with step 2 when it's the same feature
 - [x] Adhkar → `features/adhkar/` (#77)
 - [x] Home and dashboard → `features/home/` ([#78](https://github.com/bynalab/hafizpro/pull/78)). `main_menu/widgets.dart` is split into one file per widget: shared ones in `lib/shared/widgets/`, colors in `lib/core/constants/dashboard_palette.dart`
 - [x] Takbeer, downloads and ayah finder → their own feature folders (#78)
-- [x] Turned the `_build...()` methods in `takbeer_screen.dart` and `download_manager_screen.dart` into widgets
-- [ ] Other Quran code → `features/quran/`, including `quran_viewmodel.dart` into `reader/`
-
-While moving the Quran code, also turn the `_build...()` methods in `bottom_audio_controls.dart` into widgets (style guide rule).
+- [x] Turned the `_build...()` methods in `takbeer_screen.dart` and `download_manager_screen.dart` into widgets ([#79](https://github.com/bynalab/hafizpro/pull/79))
+- [x] Other Quran code → `features/quran/`: `reader/`, `lists/` (surah and juz lists) and `test/` (test screens)
+- [ ] Turn the `_build...()` methods in the Quran code into widgets
+- [ ] Splash and onboarding → `features/onboarding/`
 
 Optional: split the list bodies out of the two reader screens (767 and 791 lines).
 
@@ -153,7 +153,7 @@ Checked in the code. Merged into `dev`.
 |------|------|
 | Reader screens and widgets | `lib/features/quran/reader/presentation/` |
 | Reader providers | `lib/features/quran/reader/providers/reader_service_providers.dart` |
-| Surah view model | `lib/quran/quran_viewmodel.dart` |
+| Surah view model | `lib/features/quran/reader/presentation/quran_viewmodel.dart` |
 | Audio provider | `lib/providers/audio_providers.dart` |
 | Routes | `lib/routes/app_router.dart` |
 | Reader navigation helpers | `lib/routes/reader_navigation.dart` |

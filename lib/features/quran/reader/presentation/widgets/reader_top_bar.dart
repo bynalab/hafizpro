@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_back_button.dart';
-import 'package:hafiz_test/quran/widgets/quran_settings_button.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_settings_button.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 
 /// Teal reader header: back, title slot, settings.

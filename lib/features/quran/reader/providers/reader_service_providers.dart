@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hafiz_test/locator.dart';
 import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/juz_reader_view_model.dart';
-import 'package:hafiz_test/quran/quran_viewmodel.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/quran_viewmodel.dart';
 import 'package:hafiz_test/services/surah.services.dart';
 
 /// Reader-specific Riverpod bindings.

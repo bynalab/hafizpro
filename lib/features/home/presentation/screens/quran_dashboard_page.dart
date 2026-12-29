@@ -15,7 +15,7 @@ import 'package:hafiz_test/routes/reader_navigation.dart';
 import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
-// import 'package:hafiz_test/surah/surah_list_screen.dart';
+// import 'package:hafiz_test/features/quran/lists/presentation/screens/surah_list_screen.dart';
 import 'package:hafiz_test/util/app_colors.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 

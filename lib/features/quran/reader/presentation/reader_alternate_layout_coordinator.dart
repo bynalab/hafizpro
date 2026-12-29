@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
-import 'package:hafiz_test/quran/focus_read/mushaf_surah_layout.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/mushaf_surah_layout.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
 
 /// Manages page controllers for non-list Quran reader layouts.
