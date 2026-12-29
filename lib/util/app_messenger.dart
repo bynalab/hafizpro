@@ -59,12 +59,13 @@ class AppMessenger {
             borderRadius: BorderRadius.circular(20),
           ),
           backgroundColor: const Color(0xFF1E2923),
-      ),
-    );
+        ),
+      );
   }
 
   static void showRepeatRangeToast(BuildContext context, int start, int end) {
-    _showCenteredToast(context, context.l10n.repeatVersesRangeToast(start, end));
+    _showCenteredToast(
+        context, context.l10n.repeatVersesRangeToast(start, end));
   }
 
   static void _showCenteredToast(BuildContext context, String text) {

@@ -122,10 +122,15 @@ class QuranSettingsButton extends StatelessWidget {
                               icon: Icons.language_rounded,
                               isDark: isDark,
                               onTap: () async {
-                                final selected = storage.getString('translation_id') ?? 'en_khattab';
-                                final result = await TranslationPickerSheet(selected: selected).openBottomSheet(ctx);
+                                final selected =
+                                    storage.getString('translation_id') ??
+                                        'en_khattab';
+                                final result = await TranslationPickerSheet(
+                                        selected: selected)
+                                    .openBottomSheet(ctx);
                                 if (result != null) {
-                                  await storage.setString('translation_id', result.id);
+                                  await storage.setString(
+                                      'translation_id', result.id);
                                   onChanged();
                                 }
                               },
@@ -306,7 +311,8 @@ class QuranSettingsButton extends StatelessWidget {
                                 const SizedBox(width: 6),
                                 Expanded(
                                   child: _LayoutChip(
-                                    label: context.l10n.quranSettingsLayoutFocus,
+                                    label:
+                                        context.l10n.quranSettingsLayoutFocus,
                                     icon: Icons.auto_stories_rounded,
                                     selected: prefs.readerViewMode ==
                                         QuranReaderViewMode.verseFocus,
@@ -325,7 +331,8 @@ class QuranSettingsButton extends StatelessWidget {
                                 const SizedBox(width: 6),
                                 Expanded(
                                   child: _LayoutChip(
-                                    label: context.l10n.quranSettingsLayoutMushaf,
+                                    label:
+                                        context.l10n.quranSettingsLayoutMushaf,
                                     icon: Icons.menu_book_rounded,
                                     selected: prefs.readerViewMode ==
                                         QuranReaderViewMode.mushaf,

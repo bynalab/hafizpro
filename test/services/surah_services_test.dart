@@ -22,6 +22,7 @@ class MockSurahSource extends Mock implements SurahSource {}
 class MockAudioDownloadService extends Mock implements AudioDownloadService {}
 
 class FakeTarteelSelection extends Fake implements TarteelSelection {}
+
 class FakeSurah extends Fake implements Surah {}
 
 void main() {
@@ -112,7 +113,8 @@ void main() {
         // Assert
         expect(result, isA<Surah>());
         expect(result.number, equals(1));
-        expect(result.ayahs.first.audio, equals('https://audio-cdn.tarteel.ai/quran/alafasy/001001.mp3'));
+        expect(result.ayahs.first.audio,
+            equals('https://audio-cdn.tarteel.ai/quran/alafasy/001001.mp3'));
         verify(() => mockStorageServices.getReciterId()).called(1);
         verify(() => mockSurahSource.getSurah(surahNumber)).called(1);
         verify(() => mockAudioDownloadService.getLocalAudioUrlIfExists(

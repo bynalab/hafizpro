@@ -217,8 +217,7 @@ class _AdhkarItemBody extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color:
-                  isDark ? const Color(0xFF0F0F0F) : const Color(0xFF111827),
+              color: isDark ? const Color(0xFF0F0F0F) : const Color(0xFF111827),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Column(
