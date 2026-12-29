@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -68,11 +66,13 @@ void main() {
     await storage.setInt('surahs_listened', 0);
 
     // Closing the reader saves without waiting, then home asks.
-    unawaited(
-        storage.markSpecificAyahsAsRead(2, {for (var n = 1; n <= 20; n++) n}));
+    final save =
+        storage.markSpecificAyahsAsRead(2, {for (var n = 1; n <= 20; n++) n});
     await RatingService.requestReviewIfDue();
 
     expect(requests, 1);
+    // Storage closes after the test, so let the save finish.
+    await save;
   });
 
   test('waits until the app has been used enough', () async {

@@ -12,6 +12,7 @@ import 'package:hafiz_test/features/quran/reader/presentation/quran_viewmodel.da
 import 'package:hafiz_test/features/quran/reader/presentation/screens/juz_reader_screen.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/screens/quran_reader_screen.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/bismillah_line.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/bottom_audio_controls.dart';
 import 'package:hafiz_test/features/quran/reader/providers/reader_service_providers.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
@@ -303,6 +304,90 @@ void main() {
 
       await audio.onReciterChanged();
       goToTrack(track!);
+
+      expectPosition(nazi + 5, isBismillah: false);
+    });
+
+    group('with one audio file per surah', () {
+      setUp(() {
+        when(() =>
+                quran.getSurah(any(), forPlayback: any(named: 'forPlayback')))
+            .thenAnswer((call) async {
+          final surah =
+              findSurahByNumber(call.positionalArguments.first as int);
+          return surah.copyWith(
+            ayahs: [
+              for (var i = 1; i <= surah.numberOfAyahs; i++)
+                Ayah(
+                  numberInSurah: i,
+                  audio: 'https://example.com/${surah.number}.mp3',
+                ),
+            ],
+          );
+        });
+      });
+
+      test('each surah plays once', () async {
+        await audio.toggleJuz(juz30);
+
+        expect(
+          playlist.cast<UriAudioSource>().map((source) => source.uri.path),
+          [for (var number = 78; number <= 114; number++) '/$number.mp3'],
+        );
+        goToTrack(1);
+        expectPosition(nazi, isBismillah: false);
+      });
+
+      test('starting at a verse plays its surah', () async {
+        await audio.toggleJuz(juz30, startIndex: nazi + 5);
+        expect(track, 1);
+        expectPosition(nazi, isBismillah: false);
+      });
+
+      test('tapping a verse plays its surah and marks where it starts',
+          () async {
+        final reader =
+            container.listen(juzReaderViewModelProvider(30), (_, __) {}).read();
+        reader.setEntryIndexMap([for (var i = 0; i < 564; i++) i]);
+        await audio.toggleJuz(juz30);
+
+        for (final verse in [nazi + 5, nazi + 9]) {
+          await reader.onAyahPlayPressed(juz30, verse);
+          expect(track, 1);
+          expect(reader.playingIndexNotifier.value, nazi);
+        }
+      });
+    });
+
+    testWidgets('the player bar starts from the current verse', (tester) async {
+      when(() => quran.getSurahs(any())).thenAnswer(
+        (call) async => [
+          for (final number in call.positionalArguments.first as List<int>)
+            await quran.getSurah(number),
+        ],
+      );
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: JuzQuranView(
+              juz: juz30,
+              initialSurahNumber: 79,
+              initialAyahNumber: 6,
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+
+      final bar = tester.widget<BottomAudioControls>(
+        find.byType(BottomAudioControls),
+      );
+      await bar.onTogglePlayPause();
+      await tester.pump(const Duration(seconds: 1));
 
       expectPosition(nazi + 5, isBismillah: false);
     });

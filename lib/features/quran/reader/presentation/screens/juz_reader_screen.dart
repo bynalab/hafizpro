@@ -348,7 +348,10 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
                       isContextActive:
                           _audioCenter.isCurrentJuz(widget.juz.number),
                       onTogglePlayPause: () async {
-                        await _audioCenter.toggleJuz(widget.juz);
+                        await _audioCenter.toggleJuz(
+                          widget.juz,
+                          startIndex: viewModel.playingIndexNotifier.value ?? 0,
+                        );
                       },
                     ),
                   ],
