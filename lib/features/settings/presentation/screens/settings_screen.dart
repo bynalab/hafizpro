@@ -9,7 +9,7 @@ import 'package:hafiz_test/extension/collection.dart';
 import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/rating_service.dart';
-import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
+import 'package:hafiz_test/features/settings/data/settings_repository.dart';
 import 'package:hafiz_test/features/settings/presentation/controllers/settings_controller.dart';
 import 'package:hafiz_test/features/settings/presentation/widgets/notifications_sheet.dart';
 import 'package:hafiz_test/features/settings/presentation/widgets/progress_tracking_sheet.dart';
@@ -36,12 +36,11 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  final SettingsController controller = SettingsController();
+  late final SettingsRepository _settings;
+  late final SettingsController controller;
 
   static const String _whatsAppFeedbackGroupUrl =
       'https://chat.whatsapp.com/EuF6FS3qL9TElJSNQBHEdp';
-  static const String _whatsAppReciterPromptShownKey =
-      'whatsapp_reciter_prompt_shown';
 
   void _onControllerChanged() {
     if (!mounted) return;
@@ -51,6 +50,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   void initState() {
     super.initState();
+    _settings = ref.read(settingsRepositoryProvider);
+    controller = SettingsController(_settings);
 
     AnalyticsService.trackScreenView('Settings');
     controller.addListener(_onControllerChanged);
@@ -101,11 +102,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     required String? previousReciterId,
     required String selectedReciterId,
   }) async {
-    final storage = getIt<IStorageService>();
-    final alreadyShown =
-        (storage.getString(_whatsAppReciterPromptShownKey) ?? 'false') ==
-            'true';
-    if (alreadyShown) return;
+    if (_settings.reciterPromptShown) return;
 
     if (selectedReciterId == 'ar.alafasy') return;
     if (previousReciterId != null && previousReciterId != 'ar.alafasy') {
@@ -154,7 +151,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       },
     );
 
-    await storage.setString(_whatsAppReciterPromptShownKey, 'true');
+    await _settings.setReciterPromptShown();
   }
 
   Future<void> _openStorePage() async {
@@ -209,7 +206,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _pickLanguage() async {
-    final storage = getIt<IStorageService>();
     final current = Localizations.localeOf(context).languageCode;
 
     final selected = await showModalBottomSheet<String>(
@@ -272,7 +268,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     if (selected == null) return;
 
-    await storage.setString('language', selected);
+    await _settings.setLanguageCode(selected);
     appLocale.value = Locale(selected);
   }
 

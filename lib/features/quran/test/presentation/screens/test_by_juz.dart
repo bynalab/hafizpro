@@ -14,7 +14,7 @@ import 'package:hafiz_test/routes/reader_navigation.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/services/audio_services.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
-import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
+import 'package:hafiz_test/features/settings/data/settings_repository.dart';
 import 'package:hafiz_test/features/settings/presentation/widgets/reciter_picker_sheet.dart';
 import 'package:hafiz_test/features/quran/test/presentation/screens/test_screen.dart';
 import 'package:hafiz_test/shared/widgets/error.dart';
@@ -36,7 +36,7 @@ class _TestPage extends ConsumerState<TestByJuz> {
   late final AudioCenter _audioCenter;
   late final QuranRepository _quran;
 
-  final storageServices = getIt<IStorageService>();
+  late final SettingsRepository _settings;
 
   bool isLoading = true;
   bool hasError = false;
@@ -52,12 +52,12 @@ class _TestPage extends ConsumerState<TestByJuz> {
 
   Future<void> _changeReciterAndRetry() async {
     final selected = await ReciterPickerSheet(
-      selected: storageServices.getReciterId(),
+      selected: _settings.reciterId,
       showOnlyVerseByVerse: _isReciterModeError,
     ).openBottomSheet(context);
     if (selected == null) return;
 
-    await storageServices.setReciterId(selected.identifier);
+    await _settings.setReciterId(selected.identifier);
     // await getIt<AudioCenter>().onReciterChanged();
     await init();
   }
@@ -109,6 +109,7 @@ class _TestPage extends ConsumerState<TestByJuz> {
     super.initState();
     _audioCenter = ref.read(audioCenterProvider);
     _quran = ref.read(quranRepositoryProvider);
+    _settings = ref.read(settingsRepositoryProvider);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _audioCenter.beginTestSession();

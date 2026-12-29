@@ -59,6 +59,14 @@ class BottomAudioControls extends ConsumerWidget {
     }
   }
 
+  /// Space under a verse list so the last verse clears the audio bar.
+  static double listBottomPadding(AudioPlayerUiState uiState) =>
+      switch (uiState) {
+        AudioPlayerUiState.hidden => 20,
+        AudioPlayerUiState.collapsed => 72,
+        AudioPlayerUiState.expanded => 200,
+      };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final audioCenter = ref.watch(audioCenterProvider);

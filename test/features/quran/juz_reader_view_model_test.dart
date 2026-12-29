@@ -1,21 +1,24 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hafiz_test/data/surah_list.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/juz_entry.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/juz_reader_view_model.dart';
+import 'package:hafiz_test/model/ayah.model.dart';
 
 void main() {
   test('resolveInitialPlayingIndexFromArgs finds surah/ayah global index', () {
-    const entries = [
-      JuzEntryRef(
-        globalAyahIndex: 5,
-        surahNumber: 2,
-        ayahNumberInSurah: 10,
-        isAyah: true,
+    final ayahs = [
+      JuzAyah(
+        index: 5,
+        surah: findSurahByNumber(2),
+        ayah: Ayah(numberInSurah: 10),
+        displayArabic: '',
       ),
     ];
 
     final idx = JuzReaderViewModel.resolveInitialPlayingIndexFromArgs(
       initialSurahNumber: 2,
       initialAyahNumber: 10,
-      entries: entries,
+      ayahs: ayahs,
     );
 
     expect(idx, 5);
@@ -27,7 +30,7 @@ void main() {
         initialAyahIndex: 3,
         initialSurahNumber: 2,
         initialAyahNumber: 10,
-        entries: const [],
+        ayahs: const [],
       ),
       3,
     );

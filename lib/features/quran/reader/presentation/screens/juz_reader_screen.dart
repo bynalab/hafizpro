@@ -1,7 +1,9 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/juz_entry.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/juz_reader_body.dart';
+import 'package:hafiz_test/features/settings/data/settings_repository.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/juz_reader_view_model.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/reader_alternate_layout_coordinator.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/reader_settings_refresh.dart';
@@ -16,28 +18,15 @@ import 'package:hafiz_test/data/juz_list.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/features/quran/data/quran_repository.dart';
-import 'package:hafiz_test/features/bookmark/data/bookmark_repository.dart';
-import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/juz.model.dart';
-import 'package:hafiz_test/model/surah.model.dart';
-import 'package:hafiz_test/model/bookmark.model.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/surah_loader.dart';
-import 'package:hafiz_test/features/quran/reader/presentation/verse_share_controller.dart';
-import 'package:hafiz_test/features/quran/reader/presentation/widgets/ayah_card.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/bottom_audio_controls.dart';
 import 'package:hafiz_test/shared/widgets/error.dart';
-import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_adjacent_reader_nav_bar.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/services/audio_center.dart';
-import 'package:hafiz_test/features/quran/reader/presentation/mushaf_surah_layout.dart';
-import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_mushaf_panel.dart';
-import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_verse_focus_panel.dart';
-import 'package:hafiz_test/features/quran/reader/presentation/verse_focus_item.dart';
-import 'package:hafiz_test/util/bismillah.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
 import 'package:hafiz_test/util/tarteel_audio.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
-import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 class JuzQuranView extends ConsumerStatefulWidget {
   final JuzModel juz;
@@ -62,7 +51,7 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
   late final JuzReaderViewModel _viewModel;
   late final AudioCenter _audioCenter;
   late final QuranRepository _quran;
-  late final BookmarkRepository _bookmarks;
+  late final SettingsRepository _settings;
 
   JuzReaderViewModel get viewModel => _viewModel;
 
@@ -74,8 +63,10 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
 
   final _layout = ReaderAlternateLayoutCoordinator();
 
-  List<_JuzEntry> _entries = const [];
-  List<int> _globalAyahIndexToEntryIndex = const [];
+  List<JuzEntry> _entries = const [];
+
+  /// The verses in [_entries], without titles and bismillahs.
+  List<JuzAyah> _ayahs = const [];
 
   String _currentStickySurahTitle = '';
 
@@ -92,86 +83,28 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
     return '${_surahName(j.startSurah)}(${_pad2(j.startAyah)}) : ${_surahName(j.endSurah)}(${_pad2(j.endAyah)})';
   }
 
-  List<VerseFocusItem> get _verseFocusItems {
-    final out = <VerseFocusItem>[];
-    for (final e in _entries) {
-      if (e.type != _JuzEntryType.ayah) continue;
-      final g = e.globalAyahIndex;
-      final s = e.surah;
-      final a = e.ayah;
-      if (g == null || s == null || a == null) continue;
-      out.add(
-        VerseFocusItem(
-          surah: s,
-          ayah: a,
-          displayArabic: e.displayText ?? a.text,
-          playingIndex: g,
-        ),
-      );
-    }
-    return out;
-  }
-
-  List<Ayah> get _juzAyahsOrdered {
-    final out = <Ayah>[];
-    for (final e in _entries) {
-      if (e.type == _JuzEntryType.ayah && e.ayah != null) {
-        out.add(e.ayah!);
-      }
-    }
-    return out;
-  }
-
-  List<MushafVerseLine> get _mushafLines {
-    final out = <MushafVerseLine>[];
-    for (final e in _entries) {
-      if (e.type != _JuzEntryType.ayah) continue;
-      final g = e.globalAyahIndex;
-      final s = e.surah;
-      final a = e.ayah;
-      if (g == null || s == null || a == null) continue;
-      out.add(
-        MushafVerseLine(
-          surah: s,
-          ayah: a,
-          displayArabic: e.displayText ?? a.text,
-          playingIndex: g,
-        ),
-      );
-    }
-    return out;
-  }
-
   void _syncReaderModeWithView() {
-    if (_globalAyahIndexToEntryIndex.isEmpty) return;
-
-    final items = _verseFocusItems;
-    final ayahs = _juzAyahsOrdered;
-    if (items.isEmpty || ayahs.isEmpty) return;
+    if (_ayahs.isEmpty) return;
 
     final mode = ReadingPreferences.fromStorage(_storage).readerViewMode;
     _layout.syncWithMode(
       mode: mode,
       playingIndex: viewModel.playingIndexNotifier.value,
-      focusPageCount: items.length,
-      mushafAyahs: ayahs,
+      focusPageCount: _ayahs.length,
+      mushafAyahs: [for (final entry in _ayahs) entry.ayah],
     );
   }
 
   void _onPlayingIndexChangedForReader() {
     final idx = viewModel.playingIndexNotifier.value;
-    if (idx == null) return;
-
-    final items = _verseFocusItems;
-    final ayahs = _juzAyahsOrdered;
-    if (items.isEmpty || ayahs.isEmpty) return;
+    if (idx == null || _ayahs.isEmpty) return;
 
     final mode = ReadingPreferences.fromStorage(_storage).readerViewMode;
     _layout.followPlayingIndex(
       mode: mode,
       index: idx,
-      focusPageCount: items.length,
-      mushafAyahs: ayahs,
+      focusPageCount: _ayahs.length,
+      mushafAyahs: [for (final entry in _ayahs) entry.ayah],
       isMounted: () => mounted,
       onLayoutIndicesChanged: () => setState(() {}),
     );
@@ -185,110 +118,43 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
     });
 
     try {
-      final entries = <_JuzEntry>[];
-      final globalAyahIndexToEntryIndex = <int>[];
-
-      var globalAyahIndex = 0;
-
-      final ranges = widget.juz.surahRanges();
-      final surahs =
-          await _quran.getSurahs([for (final r in ranges) r.surahNumber]);
+      final surahs = await _quran.getSurahs([
+        for (final range in widget.juz.surahRanges()) range.surahNumber,
+      ]);
       if (!mounted) return;
 
-      for (final (index, range) in ranges.indexed) {
-        final full = surahs[index];
-        if (full.ayahs.isEmpty) continue;
-
-        final endAyah = range.endAyah ?? full.numberOfAyahs;
-        final startIndex = range.startAyah - 1;
-        final endIndexInclusive = endAyah - 1;
-
-        if (startIndex < 0 || endIndexInclusive < 0) continue;
-
-        final clampedStart = startIndex.clamp(0, full.ayahs.length - 1);
-        final clampedEnd = endIndexInclusive.clamp(0, full.ayahs.length - 1);
-        if (clampedEnd < clampedStart) continue;
-
-        final showBismillah =
-            range.startAyah == 1 && Bismillah.shouldShow(range.surahNumber);
-
-        entries.add(
-          _JuzEntry.header(
-            surahTitle: full.englishName,
-          ),
-        );
-
-        if (showBismillah) {
-          entries.add(const _JuzEntry.bismillah());
-        }
-
-        final ayahs = full.ayahs.sublist(clampedStart, clampedEnd + 1);
-        for (int localIndex = 0; localIndex < ayahs.length; localIndex++) {
-          final ayah = ayahs[localIndex];
-          final displayText = (showBismillah && localIndex == 0)
-              ? Bismillah.trimLeadingForDisplay(ayah.text)
-              : ayah.text;
-
-          globalAyahIndexToEntryIndex.add(entries.length);
-          entries.add(
-            _JuzEntry.ayah(
-              globalAyahIndex: globalAyahIndex,
-              surah: full,
-              ayah: ayah,
-              displayText: displayText,
-            ),
-          );
-          globalAyahIndex++;
-        }
-      }
-
+      final entries = buildJuzEntries(widget.juz, surahs);
       setState(() {
         _entries = entries;
-        _globalAyahIndexToEntryIndex = globalAyahIndexToEntryIndex;
-        _currentStickySurahTitle =
-            entries.isEmpty ? '' : _firstHeaderTitle(entries);
+        _ayahs = entries.whereType<JuzAyah>().toList();
+        _currentStickySurahTitle = _surahTitleAt(0);
         _isLoading = false;
       });
 
       _syncReaderModeWithView();
       if (mounted) setState(() {});
 
-      final reciterId = _storage.getReciterId();
-      final reciter = TarteelAudio.reciterForId(reciterId);
+      final reciter = TarteelAudio.reciterForId(_settings.reciterId);
       if (reciter?.isSurahBySurah == true &&
           _audioCenter.uiState == AudioPlayerUiState.hidden) {
         _audioCenter.setUiState(AudioPlayerUiState.expanded);
       }
 
-      viewModel.setEntryIndexMap(_globalAyahIndexToEntryIndex);
+      viewModel.setEntryIndexMap([
+        for (final (index, entry) in entries.indexed)
+          if (entry is JuzAyah) index,
+      ]);
       viewModel.itemPositionsListener.itemPositions
           .addListener(_onPositionsChanged);
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
 
-        final refs = <JuzEntryRef>[];
-        for (final entry in _entries) {
-          if (entry.type != _JuzEntryType.ayah) continue;
-          final g = entry.globalAyahIndex;
-          final s = entry.surah;
-          final a = entry.ayah;
-          if (g == null || s == null || a == null) continue;
-          refs.add(
-            JuzEntryRef(
-              globalAyahIndex: g,
-              surahNumber: s.number,
-              ayahNumberInSurah: a.numberInSurah,
-              isAyah: true,
-            ),
-          );
-        }
-
         final idx = viewModel.initialPlayingIndex(
           initialAyahIndex: widget.initialAyahIndex,
           initialSurahNumber: widget.initialSurahNumber,
           initialAyahNumber: widget.initialAyahNumber,
-          entries: refs,
+          ayahs: _ayahs,
         );
 
         _setPlayingIndexAndScroll(idx, animated: false);
@@ -310,7 +176,7 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
     _viewModel = ref.read(juzReaderViewModelProvider(widget.juz.number));
     _audioCenter = ref.read(audioCenterProvider);
     _quran = ref.read(quranRepositoryProvider);
-    _bookmarks = ref.read(bookmarkRepositoryProvider);
+    _settings = ref.read(settingsRepositoryProvider);
 
     _viewModelSubscription = ref.listenManual(
       juzReaderViewModelProvider(widget.juz.number),
@@ -366,31 +232,19 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
     );
   }
 
-  String _titleForGlobalIndex(int? globalIndex) {
-    if (globalIndex == null) return 'Juz ${widget.juz.number}';
-    if (globalIndex < 0 || globalIndex >= _globalAyahIndexToEntryIndex.length) {
+  String _titleForGlobalIndex(int? index) {
+    if (index == null || index < 0 || index >= _ayahs.length) {
       return 'Juz ${widget.juz.number}';
     }
 
-    final entryIndex = _globalAyahIndexToEntryIndex[globalIndex];
-    if (entryIndex < 0 || entryIndex >= _entries.length) {
-      return 'Juz ${widget.juz.number}';
-    }
-
-    final entry = _entries[entryIndex];
-    final surah = entry.surah;
-    final ayah = entry.ayah;
-    if (surah == null || ayah == null) return 'Juz ${widget.juz.number}';
-    return '${surah.englishName}: ${ayah.numberInSurah}';
+    final entry = _ayahs[index];
+    return '${entry.surah.englishName}: ${entry.ayah.numberInSurah}';
   }
 
-  String _firstHeaderTitle(List<_JuzEntry> entries) {
-    for (final e in entries) {
-      if (e.type == _JuzEntryType.header) return e.surahTitle ?? '';
-    }
-
-    return '';
-  }
+  /// The surah that the row at [index] belongs to.
+  String _surahTitleAt(int index) =>
+      _entries.take(index + 1).whereType<JuzSurahTitle>().lastOrNull?.title ??
+      '';
 
   void _onPositionsChanged() {
     if (!mounted) return;
@@ -401,20 +255,10 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
       ..sort((a, b) => a.itemLeadingEdge.compareTo(b.itemLeadingEdge));
 
     if (visible.isEmpty) return;
-    final firstIndex = visible.first.index;
 
-    String? nextTitle;
-    for (int i = firstIndex; i >= 0; i--) {
-      if (i >= _entries.length) continue;
-      final e = _entries[i];
-      if (e.type == _JuzEntryType.header) {
-        nextTitle = e.surahTitle;
-        break;
-      }
-    }
-
-    if (nextTitle == null || nextTitle == _currentStickySurahTitle) return;
-    setState(() => _currentStickySurahTitle = nextTitle!);
+    final title = _surahTitleAt(visible.first.index);
+    if (title.isEmpty || title == _currentStickySurahTitle) return;
+    setState(() => _currentStickySurahTitle = title);
   }
 
   Future<void> _onPlayPressed(int globalIndex) async {
@@ -454,7 +298,7 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
       );
     }
 
-    final readerViewMode = prefs.readerViewMode;
+    final juzNumber = widget.juz.number;
 
     return ReaderScaffoldBody(
       isDark: isDark,
@@ -482,198 +326,24 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
       ),
       body: Stack(
         children: [
-          Builder(
-            builder: (context) {
-              final state = audioUiState;
-              double bottomPadding = 20;
-              if (state == AudioPlayerUiState.collapsed) {
-                bottomPadding = 72;
-              } else if (state == AudioPlayerUiState.expanded) {
-                bottomPadding = 200;
-              }
-
-              final reciterId = _storage.getReciterId();
-              final reciter = TarteelAudio.reciterForId(reciterId);
-              final showPlayButton = reciter?.isVerseByVerse ?? true;
-
-              final juzPrev = widget.juz.number > 1
-                  ? () => _openAdjacentJuz(widget.juz.number - 1)
-                  : null;
-              final juzNext = widget.juz.number < juzList.length
-                  ? () => _openAdjacentJuz(widget.juz.number + 1)
-                  : null;
-              final l10n = context.l10n;
-
-              if (readerViewMode == QuranReaderViewMode.mushaf) {
-                if (_layout.mushafPageController == null) {
-                  return const Center(
-                    child: SizedBox(
-                      width: 28,
-                      height: 28,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  );
-                }
-                final lines = _mushafLines;
-                final ayahs = _juzAyahsOrdered;
-                final slices = buildMushafSlicesForSurah(ayahs);
-                if (slices.isEmpty) {
-                  return const SizedBox.shrink();
-                }
-                return QuranMushafPanel(
-                  lines: lines,
-                  slices: slices,
-                  pageController: _layout.mushafPageController!,
-                  prefs: prefs,
-                  onPageChanged: (i) =>
-                      setState(() => _layout.mushafPageIndex = i),
-                  playingIndexNotifier: viewModel.playingIndexNotifier,
-                  dark: isDark,
-                  contentBottomInset: BottomAudioControls.readerBottomClearance(
-                    context,
-                    state,
-                  ),
-                  showSurahBoundaries: true,
-                  onPreviousNav: juzPrev,
-                  previousNavLabel:
-                      juzPrev != null ? l10n.quranReadPreviousJuz : null,
-                  onNextNav: juzNext,
-                  nextNavLabel: juzNext != null ? l10n.quranReadNextJuz : null,
-                );
-              }
-
-              if (readerViewMode == QuranReaderViewMode.verseFocus) {
-                if (_layout.focusPageController == null) {
-                  return const Center(
-                    child: SizedBox(
-                      width: 28,
-                      height: 28,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  );
-                }
-                return QuranVerseFocusPanel(
-                  items: _verseFocusItems,
-                  pageController: _layout.focusPageController!,
-                  prefs: prefs,
-                  onPageChanged: (i) =>
-                      setState(() => _layout.focusPageIndex = i),
-                  onControlPressed: (i) => _onPlayPressed(i),
-                  playingIndexNotifier: viewModel.playingIndexNotifier,
-                  isPlayingNotifier: viewModel.isPlayingNotifier,
-                  audioCenter: _audioCenter,
-                  dark: isDark,
-                  bottomPadding: bottomPadding,
-                  onBookmarkUpdated: () => setState(() {}),
-                  loadingMatchJuzNumber: widget.juz.number,
-                  bookmarkViewContext: BookmarkViewContext.juz,
-                  juzNumber: widget.juz.number,
-                  onPreviousNav: juzPrev,
-                  previousNavLabel:
-                      juzPrev != null ? l10n.quranReadPreviousJuz : null,
-                  onNextNav: juzNext,
-                  nextNavLabel: juzNext != null ? l10n.quranReadNextJuz : null,
-                );
-              }
-
-              return ScrollablePositionedList.separated(
-                padding: EdgeInsets.only(
-                  top: readerViewMode == QuranReaderViewMode.normal ? 54 : 0,
-                  bottom: bottomPadding,
-                ),
-                itemCount: _entries.length + 1,
-                itemScrollController: viewModel.itemScrollController,
-                itemPositionsListener: viewModel.itemPositionsListener,
-                itemBuilder: (context, index) {
-                  if (index == _entries.length) {
-                    return QuranAdjacentReaderNavBar(
-                      onPrevious: juzPrev,
-                      previousLabel:
-                          juzPrev != null ? l10n.quranReadPreviousJuz : null,
-                      onNext: juzNext,
-                      nextLabel: juzNext != null ? l10n.quranReadNextJuz : null,
-                    );
-                  }
-
-                  final entry = _entries[index];
-
-                  switch (entry.type) {
-                    case _JuzEntryType.header:
-                      return _SurahMarker(title: entry.surahTitle ?? '');
-                    case _JuzEntryType.bismillah:
-                      return Padding(
-                        key: const ValueKey('bismillah'),
-                        padding: const EdgeInsets.fromLTRB(18, 6, 18, 12),
-                        child: Text(
-                          Bismillah.glyph,
-                          textAlign: TextAlign.center,
-                          textDirection: TextDirection.rtl,
-                          style: GoogleFonts.amiri(
-                            fontSize: 24,
-                            height: 2,
-                            color:
-                                isDark ? Colors.white : const Color(0xFF111827),
-                          ),
-                        ),
-                      );
-                    case _JuzEntryType.ayah:
-                      final globalIndex = entry.globalAyahIndex ?? 0;
-                      final isEven = globalIndex % 2 == 0;
-                      final surah = entry.surah;
-                      final ayah = entry.ayah;
-
-                      if (surah == null || ayah == null) {
-                        return const SizedBox.shrink();
-                      }
-
-                      return AyahCard(
-                        key: ValueKey(
-                            'ayah_${ayah.surah?.number}_${ayah.numberInSurah}_${prefs.arabicFontSize}_${prefs.arabicFontFamily}'),
-                        index: globalIndex,
-                        ayah: ayah.copyWith(
-                          text: entry.displayText ?? ayah.text,
-                        ),
-                        playingIndexNotifier: viewModel.playingIndexNotifier,
-                        isPlayingNotifier: viewModel.isPlayingNotifier,
-                        audioCenter: _audioCenter,
-                        loadingMatchJuzNumber: widget.juz.number,
-                        prefs: prefs,
-                        backgroundColor: isDark
-                            ? (isEven
-                                ? const Color(0xFF101010)
-                                : const Color(0xFF0E0E0E))
-                            : (isEven
-                                ? const Color(0xFFFCFCFC)
-                                : const Color(0xFFF2F2F2)),
-                        showPlayButton: showPlayButton,
-                        onPlayPressed: _onPlayPressed,
-                        isBookmarked: _bookmarks.isBookmarked(surah, ayah),
-                        onBookmark: (_) async {
-                          await _bookmarks.toggle(
-                            surah: surah,
-                            ayah: ayah,
-                            viewContext: BookmarkViewContext.juz,
-                            juzNumber: widget.juz.number,
-                          );
-                          if (mounted) setState(() {});
-                        },
-                        onShare: () {
-                          VerseShareController.shareVerse(
-                            context: context,
-                            surah: surah,
-                            ayah: ayah,
-                            displayArabic: entry.displayText ?? ayah.text,
-                          );
-                        },
-                        verseShareTooltip: context.l10n.verseShareTooltip,
-                      );
-                  }
-                },
-                separatorBuilder: (_, __) => const SizedBox(height: 2),
-              );
+          JuzReaderBody(
+            juzNumber: juzNumber,
+            entries: _entries,
+            viewModel: viewModel,
+            layout: _layout,
+            prefs: prefs,
+            audioUiState: audioUiState,
+            onPlayPressed: _onPlayPressed,
+            onChanged: () {
+              if (mounted) setState(() {});
             },
+            onPreviousJuz:
+                juzNumber > 1 ? () => _openAdjacentJuz(juzNumber - 1) : null,
+            onNextJuz: juzNumber < juzList.length
+                ? () => _openAdjacentJuz(juzNumber + 1)
+                : null,
           ),
-          if (readerViewMode == QuranReaderViewMode.normal)
+          if (prefs.readerViewMode == QuranReaderViewMode.normal)
             ReaderPinnedSurahHeader(title: _currentStickySurahTitle),
           BottomAudioControls(
             playingIndexListenable: viewModel.playingIndexNotifier,
@@ -685,81 +355,6 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
           ),
         ],
       ),
-    );
-  }
-}
-
-enum _JuzEntryType { header, bismillah, ayah }
-
-class _JuzEntry {
-  final _JuzEntryType type;
-  final String? surahTitle;
-  final int? globalAyahIndex;
-  final Surah? surah;
-  final Ayah? ayah;
-  final String? displayText;
-
-  const _JuzEntry._({
-    required this.type,
-    this.surahTitle,
-    this.globalAyahIndex,
-    this.surah,
-    this.ayah,
-    this.displayText,
-  });
-
-  const _JuzEntry.header({required String surahTitle})
-      : this._(type: _JuzEntryType.header, surahTitle: surahTitle);
-
-  const _JuzEntry.bismillah() : this._(type: _JuzEntryType.bismillah);
-
-  const _JuzEntry.ayah({
-    required int globalAyahIndex,
-    required Surah surah,
-    required Ayah ayah,
-    required String displayText,
-  }) : this._(
-          type: _JuzEntryType.ayah,
-          globalAyahIndex: globalAyahIndex,
-          surah: surah,
-          ayah: ayah,
-          displayText: displayText,
-        );
-}
-
-class _SurahMarker extends StatelessWidget {
-  final String title;
-
-  const _SurahMarker({required this.title});
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Column(
-      children: [
-        const SizedBox(height: 15),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18),
-          child: Container(
-            height: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF3F4F6),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              title,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color:
-                    isDark ? const Color(0xFFF3F4F6) : const Color(0xFF111827),
-              ),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

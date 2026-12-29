@@ -1,7 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/reader_alternate_layout_coordinator.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/reader_settings_refresh.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_scaffold_body.dart';
@@ -15,17 +14,16 @@ import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart'
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/shared/widgets/error.dart';
-import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_mushaf_panel.dart';
-import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_verse_focus_panel.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/mushaf_surah_layout.dart';
-import 'package:hafiz_test/features/quran/reader/presentation/verse_focus_item.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/bottom_audio_controls.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/repeat_verses_sheet.dart';
 import 'package:hafiz_test/extension/quran_extension.dart';
 import 'package:hafiz_test/util/app_messenger.dart';
-import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_list.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/quran_viewmodel.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/surah_loader.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/surah_reader_body.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/reading_progress_toast.dart';
+import 'package:hafiz_test/features/settings/data/settings_repository.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
@@ -56,6 +54,7 @@ class _QuranViewState extends ConsumerState<QuranView> {
 
   final _storage = getIt<IStorageService>();
   late final ReadingProgressRepository _progress;
+  late final SettingsRepository _settings;
 
   bool _isAutoSwitching = false;
   ReadingProgressController? _progressController;
@@ -115,6 +114,7 @@ class _QuranViewState extends ConsumerState<QuranView> {
 
     _viewModel = ref.read(quranReaderViewModelProvider(widget.surah.number));
     _progress = ref.read(readingProgressRepositoryProvider);
+    _settings = ref.read(settingsRepositoryProvider);
 
     _viewModelSubscription = ref.listenManual(
       quranReaderViewModelProvider(widget.surah.number),
@@ -157,8 +157,7 @@ class _QuranViewState extends ConsumerState<QuranView> {
           }
         }
 
-        final reciterId = _storage.getReciterId();
-        final reciter = TarteelAudio.reciterForId(reciterId);
+        final reciter = TarteelAudio.reciterForId(_settings.reciterId);
         if (reciter?.isSurahBySurah == true &&
             viewModel.audioCenter.uiState == AudioPlayerUiState.hidden) {
           viewModel.audioCenter.setUiState(AudioPlayerUiState.expanded);
@@ -187,95 +186,14 @@ class _QuranViewState extends ConsumerState<QuranView> {
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(
       SnackBar(
-        content: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                const Color(0xFF1D353B),
-                const Color(0xFF1D353B).withValues(alpha: 0.8),
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: const Color(0xFF78B7C6).withValues(alpha: 0.3),
-              width: 1.5,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.2),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: const BoxDecoration(
-                  color: Color(0xFF78B7C6),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.check_rounded,
-                  color: Colors.white,
-                  size: 16,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.l10n.markReadSuccessTitle,
-                      style: GoogleFonts.cairo(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF78B7C6),
-                        height: 1.2,
-                      ),
-                    ),
-                    Text(
-                      context.l10n.markReadProgressUpdated(ayahNumber),
-                      style: GoogleFonts.inter(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.white.withValues(alpha: 0.9),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              TextButton(
-                onPressed: () {
-                  _progressController?.undoLastSave();
-                  // Rebuilds the screens that show progress.
-                  providers.invalidate(readingProgressRepositoryProvider);
-                  messenger.hideCurrentSnackBar();
-                },
-                style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFF78B7C6),
-                  visualDensity: VisualDensity.compact,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                ),
-                child: Text(
-                  context.l10n.undo,
-                  style: GoogleFonts.inter(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ),
-            ],
-          ),
+        content: ReadingProgressToast(
+          ayahNumber: ayahNumber,
+          onUndo: () {
+            _progressController?.undoLastSave();
+            // Rebuilds the screens that show progress.
+            providers.invalidate(readingProgressRepositoryProvider);
+            messenger.hideCurrentSnackBar();
+          },
         ),
         behavior: SnackBarBehavior.floating,
         backgroundColor: Colors.transparent,
@@ -455,7 +373,8 @@ class _QuranViewState extends ConsumerState<QuranView> {
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final readerPrefs = ReadingPreferences.fromStorage(_storage);
-    final readerViewMode = readerPrefs.readerViewMode;
+    final surahNumber = widget.surah.number;
+    final surah = viewModel.surah;
 
     if (viewModel.isLoading) {
       return Scaffold(
@@ -537,151 +456,22 @@ class _QuranViewState extends ConsumerState<QuranView> {
                     onDismiss: _dismissResumeBanner,
                   ),
                 Expanded(
-                  child: viewModel.surah == null
+                  child: surah == null
                       ? const SizedBox.shrink()
-                      : Builder(
-                          builder: (context) {
-                            final state = audioUiState;
-                            double bottomPadding = 20;
-                            if (state == AudioPlayerUiState.collapsed) {
-                              bottomPadding = 72;
-                            } else if (state == AudioPlayerUiState.expanded) {
-                              bottomPadding = 200;
-                            }
-
-                            final onPrevSurah = widget.surah.number > 1
-                                ? () => _openAdjacentSurah(
-                                      widget.surah.number - 1,
-                                    )
-                                : null;
-                            final onNextSurah = widget.surah.number < 114
-                                ? () => _openAdjacentSurah(
-                                      widget.surah.number + 1,
-                                    )
-                                : null;
-                            final l10n = context.l10n;
-
-                            if (readerViewMode == QuranReaderViewMode.mushaf) {
-                              if (_layout.mushafPageController == null) {
-                                return const Center(
-                                  child: SizedBox(
-                                    width: 28,
-                                    height: 28,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  ),
-                                );
-                              }
-                              final s = viewModel.surah!;
-                              final showBi = viewModel.shouldShowBismillah(
-                                s.number,
-                              );
-                              final mushafLines = mushafLinesForSurah(
-                                s,
-                                showBismillah: showBi,
-                              );
-                              final slices = buildMushafSlicesForSurah(s.ayahs);
-                              if (slices.isEmpty) {
-                                return const SizedBox.shrink();
-                              }
-                              return QuranMushafPanel(
-                                lines: mushafLines,
-                                slices: slices,
-                                pageController: _layout.mushafPageController!,
-                                prefs: readerPrefs,
-                                onPageChanged: (i) => setState(
-                                  () => _layout.mushafPageIndex = i,
-                                ),
-                                playingIndexNotifier:
-                                    viewModel.playingIndexNotifier,
-                                dark: isDark,
-                                contentBottomInset:
-                                    BottomAudioControls.readerBottomClearance(
-                                  context,
-                                  state,
-                                ),
-                                readingProgressController: _progressController,
-                                onPreviousNav: onPrevSurah,
-                                previousNavLabel: onPrevSurah != null
-                                    ? l10n.quranReadPreviousSurah
-                                    : null,
-                                onNextNav: onNextSurah,
-                                nextNavLabel: onNextSurah != null
-                                    ? l10n.quranReadNextSurah
-                                    : null,
-                              );
-                            }
-
-                            if (readerViewMode ==
-                                QuranReaderViewMode.verseFocus) {
-                              if (_layout.focusPageController == null) {
-                                return const Center(
-                                  child: SizedBox(
-                                    width: 28,
-                                    height: 28,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  ),
-                                );
-                              }
-                              final s = viewModel.surah!;
-                              final focusItems = verseFocusItemsForSurah(
-                                s,
-                                showBismillah: viewModel.shouldShowBismillah(
-                                  s.number,
-                                ),
-                              );
-                              return QuranVerseFocusPanel(
-                                items: focusItems,
-                                pageController: _layout.focusPageController!,
-                                prefs: readerPrefs,
-                                onPageChanged: (i) => setState(
-                                  () => _layout.focusPageIndex = i,
-                                ),
-                                onControlPressed:
-                                    viewModel.onAyahControlPressed,
-                                playingIndexNotifier:
-                                    viewModel.playingIndexNotifier,
-                                isPlayingNotifier: viewModel.isPlayingNotifier,
-                                audioCenter: viewModel.audioCenter,
-                                dark: isDark,
-                                bottomPadding: bottomPadding,
-                                readingProgressController: _progressController,
-                                onBookmarkUpdated: () => setState(() {}),
-                                loadingMatchSurahNumber: s.number,
-                                onPreviousNav: onPrevSurah,
-                                previousNavLabel: onPrevSurah != null
-                                    ? l10n.quranReadPreviousSurah
-                                    : null,
-                                onNextNav: onNextSurah,
-                                nextNavLabel: onNextSurah != null
-                                    ? l10n.quranReadNextSurah
-                                    : null,
-                              );
-                            }
-
-                            return QuranAyahList(
-                              surah: viewModel.surah!,
-                              showBismillah: viewModel.shouldShowBismillah(
-                                viewModel.surah?.number,
-                              ),
-                              playingIndexNotifier:
-                                  viewModel.playingIndexNotifier,
-                              isPlayingNotifier: viewModel.isPlayingNotifier,
-                              audioCenter: viewModel.audioCenter,
-                              scrollController: viewModel.itemScrollController,
-                              itemPositionsListener:
-                                  viewModel.itemPositionsListener,
-                              onControlPressed: viewModel.onAyahControlPressed,
-                              onBookmarkUpdated: () => setState(() {}),
-                              readingProgressController: _progressController,
-                              bottomPadding: bottomPadding,
-                              onPreviousSurah: onPrevSurah,
-                              onNextSurah: onNextSurah,
-                            );
-                          },
+                      : SurahReaderBody(
+                          surah: surah,
+                          viewModel: viewModel,
+                          layout: _layout,
+                          prefs: readerPrefs,
+                          audioUiState: audioUiState,
+                          progressController: _progressController,
+                          onChanged: () => setState(() {}),
+                          onPreviousSurah: surahNumber > 1
+                              ? () => _openAdjacentSurah(surahNumber - 1)
+                              : null,
+                          onNextSurah: surahNumber < 114
+                              ? () => _openAdjacentSurah(surahNumber + 1)
+                              : null,
                         ),
                 ),
               ],

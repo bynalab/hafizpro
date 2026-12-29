@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/data/reciters.dart';
 import 'package:hafiz_test/data/surah_list.dart';
@@ -10,23 +11,23 @@ import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/services/audio_download_service.dart';
 import 'package:hafiz_test/services/network.services.dart';
-import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
+import 'package:hafiz_test/features/settings/data/settings_repository.dart';
 import 'package:hafiz_test/services/surah_source.dart';
 import 'package:hafiz_test/services/tarteel_audio_resolver.dart';
 import 'package:hafiz_test/features/settings/presentation/widgets/reciter_picker_sheet.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
 @RoutePage()
-class DownloadManagerScreen extends StatefulWidget {
+class DownloadManagerScreen extends ConsumerStatefulWidget {
   const DownloadManagerScreen({super.key});
 
   @override
-  State<DownloadManagerScreen> createState() => _DownloadManagerScreenState();
+  ConsumerState<DownloadManagerScreen> createState() =>
+      _DownloadManagerScreenState();
 }
 
-class _DownloadManagerScreenState extends State<DownloadManagerScreen> {
+class _DownloadManagerScreenState extends ConsumerState<DownloadManagerScreen> {
   final AudioDownloadService _downloadService = getIt<AudioDownloadService>();
-  final IStorageService _storage = getIt<IStorageService>();
   final NetworkServices _networkServices = getIt<NetworkServices>();
   final SurahSource _surahSource = getIt<SurahSource>();
 
@@ -44,7 +45,7 @@ class _DownloadManagerScreenState extends State<DownloadManagerScreen> {
   @override
   void initState() {
     super.initState();
-    _selectedReciterId = _storage.getReciterId();
+    _selectedReciterId = ref.read(settingsRepositoryProvider).reciterId;
     _resolveReciterSelection();
     _downloadService.downloadProgress.addListener(_onProgressChanged);
   }
