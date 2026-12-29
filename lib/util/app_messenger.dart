@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
@@ -297,51 +298,55 @@ class AppMessenger {
                     ),
                     const SizedBox(height: 16),
 
-                    // Description
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: Text(
-                        'To play this Surah offline, you can download it first while you have an active internet connection.',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color:
-                              isDark ? Colors.white70 : const Color(0xFF556660),
-                          height: 1.45,
-                          fontSize: 14.5,
+                    // Browsers can't save audio.
+                    if (!kIsWeb) ...[
+                      // Description
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                        child: Text(
+                          'To play this Surah offline, you can download it first while you have an active internet connection.',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: isDark
+                                ? Colors.white70
+                                : const Color(0xFF556660),
+                            height: 1.45,
+                            fontSize: 14.5,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
-                        textAlign: TextAlign.center,
                       ),
-                    ),
-                    const SizedBox(height: 28),
+                      const SizedBox(height: 28),
 
-                    // Primary Button (Go to Downloads)
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: primaryAccent,
-                          foregroundColor: theme.colorScheme.onPrimary,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
+                      // Primary Button (Go to Downloads)
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: primaryAccent,
+                            foregroundColor: theme.colorScheme.onPrimary,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            elevation: 0,
                           ),
-                          elevation: 0,
-                        ),
-                        onPressed: () {
-                          final router = context.router;
-                          Navigator.of(context).pop();
-                          router.push(const DownloadManagerRoute());
-                        },
-                        child: const Text(
-                          'Go to Downloads',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                            letterSpacing: 0.2,
+                          onPressed: () {
+                            final router = context.router;
+                            Navigator.of(context).pop();
+                            router.push(const DownloadManagerRoute());
+                          },
+                          child: const Text(
+                            'Go to Downloads',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              letterSpacing: 0.2,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 10),
+                      const SizedBox(height: 10),
+                    ],
 
                     // Secondary Button (Dismiss)
                     SizedBox(
