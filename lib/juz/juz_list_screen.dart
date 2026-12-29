@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/data/juz_list.dart';
-import 'package:hafiz_test/main_menu/widgets.dart';
+import 'package:hafiz_test/shared/widgets/juz_card.dart';
 import 'package:hafiz_test/model/juz.model.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/services/analytics_service.dart';

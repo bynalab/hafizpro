@@ -80,13 +80,15 @@ Dialogs and bottom sheets stay on `Navigator`.
 
 Use `git mv`, one feature per PR. Combine with step 2 when it's the same feature.
 
-- [x] Bookmarks → `features/bookmark/` (branch `feature/feature-folders`)
-- [x] Settings → `features/settings/` (same branch)
-- [x] Adhkar → `features/adhkar/` (same branch)
-- [ ] Home and dashboard → `features/home/`
+- [x] Bookmarks → `features/bookmark/` ([#77](https://github.com/bynalab/hafizpro/pull/77))
+- [x] Settings → `features/settings/` (#77)
+- [x] Adhkar → `features/adhkar/` (#77)
+- [x] Home and dashboard → `features/home/` (branch `feature/home-folder`). `main_menu/widgets.dart` is split into one file per widget: shared ones in `lib/shared/widgets/`, colors in `lib/core/constants/dashboard_palette.dart`
+- [x] Takbeer, downloads and ayah finder → their own feature folders (same branch)
+- [ ] Turn the `_build...()` methods in `takbeer_screen.dart` and `download_manager_screen.dart` into widgets
 - [ ] Other Quran code → `features/quran/`, including `quran_viewmodel.dart` into `reader/`
 
-While in those files, turn `_build...()` methods into widgets (style guide rule). Most are in `takbeer_screen.dart` and `bottom_audio_controls.dart`.
+While moving the Quran code, also turn the `_build...()` methods in `bottom_audio_controls.dart` into widgets (style guide rule).
 
 Optional: split the list bodies out of the two reader screens (767 and 791 lines).
 

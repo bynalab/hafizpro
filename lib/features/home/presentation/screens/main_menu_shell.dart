@@ -13,9 +13,9 @@ import 'package:hafiz_test/util/l10n_extensions.dart';
 
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/util/app_messenger.dart';
-import 'package:hafiz_test/main_menu/quran_dashboard_page.dart';
-import 'package:hafiz_test/main_menu/test_menu_page.dart';
-import 'package:hafiz_test/main_menu/widgets.dart';
+import 'package:hafiz_test/features/home/presentation/screens/quran_dashboard_page.dart';
+import 'package:hafiz_test/features/home/presentation/screens/test_menu_page.dart';
+import 'package:hafiz_test/features/home/presentation/widgets/bottom_pill_nav.dart';
 
 class MainMenuShell extends StatefulWidget {
   const MainMenuShell({super.key});

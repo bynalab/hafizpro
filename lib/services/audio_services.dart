@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:hafiz_test/main_menu/takbeer_screen.dart';
+import 'package:hafiz_test/features/takbeer/data/takbeer_audio_service.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/util/constants.dart';
 

@@ -16,8 +16,8 @@ import 'package:hafiz_test/features/quran/reader/presentation/screens/juz_reader
 import 'package:hafiz_test/features/quran/reader/presentation/screens/quran_reader_screen.dart';
 import 'package:hafiz_test/juz/test_by_juz.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
-import 'package:hafiz_test/main_menu.dart';
-import 'package:hafiz_test/main_menu/widgets.dart';
+import 'package:hafiz_test/features/home/presentation/screens/main_menu.dart';
+import 'package:hafiz_test/shared/widgets/juz_card.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/bookmark.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';

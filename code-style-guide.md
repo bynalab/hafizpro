@@ -163,7 +163,7 @@ Use these versions and libraries unless a change is explicitly approved.
 | `lib/widget/` | `lib/shared/widgets/` |
 | `lib/util/app_colors.dart`, theme helpers | `lib/core/constants/` or `lib/theme/` |
 | `lib/quran/`, `lib/juz/` reader screens | `lib/features/quran/reader/` (surah + juz reader shared code) |
-| `lib/main_menu/`, `lib/surah/`, … | `lib/features/<name>/presentation/` |
+| `lib/surah/`, `lib/juz/` lists and tests, … | `lib/features/<name>/presentation/` |
 
 New reader-related providers, controllers, and shared widgets go under **`lib/features/quran/reader/`** (not a separate `features/juz/` for reader UI).
 

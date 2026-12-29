@@ -9,7 +9,7 @@ import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_sur
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_top_bar.dart';
 import 'package:hafiz_test/features/quran/reader/providers/reader_service_providers.dart';
 import 'package:hafiz_test/providers/audio_providers.dart';
-import 'package:hafiz_test/main_menu/widgets.dart';
+import 'package:hafiz_test/core/constants/dashboard_palette.dart';
 import 'package:hafiz_test/locator.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/model/surah.model.dart';

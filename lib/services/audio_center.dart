@@ -13,7 +13,7 @@ import 'package:hafiz_test/services/surah.services.dart';
 import 'package:hafiz_test/util/app_messenger.dart';
 import 'package:hafiz_test/util/internet_checker.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:hafiz_test/main_menu/takbeer_screen.dart';
+import 'package:hafiz_test/features/takbeer/data/takbeer_audio_service.dart';
 
 enum PlaybackOwner { reading, test, juz }
 
