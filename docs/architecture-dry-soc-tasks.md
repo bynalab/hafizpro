@@ -19,7 +19,7 @@ Aligning the codebase with [code-style-guide.md](../code-style-guide.md) in smal
 
 Do these in order. Step 2 work can start on branches stacked on this one.
 
-- [ ] **Device QA** (checklist below)
+- [x] **Device QA** (checklist below), passed 2026-12-29
 - [x] **Format the code** so the CI format check passes
 - [x] **Fix the style guides** so they describe `auto_route`
 - [x] **Reading-progress rule:** in smart mode, sessions of 1–2 verses count. A verse needs 1.5 seconds on screen, and the session needs 2 verses or 5 seconds
@@ -32,21 +32,21 @@ The earlier reader QA was done before the readers moved to the shared widgets, `
 
 Navigation:
 
-- [ ] Launch: splash fades into home; a fresh install goes through onboarding to home
-- [ ] Surah reader: next, previous, then back (top-bar button, system back, iOS swipe)
-- [ ] Juz reader: next, previous, then back
-- [ ] Bookmark → reader → next surah → back lands on bookmarks
-- [ ] Test by surah and test by juz: tap the verse, reader opens at that verse, back returns to the test
-- [ ] No flash between screens
+- [x] Launch: splash fades into home; a fresh install goes through onboarding to home
+- [x] Surah reader: next, previous, then back (top-bar button, system back, iOS swipe)
+- [x] Juz reader: next, previous, then back
+- [x] Bookmark → reader → next surah → back lands on bookmarks
+- [x] Test by surah and test by juz: tap the verse, reader opens at that verse, back returns to the test
+- [x] No flash between screens
 
 Reader:
 
-- [ ] Play, pause, seek, repeat range, change reciter
-- [ ] Audio runs from one surah into the next with the reader open
-- [ ] Background audio, then return to the app
-- [ ] Change tracking mode and reader layout while a reader is open
-- [ ] Resume banner works in list, verse-focus and mushaf layouts
-- [ ] Share a verse from the surah and juz readers
+- [x] Play, pause, seek, repeat range, change reciter
+- [x] Audio runs from one surah into the next with the reader open
+- [x] Background audio, then return to the app
+- [x] Change tracking mode and reader layout while a reader is open
+- [x] Resume banner works in list, verse-focus and mushaf layouts
+- [x] Share a verse from the surah and juz readers
 
 ---
 
