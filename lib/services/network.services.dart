@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:hafiz_test/util/constants.dart';
+import 'package:hafiz_test/core/constants/app_constants.dart';
 
 class NetworkServices {
   late final Dio _dio;

@@ -7,7 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/extension/quran_extension.dart';
-import 'package:hafiz_test/locator.dart';
+import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/services/audio_center.dart';
@@ -22,7 +22,7 @@ import 'package:hafiz_test/routes/reader_navigation.dart';
 import 'package:hafiz_test/shared/widgets/error.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 import 'package:hafiz_test/util/util.dart';
-import 'package:hafiz_test/widget/compatibility_error_view.dart';
+import 'package:hafiz_test/shared/widgets/compatibility_error_view.dart';
 
 @RoutePage(name: 'TestBySurahRoute')
 class TestBySurah extends ConsumerStatefulWidget {

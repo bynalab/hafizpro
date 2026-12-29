@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
-import 'package:hafiz_test/locator.dart';
+import 'package:hafiz_test/core/di/locator.dart';
 import 'package:uuid/uuid.dart';
 
 class UserIdentificationService {

@@ -6,7 +6,7 @@ import 'package:hafiz_test/features/quran/reader/presentation/widgets/audio_loop
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/audio_play_pause_button.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/audio_progress_slider.dart';
 import 'package:hafiz_test/services/audio_center.dart';
-import 'package:hafiz_test/util/app_colors.dart';
+import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:just_audio/just_audio.dart';
 
 class AudioBarExpanded extends StatelessWidget {

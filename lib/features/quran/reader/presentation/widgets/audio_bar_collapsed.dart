@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/audio_play_pause_button.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/services/audio_center.dart';
-import 'package:hafiz_test/util/app_colors.dart';
+import 'package:hafiz_test/core/constants/app_colors.dart';
 
 class AudioBarCollapsed extends StatelessWidget {
   const AudioBarCollapsed({

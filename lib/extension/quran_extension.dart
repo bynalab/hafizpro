@@ -1,5 +1,5 @@
 import 'package:hafiz_test/model/ayah.model.dart';
-import 'package:hafiz_test/util/constants.dart';
+import 'package:hafiz_test/core/constants/app_constants.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';

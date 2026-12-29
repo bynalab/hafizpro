@@ -3,7 +3,7 @@ import 'package:hafiz_test/util/reading_preferences.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/services/audio_center.dart';
-import 'package:hafiz_test/util/app_colors.dart';
+import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:hafiz_test/util/quran_arabic_display.dart';
 
 class AyahCard extends StatelessWidget {

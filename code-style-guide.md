@@ -158,10 +158,7 @@ Use these versions and libraries unless a change is explicitly approved.
 
 | Current (legacy path) | Target |
 |----------------------|--------|
-| `lib/locator.dart` | `lib/core/di/locator.dart` |
 | `lib/services/` | `lib/core/` + `lib/features/*/data/` repositories |
-| `lib/widget/` | `lib/shared/widgets/` |
-| `lib/util/app_colors.dart`, theme helpers | `lib/core/constants/` or `lib/theme/` |
 
 New reader-related providers, controllers, and shared widgets go under **`lib/features/quran/reader/`** (not a separate `features/juz/` for reader UI).
 

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hafiz_test/widget/button.dart';
+import 'package:hafiz_test/shared/widgets/button.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
 class CustomErrorWidget extends StatelessWidget {

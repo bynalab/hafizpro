@@ -6,7 +6,7 @@ import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/extension/collection.dart';
 import 'package:hafiz_test/features/downloads/presentation/widgets/download_surah_tile.dart';
 import 'package:hafiz_test/features/downloads/presentation/widgets/no_surahs_found.dart';
-import 'package:hafiz_test/locator.dart';
+import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/services/audio_download_service.dart';
 import 'package:hafiz_test/services/network.services.dart';

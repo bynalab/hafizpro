@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hafiz_test/core/constants/dashboard_palette.dart';
 import 'package:hafiz_test/features/home/presentation/widgets/pill_nav_item.dart';
-import 'package:hafiz_test/util/app_colors.dart';
+import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
 class BottomPillNav extends StatelessWidget {

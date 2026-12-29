@@ -6,7 +6,7 @@ import 'package:hafiz_test/util/tarteel_audio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:hafiz_test/services/tarteel_audio_resolver.dart';
 import 'package:hafiz_test/services/surah_source.dart';
-import 'package:hafiz_test/locator.dart';
+import 'package:hafiz_test/core/di/locator.dart';
 
 class AudioDownloadService {
   AudioDownloadService();
