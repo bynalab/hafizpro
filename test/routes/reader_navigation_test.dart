@@ -485,8 +485,8 @@ void main() {
     final storage = GetIt.instance<IStorageService>() as MockIStorageService;
     when(() => storage.getBool('has_rated_app')).thenReturn(false);
     when(() => storage.getInt(any())).thenReturn(null);
-    when(() => storage.getInt('days_since_first_launch')).thenReturn(3);
-    when(() => storage.getInt('surahs_listened')).thenReturn(3);
+    when(() => storage.getString('app_first_launch')).thenReturn('2026-01-01');
+    when(() => storage.getInt('surahs_listened')).thenReturn(1);
     when(() => storage.setInt(any(), any())).thenAnswer((_) async => true);
     await openHome(tester);
     expect(calls, isEmpty);
