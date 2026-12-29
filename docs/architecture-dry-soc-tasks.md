@@ -10,7 +10,7 @@ Aligning the codebase with [code-style-guide.md](../code-style-guide.md) in smal
 | 2. Finish the routes | Done |
 | 3. Feature folders | Done |
 | 4. `core/` and `shared/` folders | Done |
-| 5. Repositories | Done, settings optional |
+| 5. Repositories | Done |
 
 Planned features have their own lists: [guided tour](guided-tour-tasks.md) and [big screens](big-screen-tasks.md).
 
@@ -71,10 +71,7 @@ Every screen now opens with auto_route:
 - [x] **Progress saving and Undo** ([#92](https://github.com/bynalab/hafizpro/pull/92)). Verses before the ones read earlier are saved, and so is anything read after tapping "mark as read". Undo also works for automatic saves and after the reader has closed. `AudioCenter` counts finished surahs, including ones played from home
 - [x] **Automatic rating request** ([#93](https://github.com/bynalab/hafizpro/pull/93)). `RatingService.requestReviewIfDue` runs on coming back to home and shows the store's own rating card. Rules ([#95](https://github.com/bynalab/hafizpro/pull/95)): a day since first launch, and 1 finished surah, 3 test verses or 20 verses read. Then once a month. Never on web. Juz reading doesn't count, because the juz reader doesn't track progress
 - [x] **"Rate Us" opens the store page** ([#94](https://github.com/bynalab/hafizpro/pull/94)) instead of asking for stars first, which Apple and Google don't allow. Hidden on web
-
-Left for later:
-
-- [ ] Links that open the phone app. Needs link settings in the Android and iOS projects and two files hosted on the website. Add an onboarding guard at the same time, so a link can't skip onboarding
+- [x] **Links that open the phone app:** `https://app.hafizpro.com/surah/...` and `/juz/...`. `lib/routes/app_links.dart` puts home under the reader and doesn't let a link skip onboarding. Web addresses no longer have a `#`; old ones still work. Before users get it: add the Play signing fingerprint to `web/.well-known/assetlinks.json`, turn on Associated Domains for the Apple app ID, and deploy the web app
 
 Dialogs and bottom sheets stay on `Navigator`.
 
@@ -93,8 +90,7 @@ Use `git mv`, one feature per PR. Combine with step 2 when it's the same feature
 - [x] Other Quran code → `features/quran/`: `reader/`, `lists/` (surah and juz lists) and `test/` (test screens) ([#80](https://github.com/bynalab/hafizpro/pull/80))
 - [x] Turned the `_build...()` methods in the Quran code into widgets. No function widgets are left in `lib/` ([#81](https://github.com/bynalab/hafizpro/pull/81))
 - [x] Splash and onboarding → `features/onboarding/` ([#82](https://github.com/bynalab/hafizpro/pull/82))
-
-Optional: split the list bodies out of the two reader screens (767 and 791 lines).
+- [x] Split the two reader screens: `surah_reader_body.dart`, `juz_reader_body.dart` and `juz_ayah_list.dart` hold the verses, and `juz_entry.dart` builds the juz list
 
 ---
 
@@ -117,7 +113,7 @@ Screens get data from a repository through a Riverpod provider instead of callin
 - [x] **Reading progress** ([#87](https://github.com/bynalab/hafizpro/pull/87)): `features/quran/data/reading_progress_repository.dart`. Counts, completion, where to resume, and reading the tracking mode. Used by the dashboard, reading insights and the surah reader. Changing the tracking mode stays in `settings_controller.dart`
 - [x] **Quran:** `features/quran/data/quran_repository.dart` replaces `SurahServices`. Used by the readers, the test screens and `AudioCenter`. `AyahServices` is gone: picking test verses is in `lib/util/test_random_ayah.dart`
 - [x] **Test by juz starts offline.** It picks a verse from the juz's surah and verse ranges, then loads only that surah, instead of downloading the whole juz
-- [ ] Optional: **settings** (reciter, autoplay, language). `settings_controller.dart` already covers most of it
+- [x] **Settings:** `features/settings/data/settings_repository.dart`. Autoplay, reciter, language, translation, tracking mode, keep awake and notifications. Font and layout stay in `ReadingPreferences`, theme in `ThemeController`
 
 ---
 

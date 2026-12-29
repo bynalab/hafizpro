@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hafiz_test/core/di/locator.dart';
+import 'package:hafiz_test/features/settings/data/settings_repository.dart';
 import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
 import 'package:hafiz_test/features/bookmark/data/bookmark_repository.dart';
 import 'package:hafiz_test/model/bookmark.model.dart';
@@ -11,7 +11,6 @@ import 'package:hafiz_test/features/quran/reader/presentation/verse_share_contro
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/ayah_card.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_adjacent_reader_nav_bar.dart';
 import 'package:hafiz_test/services/audio_center.dart';
-import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
@@ -205,7 +204,6 @@ class _AyahFocusPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final storage = getIt<IStorageService>();
     final bookmarks = ref.watch(bookmarkRepositoryProvider);
     final progress = ref.watch(readingProgressRepositoryProvider);
     final surah = item.surah;
@@ -219,7 +217,7 @@ class _AyahFocusPage extends ConsumerWidget {
         ? (isEven ? const Color(0xFF101010) : const Color(0xFF0E0E0E))
         : (isEven ? AppColors.gray500 : AppColors.gray50);
 
-    final reciterId = storage.getReciterId();
+    final reciterId = ref.watch(settingsRepositoryProvider).reciterId;
     final reciter = TarteelAudio.reciterForId(reciterId);
     final showPlayButton = reciter?.isVerseByVerse ?? true;
 

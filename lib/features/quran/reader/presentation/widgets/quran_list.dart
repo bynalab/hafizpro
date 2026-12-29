@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hafiz_test/features/settings/data/settings_repository.dart';
 import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
 import 'package:hafiz_test/features/bookmark/data/bookmark_repository.dart';
@@ -69,7 +70,7 @@ class QuranAyahList extends ConsumerWidget {
     final progress = ref.watch(readingProgressRepositoryProvider);
     final prefs = ReadingPreferences.fromStorage(storage);
 
-    final reciterId = storage.getReciterId();
+    final reciterId = ref.watch(settingsRepositoryProvider).reciterId;
     final reciter = TarteelAudio.reciterForId(reciterId);
     final showPlayButton = reciter?.isVerseByVerse ?? true;
 

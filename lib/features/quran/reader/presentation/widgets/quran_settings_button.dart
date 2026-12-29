@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hafiz_test/features/settings/data/settings_repository.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
@@ -7,7 +9,7 @@ import 'package:hafiz_test/shared/widgets/app_switch.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 import 'package:hafiz_test/features/settings/presentation/widgets/translation_picker_sheet.dart';
 
-class QuranSettingsButton extends StatelessWidget {
+class QuranSettingsButton extends ConsumerWidget {
   final IStorageService storage;
   final VoidCallback onChanged;
   final bool isDark;
@@ -24,7 +26,7 @@ class QuranSettingsButton extends StatelessWidget {
 
   Color get _activeTrack => AppColors.green500;
 
-  Future<void> _open(BuildContext context) async {
+  Future<void> _open(BuildContext context, WidgetRef ref) async {
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
@@ -122,15 +124,13 @@ class QuranSettingsButton extends StatelessWidget {
                               icon: Icons.language_rounded,
                               isDark: isDark,
                               onTap: () async {
-                                final selected =
-                                    storage.getString('translation_id') ??
-                                        'en_khattab';
+                                final settings =
+                                    ref.read(settingsRepositoryProvider);
                                 final result = await TranslationPickerSheet(
-                                        selected: selected)
+                                        selected: settings.translationId)
                                     .openBottomSheet(ctx);
                                 if (result != null) {
-                                  await storage.setString(
-                                      'translation_id', result.id);
+                                  await settings.setTranslationId(result.id);
                                   onChanged();
                                 }
                               },
@@ -365,9 +365,9 @@ class QuranSettingsButton extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return GestureDetector(
-      onTap: () => _open(context),
+      onTap: () => _open(context, ref),
       child: Container(
         width: 44,
         height: 44,

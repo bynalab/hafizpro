@@ -2,12 +2,14 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
+import 'package:hafiz_test/routes/app_links.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
-import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
+import 'package:hafiz_test/features/settings/data/settings_repository.dart';
 import 'package:hafiz_test/theme/app_theme.dart';
 import 'package:hafiz_test/theme/theme_controller.dart';
 import 'package:hafiz_test/util/app_messenger.dart';
@@ -16,19 +18,23 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 final appRouter = AppRouter(navigatorKey: appNavigatorKey);
 
-class QuranHafiz extends StatefulWidget {
+class QuranHafiz extends ConsumerStatefulWidget {
   const QuranHafiz({super.key});
 
   @override
-  State<QuranHafiz> createState() => _QuranHafizState();
+  ConsumerState<QuranHafiz> createState() => _QuranHafizState();
 }
 
-class _QuranHafizState extends State<QuranHafiz> with WidgetsBindingObserver {
+class _QuranHafizState extends ConsumerState<QuranHafiz>
+    with WidgetsBindingObserver {
   late final ThemeController _themeController;
   late final RouterConfig<Object> _routerConfig = appRouter.config(
     navigatorObservers: () => [AutoRouteObserver()],
     // Puts home under a page opened from a web link, so back has somewhere to go.
     includePrefixMatches: true,
+    deepLinkBuilder: openAppLink,
+    // A link starts over from home. The browser keeps its own history.
+    rebuildStackOnDeepLink: !kIsWeb,
   );
   bool _sessionEnded = false;
 
@@ -51,15 +57,14 @@ class _QuranHafizState extends State<QuranHafiz> with WidgetsBindingObserver {
 
   Future<void> _restoreLocale() async {
     try {
-      final storage = getIt<IStorageService>();
-      final keepScreenAwake = storage.getBool('keep_screen_awake') ?? false;
-      if (keepScreenAwake) {
+      final settings = ref.read(settingsRepositoryProvider);
+      if (settings.keepScreenAwake) {
         try {
           await WakelockPlus.enable();
         } catch (_) {}
       }
 
-      final raw = storage.getString('language');
+      final raw = settings.languageCode;
       if (raw == null) return;
       const allowed = {'en', 'ar', 'ru', 'de', 'bn', 'tr'};
       if (!allowed.contains(raw)) return;

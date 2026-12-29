@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/juz_entry.dart';
 import 'package:hafiz_test/model/juz.model.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:just_audio/just_audio.dart';
@@ -77,13 +78,13 @@ class JuzReaderViewModel {
     int? initialAyahIndex,
     int? initialSurahNumber,
     int? initialAyahNumber,
-    required List<JuzEntryRef> entries,
+    required List<JuzAyah> ayahs,
   }) {
     final fromArgs = resolveInitialPlayingIndexFromArgs(
       initialAyahIndex: initialAyahIndex,
       initialSurahNumber: initialSurahNumber,
       initialAyahNumber: initialAyahNumber,
-      entries: entries,
+      ayahs: ayahs,
     );
     if (fromArgs != null) return fromArgs;
 
@@ -100,16 +101,15 @@ class JuzReaderViewModel {
     int? initialAyahIndex,
     int? initialSurahNumber,
     int? initialAyahNumber,
-    required List<JuzEntryRef> entries,
+    required List<JuzAyah> ayahs,
   }) {
     if (initialAyahIndex != null) return initialAyahIndex;
 
     if (initialSurahNumber != null && initialAyahNumber != null) {
-      for (final entry in entries) {
-        if (entry.isAyah &&
-            entry.surahNumber == initialSurahNumber &&
-            entry.ayahNumberInSurah == initialAyahNumber) {
-          return entry.globalAyahIndex;
+      for (final entry in ayahs) {
+        if (entry.surah.number == initialSurahNumber &&
+            entry.ayah.numberInSurah == initialAyahNumber) {
+          return entry.index;
         }
       }
     }
@@ -146,19 +146,4 @@ class JuzReaderViewModel {
     playingIndexNotifier.dispose();
     isPlayingNotifier.dispose();
   }
-}
-
-/// Minimal ayah row identity for [JuzReaderViewModel.initialPlayingIndex].
-class JuzEntryRef {
-  const JuzEntryRef({
-    required this.globalAyahIndex,
-    required this.surahNumber,
-    required this.ayahNumberInSurah,
-    required this.isAyah,
-  });
-
-  final int globalAyahIndex;
-  final int surahNumber;
-  final int ayahNumberInSurah;
-  final bool isAyah;
 }

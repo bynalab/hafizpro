@@ -1,23 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:hafiz_test/core/di/locator.dart';
+import 'package:hafiz_test/features/settings/data/settings_repository.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/notification_service.dart';
-import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/theme/theme_controller.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 class SettingsController extends ChangeNotifier {
-  final IStorageService _storage;
+  final SettingsRepository _settings;
   final ThemeController _theme;
   final NotificationService _notifications;
 
-  SettingsController({
-    IStorageService? storage,
+  SettingsController(
+    this._settings, {
     ThemeController? theme,
     NotificationService? notifications,
-  })  : _storage = storage ?? getIt<IStorageService>(),
-        _theme = theme ?? getIt<ThemeController>(),
+  })  : _theme = theme ?? getIt<ThemeController>(),
         _notifications = notifications ?? getIt<NotificationService>();
 
   bool isLoading = true;
@@ -35,8 +34,8 @@ class SettingsController extends ChangeNotifier {
 
   Future<void> load() async {
     try {
-      autoPlay = _storage.checkAutoPlay();
-      keepScreenAwake = _storage.getBool('keep_screen_awake') ?? false;
+      autoPlay = _settings.autoPlay;
+      keepScreenAwake = _settings.keepScreenAwake;
       if (keepScreenAwake) {
         try {
           await WakelockPlus.enable();
@@ -44,36 +43,13 @@ class SettingsController extends ChangeNotifier {
           debugPrint('Failed to enable Wakelock: $e');
         }
       }
-      reciter = _storage.getReciterId();
-      translationId = _storage.getString('translation_id') ?? 'en_khattab';
+      reciter = _settings.reciterId;
+      translationId = _settings.translationId;
       themeMode = ThemeMode.values.byName(_theme.mode);
 
-      final rawEnabled = _storage.getString('notifications_enabled');
-      if (rawEnabled == null) {
-        // No stored value – default to enabled and persist it.
-        notificationsEnabled = true;
-        await _storage.setString('notifications_enabled', 'true');
-      } else {
-        notificationsEnabled = rawEnabled == 'true';
-      }
-
-      final rawTime = _storage.getString('notification_time');
-      if (rawTime == null) {
-        // No stored time – default to 9:00 AM and persist it.
-        notificationTime = const TimeOfDay(hour: 9, minute: 0);
-        await _storage.setString('notification_time', '9:0');
-      } else if (rawTime.contains(':')) {
-        final parts = rawTime.split(':');
-        if (parts.length == 2) {
-          final h = int.tryParse(parts[0]);
-          final m = int.tryParse(parts[1]);
-          if (h != null && m != null) {
-            notificationTime = TimeOfDay(hour: h, minute: m);
-          }
-        }
-      }
-
-      progressTrackingMode = _storage.getProgressTrackingMode();
+      notificationsEnabled = _settings.notificationsEnabled;
+      notificationTime = _settings.notificationTime;
+      progressTrackingMode = _settings.progressTrackingMode;
 
       final packageInfo = await PackageInfo.fromPlatform();
       appVersion = '${packageInfo.version}+${packageInfo.buildNumber}';
@@ -89,7 +65,7 @@ class SettingsController extends ChangeNotifier {
     notifyListeners();
 
     AnalyticsService.trackSettingsChanged('autoplay', oldValue, value);
-    await _storage.setAutoPlay(value);
+    await _settings.setAutoPlay(value);
   }
 
   Future<void> setKeepScreenAwake(bool value) async {
@@ -108,7 +84,7 @@ class SettingsController extends ChangeNotifier {
     }
 
     AnalyticsService.trackSettingsChanged('keep_screen_awake', oldValue, value);
-    await _storage.setBool('keep_screen_awake', value);
+    await _settings.setKeepScreenAwake(value);
   }
 
   Future<void> setReciter(String identifier) async {
@@ -117,7 +93,7 @@ class SettingsController extends ChangeNotifier {
     notifyListeners();
 
     AnalyticsService.trackSettingsChanged('reciter', oldValue, identifier);
-    await _storage.setReciterId(identifier);
+    await _settings.setReciterId(identifier);
   }
 
   Future<void> setTranslationId(String id) async {
@@ -126,7 +102,7 @@ class SettingsController extends ChangeNotifier {
     notifyListeners();
 
     AnalyticsService.trackSettingsChanged('translation_id', oldValue, id);
-    await _storage.setString('translation_id', id);
+    await _settings.setTranslationId(id);
   }
 
   Future<void> setNotifications({
@@ -137,11 +113,7 @@ class SettingsController extends ChangeNotifier {
     notificationTime = time;
     notifyListeners();
 
-    await _storage.setString('notifications_enabled', enabled.toString());
-    await _storage.setString(
-      'notification_time',
-      '${time.hour}:${time.minute}',
-    );
+    await _settings.setNotifications(enabled: enabled, time: time);
 
     try {
       if (enabled) {
@@ -161,7 +133,7 @@ class SettingsController extends ChangeNotifier {
 
     AnalyticsService.trackSettingsChanged(
         'progress_tracking_mode', oldValue, mode);
-    await _storage.setProgressTrackingMode(mode);
+    await _settings.setProgressTrackingMode(mode);
   }
 
   /// Trigger an immediate test notification for the user.

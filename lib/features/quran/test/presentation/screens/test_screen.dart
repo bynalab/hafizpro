@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/extension/quran_extension.dart';
@@ -12,6 +13,7 @@ import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/services/audio_services.dart';
+import 'package:hafiz_test/features/settings/data/settings_repository.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/util/util.dart';
 import 'package:hafiz_test/util/app_messenger.dart';
@@ -23,7 +25,7 @@ import 'package:just_audio/just_audio.dart';
 
 import 'package:hafiz_test/services/recitation_verification_service.dart';
 
-class TestScreen extends StatefulWidget {
+class TestScreen extends ConsumerStatefulWidget {
   final Surah surah;
   final Ayah currentAyah;
 
@@ -47,10 +49,10 @@ class TestScreen extends StatefulWidget {
   });
 
   @override
-  State<StatefulWidget> createState() => _TestPage();
+  ConsumerState<TestScreen> createState() => _TestPage();
 }
 
-class _TestPage extends State<TestScreen> {
+class _TestPage extends ConsumerState<TestScreen> {
   final audioServices = getIt<AudioServices>();
   final storageServices = getIt<IStorageService>();
   final recitationService = getIt<RecitationVerificationService>();
@@ -82,7 +84,7 @@ class _TestPage extends State<TestScreen> {
   Future<void> init() async {
     currentAyah = widget.currentAyah;
 
-    autoplay = storageServices.checkAutoPlay();
+    autoplay = ref.read(settingsRepositoryProvider).autoPlay;
 
     audioServices.setLoopMode(loopMode);
 

@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.bynalab.hafiz_test",
+      "sha256_cert_fingerprints": [
+        "44:AE:12:2E:5E:1D:67:B5:4A:C9:D2:58:69:C2:0B:3F:4E:71:56:FD:4A:C3:AB:C0:3C:21:2E:73:FB:43:94:55"
+      ]
+    }
+  }
+]

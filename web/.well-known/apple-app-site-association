@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["7WU3YKD49N.com.bynalab.hafizpro"],
+        "components": [{ "/": "/surah/*" }, { "/": "/juz/*" }]
+      }
+    ]
+  }
+}
