@@ -55,18 +55,7 @@
   "settingsJoinCommunityTitle": "Сообщество",
   "settingsJoinCommunitySubtitle": "Обсуждения и помощь",
   "settingsRateUsTitle": "Оцените нас",
-  "settingsRateUsSubtitle": "Оставьте 5 звёзд в магазине приложений",
-  "ratingDialogTitle": "Оцените приложение",
-  "ratingDialogPrompt": "Как бы вы оценили Hafiz Pro?",
-  "ratingDialogMaybeLater": "Позже",
-  "ratingDialogSubmit": "Отправить",
-  "ratingDialogHintPositive": "Необязательно: что вам нравится",
-  "ratingDialogHintNegative": "Что мы можем улучшить",
-  "ratingMessage1": "Жаль это слышать. Расскажите, как нам стать лучше.",
-  "ratingMessage2": "Спасибо за отзыв. Мы работаем над улучшениями.",
-  "ratingMessage3": "Благодарим за отзыв. Продолжим совершенствовать приложение.",
-  "ratingMessage4": "Отлично! Рады, что вам нравится приложение.",
-  "ratingMessage5": "Превосходно! Спасибо за высокую оценку.",
+  "settingsRateUsSubtitle": "Оставьте отзыв в магазине приложений",
   "errorLaunchingUrl": "Не удалось открыть ссылку: {url}. Ошибка: {error}",
   "@errorLaunchingUrl": {
     "placeholders": {
@@ -78,8 +67,8 @@
       }
     }
   },
-  "errorOpeningRatingDialog": "Не удалось открыть окно оценки: {error}",
-  "@errorOpeningRatingDialog": {
+  "errorOpeningStore": "Не удалось открыть магазин приложений: {error}",
+  "@errorOpeningStore": {
     "placeholders": {
       "error": {
         "type": "String"

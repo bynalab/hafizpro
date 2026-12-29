@@ -157,13 +157,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     await storage.setString(_whatsAppReciterPromptShownKey, 'true');
   }
 
-  Future<void> _showInAppRating() async {
+  Future<void> _openStorePage() async {
     try {
       AnalyticsService.trackEvent('Settings Rating Clicked');
-      await RatingService.showRatingDialog(context);
+      await RatingService.openStorePage();
     } catch (e) {
       if (mounted) {
-        _showErrorSnackBar(context.l10n.errorOpeningRatingDialog(e.toString()));
+        _showErrorSnackBar(context.l10n.errorOpeningStore(e.toString()));
       }
     }
   }
@@ -560,17 +560,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     },
                   ),
                   const SizedBox(height: 10),
-                  SettingsTile(
-                    leading: const LeadingCircle(Icons.star_rate_rounded),
-                    title: context.l10n.settingsRateUsTitle,
-                    subtitle: context.l10n.settingsRateUsSubtitle,
-                    trailing: Icon(
-                      Icons.open_in_new,
-                      color: isDark ? Colors.white : const Color(0xFF111827),
+                  if (!kIsWeb) ...[
+                    SettingsTile(
+                      leading: const LeadingCircle(Icons.star_rate_rounded),
+                      title: context.l10n.settingsRateUsTitle,
+                      subtitle: context.l10n.settingsRateUsSubtitle,
+                      trailing: Icon(
+                        Icons.open_in_new,
+                        color: isDark ? Colors.white : const Color(0xFF111827),
+                      ),
+                      onTap: _openStorePage,
                     ),
-                    onTap: _showInAppRating,
-                  ),
-                  const SizedBox(height: 10),
+                    const SizedBox(height: 10),
+                  ],
                   if (controller.appVersion.isNotEmpty) ...[
                     Text(
                       'v${controller.appVersion}',

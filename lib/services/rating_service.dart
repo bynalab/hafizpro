@@ -1,14 +1,12 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
-import 'package:hafiz_test/util/l10n_extensions.dart';
 import 'package:in_app_review/in_app_review.dart';
 
 class RatingService {
+  static const String _appStoreId = '6759380253';
+
   static const String _keyHasRated = 'has_rated_app';
   static const String _keyRatingRequestCount = 'rating_request_count';
   static const String _keyLastRatingRequest = 'last_rating_request';
@@ -27,8 +25,8 @@ class RatingService {
 
   /// Shows the store's own rating card once someone has used the app enough.
   ///
-  /// Don't show [RatingDialog] or ask anything first: Apple and Google don't
-  /// allow it. They also limit how often the card appears, and don't tell the
+  /// Don't ask anything first, like how many stars: Apple and Google don't allow
+  /// it. They also limit how often the card appears, and don't tell the
   /// app whether it did.
   static Future<void> requestReviewIfDue() async {
     if (kIsWeb || !_isReviewDue) return;
@@ -102,45 +100,11 @@ class RatingService {
     }
   }
 
-  /// Show rating dialog
-  static Future<void> showRatingDialog(BuildContext context) async {
-    await _recordRequest();
-
-    if (!context.mounted) return;
-
-    // Show the rating dialog
-    await showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => const RatingDialog(),
-    );
-  }
-
-  /// Mark that user has rated the app
-  static Future<void> markAsRated() async {
+  /// Opens the store page, where anyone can leave any rating.
+  static Future<void> openStorePage() async {
+    await InAppReview.instance.openStoreListing(appStoreId: _appStoreId);
+    // The stores don't say who rated, so assume they did and stop asking.
     await _storage.setBool(_keyHasRated, true);
-  }
-
-  /// Open app store for rating
-  static Future<void> openAppStore() async {
-    final InAppReview inAppReview = InAppReview.instance;
-
-    if (!kIsWeb && Platform.isAndroid) {
-      try {
-        if (await inAppReview.isAvailable()) {
-          await inAppReview.requestReview();
-        }
-      } catch (_) {}
-
-      await inAppReview.openStoreListing();
-      return;
-    }
-
-    if (await inAppReview.isAvailable()) {
-      await inAppReview.requestReview();
-    } else {
-      await inAppReview.openStoreListing();
-    }
   }
 
   /// Get user engagement stats (for debugging)
@@ -152,201 +116,5 @@ class RatingService {
       'ratingRequests': _storage.getInt(_keyRatingRequestCount) ?? 0,
       'hasRated': _storage.getBool(_keyHasRated) == true ? 1 : 0,
     };
-  }
-}
-
-class RatingDialog extends StatefulWidget {
-  const RatingDialog({super.key});
-
-  @override
-  State<RatingDialog> createState() => _RatingDialogState();
-}
-
-class _RatingDialogState extends State<RatingDialog> {
-  int selectedRating = 0;
-  bool isSubmitting = false;
-  final TextEditingController _commentController = TextEditingController();
-
-  @override
-  void dispose() {
-    _commentController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: Row(
-        children: [
-          Icon(
-            Icons.star_rounded,
-            color: Theme.of(context).colorScheme.primary,
-            size: 28,
-          ),
-          const SizedBox(width: 8),
-          Text(
-            context.l10n.ratingDialogTitle,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
-          ),
-        ],
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            context.l10n.ratingDialogPrompt,
-            style: TextStyle(
-              fontSize: 16,
-              color: Theme.of(context)
-                  .colorScheme
-                  .onSurface
-                  .withValues(alpha: 0.8),
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 24),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(5, (index) {
-              return GestureDetector(
-                onTap: () => setState(() => selectedRating = index + 1),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Icon(
-                    index < selectedRating ? Icons.star : Icons.star_border,
-                    size: 40,
-                    color: index < selectedRating
-                        ? Colors.amber
-                        : Theme.of(context).colorScheme.outline,
-                  ),
-                ),
-              );
-            }),
-          ),
-          const SizedBox(height: 24),
-          if (selectedRating > 0) ...[
-            Text(
-              _getRatingMessage(selectedRating),
-              style: TextStyle(
-                fontSize: 14,
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.w500,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 20),
-            TextField(
-              controller: _commentController,
-              minLines: 2,
-              maxLines: 4,
-              textInputAction: TextInputAction.newline,
-              decoration: InputDecoration(
-                hintText: selectedRating >= 4
-                    ? context.l10n.ratingDialogHintPositive
-                    : context.l10n.ratingDialogHintNegative,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-          ],
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
-          child: Text(
-            context.l10n.ratingDialogMaybeLater,
-            style: TextStyle(
-              color: Theme.of(context)
-                  .colorScheme
-                  .onSurface
-                  .withValues(alpha: 0.6),
-            ),
-          ),
-        ),
-        if (selectedRating > 0)
-          ElevatedButton(
-            onPressed: isSubmitting ? null : _handleRatingSubmit,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.primary,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            child: isSubmitting
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                    ),
-                  )
-                : Text(context.l10n.ratingDialogSubmit),
-          ),
-      ],
-    );
-  }
-
-  String _getRatingMessage(int rating) {
-    switch (rating) {
-      case 1:
-        return context.l10n.ratingMessage1;
-      case 2:
-        return context.l10n.ratingMessage2;
-      case 3:
-        return context.l10n.ratingMessage3;
-      case 4:
-        return context.l10n.ratingMessage4;
-      case 5:
-        return context.l10n.ratingMessage5;
-      default:
-        return '';
-    }
-  }
-
-  Future<void> _handleRatingSubmit() async {
-    setState(() => isSubmitting = true);
-
-    try {
-      final comment = _commentController.text.trim();
-      final IStorageService storage = getIt<IStorageService>();
-      final userId = storage.getString('user_id');
-
-      AnalyticsService.trackEvent(
-        'Rating Feedback Submitted',
-        properties: {
-          'stars': selectedRating,
-          'comment': comment,
-          'user_id': userId,
-          'platform': kIsWeb ? 'web' : Platform.operatingSystem,
-        },
-      );
-
-      if (selectedRating >= 4) {
-        // High rating - open app store
-        await RatingService.markAsRated();
-        await RatingService.openAppStore();
-      } else {
-        // Low rating - mark as rated to avoid repeated requests
-        await RatingService.markAsRated();
-      }
-    } catch (e) {
-      debugPrint('Error handling rating: $e');
-    } finally {
-      if (mounted) {
-        Navigator.of(context).pop();
-      }
-    }
   }
 }
