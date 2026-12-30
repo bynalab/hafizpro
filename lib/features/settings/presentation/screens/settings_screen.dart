@@ -2,7 +2,6 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/data/reciters.dart';
 import 'package:hafiz_test/extension/collection.dart';
@@ -11,6 +10,7 @@ import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/rating_service.dart';
 import 'package:hafiz_test/features/adhkar/data/adhkar_reminders.dart';
 import 'package:hafiz_test/features/settings/data/settings_repository.dart';
+import 'package:hafiz_test/features/settings/presentation/controllers/reciter_controller.dart';
 import 'package:hafiz_test/features/settings/presentation/controllers/settings_controller.dart';
 import 'package:hafiz_test/features/settings/presentation/widgets/notifications_sheet.dart';
 import 'package:hafiz_test/features/settings/presentation/widgets/progress_tracking_sheet.dart';
@@ -288,7 +288,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final reciterName = reciters
-        .firstWhereOrNull((r) => r.identifier == controller.reciter)
+        .firstWhereOrNull((r) => r.identifier == ref.watch(reciterProvider))
         ?.englishName;
 
     return Scaffold(
@@ -416,13 +416,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   title: context.l10n.settingsSelectReciterTitle,
                   subtitle: reciterName ?? context.l10n.selectFavoriteReciter,
                   onTap: () async {
-                    final previous = controller.reciter;
+                    final previous = ref.read(reciterProvider);
                     final selected = await ReciterPickerSheet(
-                      selected: controller.reciter,
+                      selected: previous,
                     ).openBottomSheet(context);
                     if (selected == null) return;
-                    await controller.setReciter(selected.identifier);
-                    await ref.read(audioCenterProvider).onReciterChanged();
+                    await ref
+                        .read(reciterProvider.notifier)
+                        .choose(selected.identifier);
 
                     await _maybeShowReciterWhatsAppPrompt(
                       previousReciterId: previous,

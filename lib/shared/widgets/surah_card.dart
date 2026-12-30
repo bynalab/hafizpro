@@ -12,6 +12,9 @@ class SurahCard extends StatelessWidget {
   final bool isPlaying;
   final bool isLoading;
 
+  /// Shown before the play button.
+  final Widget? action;
+
   final bool isSelectionMode;
   final bool isSelected;
   final ValueChanged<bool?>? onSelectChanged;
@@ -24,6 +27,7 @@ class SurahCard extends StatelessWidget {
     this.onPlay,
     this.isPlaying = false,
     this.isLoading = false,
+    this.action,
     this.isSelectionMode = false,
     this.isSelected = false,
     this.onSelectChanged,
@@ -90,6 +94,7 @@ class SurahCard extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (action != null) ...[action!, const SizedBox(width: 4)],
                   GestureDetector(
                     onTap: isLoading ? null : (onPlay ?? onTap),
                     child: Container(

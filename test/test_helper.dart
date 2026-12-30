@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -10,6 +11,7 @@ import 'package:hafiz_test/services/storage/hive_storage_service.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:hafiz_test/services/network.services.dart';
 import 'package:hafiz_test/services/notification_service.dart';
+import 'package:hafiz_test/services/audio_download_service.dart';
 import 'package:hafiz_test/services/audio_services.dart';
 import 'package:hafiz_test/util/surah_picker.dart';
 
@@ -24,6 +26,18 @@ class MockAudioServices extends Mock implements AudioServices {}
 
 class MockNotificationService extends Mock implements NotificationService {}
 
+/// Nothing downloaded and nothing downloading, until a test says otherwise.
+class MockAudioDownloadService extends Mock implements AudioDownloadService {
+  @override
+  final downloadProgress = ValueNotifier<Map<String, double>>({});
+
+  @override
+  final completedDownloads = ValueNotifier<Set<String>>({});
+
+  @override
+  Future<void> loadDownloads(String reciterId) async {}
+}
+
 class MockSurahPicker extends Mock implements SurahPicker {}
 
 void setupTestLocator() {
@@ -31,11 +45,14 @@ void setupTestLocator() {
   getIt.reset();
 
   // Register test doubles
-  getIt.registerSingleton<IStorageService>(MockIStorageService());
+  final storage = MockIStorageService();
+  when(storage.getReciterId).thenReturn('ar.alafasy');
+  getIt.registerSingleton<IStorageService>(storage);
   getIt.registerSingleton<NetworkServices>(MockNetworkServices());
   getIt.registerSingleton<AudioServices>(MockAudioServices());
   getIt.registerSingleton<SurahPicker>(MockSurahPicker());
   getIt.registerSingleton<NotificationService>(MockNotificationService());
+  getIt.registerSingleton<AudioDownloadService>(MockAudioDownloadService());
 }
 
 /// connectivity_plus has no implementation in unit/widget tests without this.

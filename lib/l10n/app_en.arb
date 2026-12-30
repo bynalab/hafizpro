@@ -1063,6 +1063,78 @@
       }
     }
   },
+  "downloadSurah": "Download {surahName}",
+  "@downloadSurah": {
+    "description": "Tooltip of the download button on a surah card.",
+    "placeholders": {
+      "surahName": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadFailed": "Couldn't download {surahName}. Check your internet and try again.",
+  "@downloadFailed": {
+    "description": "Message shown when a surah download fails.",
+    "placeholders": {
+      "surahName": {
+        "type": "String"
+      }
+    }
+  },
+  "download": "Download",
+  "@download": {
+    "description": "Button that starts a download."
+  },
+  "change": "Change",
+  "@change": {
+    "description": "Button to pick something else."
+  },
+  "reciter": "Reciter",
+  "@reciter": {
+    "description": "Label above the reciter name."
+  },
+  "downloadReciterNote": "Downloads are saved separately for each reciter. If you change reciter, you'll need to download again.",
+  "@downloadReciterNote": {
+    "description": "Shown before the first download."
+  },
+  "downloadingByReciter": "Downloading {surahName} by {reciterName}",
+  "@downloadingByReciter": {
+    "description": "Message when a download starts.",
+    "placeholders": {
+      "surahName": {
+        "type": "String"
+      },
+      "reciterName": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsFor": "Downloads for",
+  "@downloadsFor": {
+    "description": "Label above the reciter whose downloads are listed."
+  },
+  "downloadsPerReciter": "Each reciter is downloaded separately",
+  "@downloadsPerReciter": {
+    "description": "Note under the reciter name on the downloads screen."
+  },
+  "listeningToReciter": "You're listening to {reciterName}",
+  "@listeningToReciter": {
+    "description": "Shown when the listed downloads are not from the reciter the app plays.",
+    "placeholders": {
+      "reciterName": {
+        "type": "String"
+      }
+    }
+  },
+  "switchToReciter": "Switch to {reciterName}",
+  "@switchToReciter": {
+    "description": "Button to listen to another reciter.",
+    "placeholders": {
+      "reciterName": {
+        "type": "String"
+      }
+    }
+  },
   "dialogNo": "No",
   "@dialogNo": {
     "description": "Negative/dismiss button label in confirmation dialogs."

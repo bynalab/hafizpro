@@ -15,6 +15,7 @@ import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/services/audio_services.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/features/settings/data/settings_repository.dart';
+import 'package:hafiz_test/features/settings/presentation/controllers/reciter_controller.dart';
 import 'package:hafiz_test/features/settings/presentation/widgets/reciter_picker_sheet.dart';
 import 'package:hafiz_test/features/quran/test/presentation/screens/test_screen.dart';
 import 'package:hafiz_test/routes/reader_navigation.dart';
@@ -96,8 +97,9 @@ class _TestPage extends ConsumerState<TestBySurah> {
     ).openBottomSheet(context);
     if (selected == null) return;
 
-    await _settings.setReciterId(selected.identifier);
-    // await getIt<AudioCenter>().onReciterChanged();
+    await ref
+        .read(reciterProvider.notifier)
+        .choose(selected.identifier, updatePlayer: false);
     await init();
   }
 

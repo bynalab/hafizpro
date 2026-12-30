@@ -383,6 +383,17 @@
       }
     }
   },
+  "downloadSurah": "{surahName} ডাউনলোড করুন",
+  "downloadFailed": "{surahName} ডাউনলোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।",
+  "download": "ডাউনলোড করুন",
+  "change": "পরিবর্তন করুন",
+  "reciter": "ক্বারী",
+  "downloadReciterNote": "প্রত্যেক ক্বারীর ডাউনলোড আলাদাভাবে রাখা হয়। ক্বারী পরিবর্তন করলে আবার ডাউনলোড করতে হবে।",
+  "downloadingByReciter": "{surahName} ডাউনলোড হচ্ছে, ক্বারী: {reciterName}",
+  "downloadsFor": "যে ক্বারীর ডাউনলোড",
+  "downloadsPerReciter": "প্রত্যেক ক্বারী আলাদাভাবে ডাউনলোড হয়",
+  "listeningToReciter": "আপনি শুনছেন: {reciterName}",
+  "switchToReciter": "{reciterName}-এ পরিবর্তন করুন",
   "dialogNo": "না",
   "dialogYesCancel": "হ্যাঁ, বাতিল করুন",
   "searchSurahHint": "সূরা খুঁজুন...",

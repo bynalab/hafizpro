@@ -16,6 +16,9 @@ class TarteelAudio {
     return null;
   }
 
+  static String nameOf(String reciterId) =>
+      reciterForId(reciterId)?.englishName ?? reciterId;
+
   /// Attaches a single *surah-level* audio URL to every ayah in [surah],
   /// based on [reciterId].
   ///

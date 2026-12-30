@@ -383,6 +383,17 @@
       }
     }
   },
+  "downloadSurah": "Загрузить {surahName}",
+  "downloadFailed": "Не удалось загрузить {surahName}. Проверьте подключение к интернету и попробуйте ещё раз.",
+  "download": "Загрузить",
+  "change": "Изменить",
+  "reciter": "Чтец",
+  "downloadReciterNote": "Загрузки сохраняются отдельно для каждого чтеца. Если вы смените чтеца, нужно будет загрузить заново.",
+  "downloadingByReciter": "Загружается {surahName}, чтец: {reciterName}",
+  "downloadsFor": "Загрузки чтеца",
+  "downloadsPerReciter": "Каждый чтец загружается отдельно",
+  "listeningToReciter": "Вы слушаете: {reciterName}",
+  "switchToReciter": "Переключиться на: {reciterName}",
   "dialogNo": "Нет",
   "dialogYesCancel": "Да, отменить",
   "searchSurahHint": "Поиск суры...",

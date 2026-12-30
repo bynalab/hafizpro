@@ -8,7 +8,6 @@ class DownloadSurahTile extends StatelessWidget {
     super.key,
     required this.surah,
     required this.isDownloaded,
-    required this.isDeleting,
     required this.progress,
     required this.onDownload,
     required this.onCancel,
@@ -17,7 +16,6 @@ class DownloadSurahTile extends StatelessWidget {
 
   final Surah surah;
   final bool isDownloaded;
-  final bool isDeleting;
 
   /// From 0 to 1 while downloading, otherwise null.
   final double? progress;
@@ -195,22 +193,13 @@ class DownloadSurahTile extends StatelessWidget {
                 onPressed: onCancel,
               )
             else if (isDownloaded)
-              (isDeleting
-                  ? const Padding(
-                      padding: EdgeInsets.all(12.0),
-                      child: SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    )
-                  : IconButton(
-                      icon: const Icon(Icons.delete_outline_rounded, size: 26),
-                      color: Colors.redAccent.withValues(alpha: 0.8),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                      onPressed: onDelete,
-                    ))
+              IconButton(
+                icon: const Icon(Icons.delete_outline_rounded, size: 26),
+                color: Colors.redAccent.withValues(alpha: 0.8),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                onPressed: onDelete,
+              )
             else
               IconButton(
                 icon: Icon(Icons.arrow_circle_down_rounded,

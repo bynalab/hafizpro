@@ -1,33 +1,17 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hafiz_test/services/audio_download_service.dart';
-import 'package:hafiz_test/services/tarteel_audio_resolver.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:hafiz_test/features/quran/data/quran_repository.dart';
-import 'package:hafiz_test/services/network.services.dart';
 import 'package:hafiz_test/services/surah_source.dart';
-import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 
-class MockNetworkServices extends Mock implements NetworkServices {}
-
-class MockIStorageService extends Mock implements IStorageService {}
+import '../../test_helper.dart';
 
 class MockSurahSource extends Mock implements SurahSource {}
 
-class MockAudioDownloadService extends Mock implements AudioDownloadService {}
-
-class FakeTarteelSelection extends Fake implements TarteelSelection {}
-
-class FakeSurah extends Fake implements Surah {}
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() {
-    registerFallbackValue(FakeTarteelSelection());
-    registerFallbackValue(FakeSurah());
-  });
   group('QuranRepository', () {
     late QuranRepository repository;
     late MockNetworkServices mockNetworkServices;
@@ -52,8 +36,8 @@ void main() {
       var running = 0;
       var mostAtOnce = 0;
       when(() => mockStorageServices.getReciterId()).thenReturn('unknown');
-      when(() => mockAudioDownloadService.isSurahDownloaded(
-          any(), any(), any(), any())).thenAnswer((_) async => false);
+      when(() => mockAudioDownloadService.isSurahDownloaded(any(), any()))
+          .thenAnswer((_) async => false);
       when(() => mockSurahSource.getSurah(any())).thenAnswer((call) async {
         final number = call.positionalArguments.first as int;
         running++;
@@ -102,8 +86,7 @@ void main() {
         when(() => mockNetworkServices.urlExists(any()))
             .thenAnswer((_) async => true);
         when(() => mockAudioDownloadService.isSurahDownloaded(
-                surahNumber, reciterId, any(), mockSurah))
-            .thenAnswer((_) async => false);
+            surahNumber, reciterId)).thenAnswer((_) async => false);
         when(() => mockAudioDownloadService.getLocalAudioUrlIfExists(
                 reciterId, surahNumber, ayahNumber: any(named: 'ayahNumber')))
             .thenAnswer((_) async => null);
@@ -153,8 +136,7 @@ void main() {
         when(() => mockNetworkServices.urlExists(any()))
             .thenAnswer((_) async => true);
         when(() => mockAudioDownloadService.isSurahDownloaded(
-                surahNumber, reciterId, any(), mockSurah))
-            .thenAnswer((_) async => true);
+            surahNumber, reciterId)).thenAnswer((_) async => true);
         when(() => mockAudioDownloadService.getLocalAudioUrlIfExists(
                 reciterId, surahNumber, ayahNumber: 1))
             .thenAnswer((_) async => 'file:///local_audio.mp3');
@@ -179,8 +161,8 @@ void main() {
             .thenAnswer((_) async => true);
         when(() => mockSurahSource.getSurah(surahNumber))
             .thenThrow(Exception('Failed to load surah'));
-        when(() => mockAudioDownloadService.isSurahDownloaded(
-            any(), any(), any(), any())).thenAnswer((_) async => false);
+        when(() => mockAudioDownloadService.isSurahDownloaded(any(), any()))
+            .thenAnswer((_) async => false);
 
         // Act
         await expectLater(
@@ -206,8 +188,8 @@ void main() {
         when(() => mockNetworkServices.urlExists(any()))
             .thenAnswer((_) async => true);
         when(() => mockSurahSource.getSurah(surahNumber)).thenThrow(dioError);
-        when(() => mockAudioDownloadService.isSurahDownloaded(
-            any(), any(), any(), any())).thenAnswer((_) async => false);
+        when(() => mockAudioDownloadService.isSurahDownloaded(any(), any()))
+            .thenAnswer((_) async => false);
 
         // Act & Assert
         await expectLater(

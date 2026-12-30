@@ -1,12 +1,15 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:hafiz_test/data/juz_list.dart';
 import 'package:hafiz_test/data/surah_dashboard_search.dart';
 import 'package:hafiz_test/data/surah_list.dart';
+import 'package:hafiz_test/features/downloads/presentation/widgets/surah_download_button.dart';
 import 'package:hafiz_test/features/quran/data/reading_place_repository.dart';
 import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
+import 'package:hafiz_test/features/settings/presentation/controllers/reciter_controller.dart';
 import 'package:hafiz_test/model/juz.model.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/routes/reader_navigation.dart';
@@ -63,6 +66,7 @@ class _QuranDashboardPageState extends ConsumerState<QuranDashboardPage> {
     final progress = ref.watch(readingProgressRepositoryProvider);
     final places = ref.watch(readingPlaceRepositoryProvider);
     final place = places.get();
+    final reciterId = ref.watch(reciterProvider);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -169,6 +173,12 @@ class _QuranDashboardPageState extends ConsumerState<QuranDashboardPage> {
                       audioCenter.isPlaying,
                   isLoading: audioCenter.isCurrentSurah(surah.number) &&
                       audioCenter.isLoading,
+                  action: kIsWeb
+                      ? null
+                      : SurahDownloadButton(
+                          surah: surah,
+                          reciterId: reciterId,
+                        ),
                 );
               },
             )

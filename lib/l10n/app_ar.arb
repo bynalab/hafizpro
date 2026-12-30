@@ -383,6 +383,17 @@
       }
     }
   },
+  "downloadSurah": "تحميل {surahName}",
+  "downloadFailed": "تعذّر تحميل سورة {surahName}. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.",
+  "download": "تحميل",
+  "change": "تغيير",
+  "reciter": "القارئ",
+  "downloadReciterNote": "تُحفظ التحميلات لكل قارئ على حدة. إذا غيّرت القارئ، فستحتاج إلى التحميل مرة أخرى.",
+  "downloadingByReciter": "جارٍ تحميل {surahName} بصوت {reciterName}",
+  "downloadsFor": "تحميلات القارئ",
+  "downloadsPerReciter": "يتم تحميل كل قارئ على حدة",
+  "listeningToReciter": "أنت تستمع إلى {reciterName}",
+  "switchToReciter": "التبديل إلى {reciterName}",
   "dialogNo": "لا",
   "dialogYesCancel": "نعم، إلغاء",
   "searchSurahHint": "ابحث عن سورة...",

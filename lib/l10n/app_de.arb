@@ -383,6 +383,17 @@
       }
     }
   },
+  "downloadSurah": "{surahName} herunterladen",
+  "downloadFailed": "{surahName} konnte nicht heruntergeladen werden. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
+  "download": "Herunterladen",
+  "change": "Ändern",
+  "reciter": "Rezitant",
+  "downloadReciterNote": "Downloads werden für jeden Rezitanten einzeln gespeichert. Wenn Sie den Rezitanten wechseln, müssen Sie erneut herunterladen.",
+  "downloadingByReciter": "{surahName} von {reciterName} wird heruntergeladen",
+  "downloadsFor": "Downloads für",
+  "downloadsPerReciter": "Jeder Rezitant wird einzeln heruntergeladen",
+  "listeningToReciter": "Sie hören {reciterName}",
+  "switchToReciter": "Zu {reciterName} wechseln",
   "dialogNo": "Nein",
   "dialogYesCancel": "Ja, abbrechen",
   "searchSurahHint": "Sure suchen...",

@@ -11,7 +11,6 @@ void main() {
   Future<List<String>> pumpTile(
     WidgetTester tester, {
     bool isDownloaded = false,
-    bool isDeleting = false,
     double? progress,
   }) async {
     final taps = <String>[];
@@ -23,7 +22,6 @@ void main() {
           body: DownloadSurahTile(
             surah: Surah(number: 1, englishName: 'Al-Faatiha'),
             isDownloaded: isDownloaded,
-            isDeleting: isDeleting,
             progress: progress,
             onDownload: () => taps.add('download'),
             onCancel: () => taps.add('cancel'),
@@ -58,13 +56,5 @@ void main() {
     await tester.tap(find.byType(IconButton));
 
     expect(taps, ['delete']);
-  });
-
-  testWidgets('shows a spinner instead of a button while deleting',
-      (tester) async {
-    await pumpTile(tester, isDownloaded: true, isDeleting: true);
-
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.byType(IconButton), findsNothing);
   });
 }

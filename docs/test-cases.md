@@ -150,15 +150,19 @@ Run in **List, Focus and Mushaf**, for a surah and for a juz.
 
 ## 12. Downloads (not on web)
 
-- [ ] **12.1 ★ Download a surah:** progress is shown, then "Ready Offline"
+- [ ] **12.1 ★ Download a surah:** from its card on home, a ring fills up, then a tick. In Settings → Audio Downloads it says "Ready Offline"
 - [ ] **12.2 ★ Play it offline:** turn on airplane mode → it plays
-- [ ] **12.3 Cancel:** asks first, and the surah is "Not Downloaded" again
-- [ ] **12.4 Delete:** asks first, then needs internet to play
-- [ ] **12.5 Another reciter:** downloads are separate for each reciter
+- [ ] **12.3 Cancel:** tap the ring, it asks first, then the ring goes away at once and the surah can be downloaded again
+- [ ] **12.4 Delete:** tap the tick, it asks first, then the surah needs internet to play
+- [ ] **12.5 Another reciter:** downloads are separate for each reciter, and the cards follow the one chosen in Settings
 - [ ] **12.6 Lose internet halfway:** no crash, and it can be started again
 - [ ] **12.7 Leave the screen or the app:** the download continues or can be restarted
 - [ ] **12.8 Several at once:** each shows its own progress
 - [ ] **12.9 Restart the app:** downloaded surahs still show as ready
+- [ ] **12.10 No internet:** a message says it couldn't download, and trying again later only gets what is missing
+- [ ] **12.11 First download:** a sheet names the reciter and says each one is downloaded separately. "Change" picks another. It only shows until the first download
+- [ ] **12.12 Later downloads:** a message names the reciter. "Change Reciter" replaces the download with the new reciter's
+- [ ] **12.13 Downloads lists another reciter:** it says who you're listening to, and "Switch to" changes that everywhere
 
 ## 13. Settings
 
@@ -219,4 +223,4 @@ Need the store and website setup first.
 
 ## What the automatic tests already cover
 
-`flutter test` runs 222 checks: opening and moving between readers, links, progress and Undo, bookmarks, saved settings, reader layouts, repeat and finished audio, downloads, rating rules, and the Quran and juz data. They don't cover real audio, the microphone, notifications, or how screens look, so check those by hand.
+`flutter test` runs 237 checks: opening and moving between readers, links, progress and Undo, bookmarks, saved settings, reader layouts, repeat and finished audio, downloads, rating rules, and the Quran and juz data. They don't cover real audio, the microphone, notifications, or how screens look, so check those by hand.
