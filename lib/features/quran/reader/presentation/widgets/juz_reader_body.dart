@@ -3,6 +3,7 @@ import 'package:hafiz_test/features/quran/reader/presentation/juz_entry.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/juz_reader_view_model.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/mushaf_surah_layout.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/reader_alternate_layout_coordinator.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/reading_progress_controller.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/verse_focus_item.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/bottom_audio_controls.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/juz_ayah_list.dart';
@@ -24,6 +25,7 @@ class JuzReaderBody extends StatelessWidget {
     required this.layout,
     required this.prefs,
     required this.audioUiState,
+    required this.progressController,
     required this.onPlayPressed,
     required this.onChanged,
     this.onPreviousJuz,
@@ -36,6 +38,7 @@ class JuzReaderBody extends StatelessWidget {
   final ReaderAlternateLayoutCoordinator layout;
   final ReadingPreferences prefs;
   final AudioPlayerUiState audioUiState;
+  final ReadingProgressController? progressController;
   final void Function(int index) onPlayPressed;
 
   /// Called after turning a page or changing a bookmark.
@@ -87,6 +90,7 @@ class JuzReaderBody extends StatelessWidget {
             context,
             audioUiState,
           ),
+          readingProgressController: progressController,
           showSurahBoundaries: true,
           onPreviousNav: onPreviousJuz,
           previousNavLabel: previousLabel,
@@ -121,6 +125,7 @@ class JuzReaderBody extends StatelessWidget {
           audioCenter: viewModel.audioCenter,
           dark: isDark,
           bottomPadding: bottomPadding,
+          readingProgressController: progressController,
           onBookmarkUpdated: onChanged,
           loadingMatchJuzNumber: juzNumber,
           bookmarkViewContext: BookmarkViewContext.juz,
@@ -137,6 +142,7 @@ class JuzReaderBody extends StatelessWidget {
           entries: entries,
           viewModel: viewModel,
           prefs: prefs,
+          progressController: progressController,
           onPlayPressed: onPlayPressed,
           onBookmarkUpdated: onChanged,
           bottomPadding: bottomPadding,

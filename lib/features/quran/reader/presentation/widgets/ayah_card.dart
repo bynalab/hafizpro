@@ -23,7 +23,7 @@ class AyahCard extends StatelessWidget {
   final ReadingPreferences prefs;
   final bool isCompleted;
 
-  /// Leave null where reading isn't tracked, to hide the button.
+  /// The button is hidden while this is null.
   final void Function(int)? onMarkAsRead;
   final bool showPlayButton;
 

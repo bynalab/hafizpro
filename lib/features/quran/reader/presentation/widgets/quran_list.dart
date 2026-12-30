@@ -12,10 +12,10 @@ import 'package:hafiz_test/features/quran/reader/presentation/reading_progress_c
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/ayah_card.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/bismillah_line.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_adjacent_reader_nav_bar.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/verse_read_detector.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/verse_share_sheet.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
-import 'package:visibility_detector/visibility_detector.dart';
 import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:hafiz_test/util/bismillah.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
@@ -127,14 +127,9 @@ class QuranAyahList extends ConsumerWidget {
 
           final isCompleted = progress.isRead(surah.number, ayah.numberInSurah);
 
-          return VisibilityDetector(
-            key: ValueKey('ayah_vis_${ayah.numberInSurah}'),
-            onVisibilityChanged: (info) {
-              readingProgressController?.onVerseVisibilityChanged(
-                ayahIndex,
-                info.visibleFraction,
-              );
-            },
+          return VerseReadDetector(
+            controller: readingProgressController,
+            index: ayahIndex,
             child: AyahCard(
               key: ValueKey(
                   'ayah_${ayah.numberInSurah}_${prefs.arabicFontSize}_${prefs.arabicFontFamily}'),

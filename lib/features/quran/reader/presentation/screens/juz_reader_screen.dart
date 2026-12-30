@@ -9,10 +9,12 @@ import 'package:hafiz_test/features/settings/data/settings_repository.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/juz_reader_view_model.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/reader_alternate_layout_coordinator.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/reader_settings_refresh.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/reading_progress_controller.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_juz_title_center.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_pinned_surah_header.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_scaffold_body.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_top_bar.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/reading_progress_toast.dart';
 import 'package:hafiz_test/features/quran/reader/providers/reader_service_providers.dart';
 import 'package:hafiz_test/routes/reader_navigation.dart';
 import 'package:hafiz_test/providers/audio_providers.dart';
@@ -21,6 +23,7 @@ import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/features/quran/data/quran_repository.dart';
 import 'package:hafiz_test/features/quran/data/reading_place_repository.dart';
+import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
 import 'package:hafiz_test/model/juz.model.dart';
 import 'package:hafiz_test/model/reading_place.model.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/surah_loader.dart';
@@ -56,6 +59,8 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
   late final AudioCenter _audioCenter;
   late final QuranRepository _quran;
   late final ReadingPlaceRepository _places;
+  late final ReadingProgressRepository _progress;
+  ReadingProgressController? _progressController;
   late final AppLifecycleListener _lifecycle;
 
   /// Running while the reader hasn't been open long enough to count as reading.
@@ -141,6 +146,15 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
         _currentStickySurahTitle = _surahTitleAt(0);
         _isLoading = false;
       });
+      _progressController = ReadingProgressController(
+        verses: [
+          for (final JuzAyah(:surah, :ayah) in _ayahs)
+            (surah: surah.number, ayah: ayah.numberInSurah),
+        ],
+        repository: _progress,
+        onProgressSaved: _onProgressSaved,
+        trackingMode: _progress.trackingMode,
+      );
 
       _syncReaderModeWithView();
       if (mounted) setState(() {});
@@ -180,6 +194,20 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
     }
   }
 
+  void _onProgressSaved(int index) {
+    // Leaving can save during a build, so show the message after it.
+    Future.microtask(() {
+      if (!mounted) return;
+      setState(() {});
+      ReadingProgressToast.show(
+        context,
+        controller: _progressController!,
+        surahName: _ayahs[index].surah.englishName,
+        ayahNumber: _ayahs[index].ayah.numberInSurah,
+      );
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -188,7 +216,13 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
     _audioCenter = ref.read(audioCenterProvider);
     _quran = ref.read(quranRepositoryProvider);
     _places = ref.read(readingPlaceRepositoryProvider);
-    _lifecycle = AppLifecycleListener(onInactive: _savePlace);
+    _progress = ref.read(readingProgressRepositoryProvider);
+    _lifecycle = AppLifecycleListener(
+      onInactive: () {
+        _progressController?.saveInBackground();
+        _savePlace();
+      },
+    );
     _settings = ref.read(settingsRepositoryProvider);
 
     _viewModelSubscription = ref.listenManual(
@@ -236,6 +270,7 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
   void dispose() {
     _shortVisit.cancel();
     _lifecycle.dispose();
+    _progressController?.dispose();
     _viewModel.playingIndexNotifier
         .removeListener(_onPlayingIndexChangedForReader);
     _viewModel.currentBismillahNotifier
@@ -309,6 +344,7 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
 
   void _openAdjacentJuz(int juzNumber) {
     if (!mounted) return;
+    _progressController?.saveProgress();
     context.replaceJuzReader(juzNumber);
   }
 
@@ -323,7 +359,9 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
 
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) _savePlace();
+        if (!didPop) return;
+        _progressController?.saveProgress();
+        _savePlace();
       },
       child: ReaderScaffoldBody(
         isDark: isDark,
@@ -337,6 +375,11 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
             isDark: isDark,
           ),
           onSettingsChanged: () {
+            if (_progress.trackingMode != _progressController?.trackingMode) {
+              context.replaceJuzReader(widget.juz.number);
+              return;
+            }
+
             ReaderSettingsRefresh.apply(
               isMounted: () => mounted,
               storage: _storage,
@@ -372,6 +415,7 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
                         layout: _layout,
                         prefs: prefs,
                         audioUiState: audioUiState,
+                        progressController: _progressController,
                         onPlayPressed: _onPlayPressed,
                         onChanged: () {
                           if (mounted) setState(() {});

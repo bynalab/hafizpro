@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/reading_progress_controller.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
 /// Says which verse reading progress was saved up to, with an Undo button.
@@ -8,10 +11,48 @@ class ReadingProgressToast extends StatelessWidget {
     super.key,
     required this.ayahNumber,
     required this.onUndo,
+    this.surahName,
   });
 
   final int ayahNumber;
   final VoidCallback onUndo;
+
+  /// Set in the juz reader, which can have several surahs.
+  final String? surahName;
+
+  /// Shows it over [context]'s screen, with an Undo for the last save of
+  /// [controller].
+  static void show(
+    BuildContext context, {
+    required ReadingProgressController controller,
+    required int ayahNumber,
+    String? surahName,
+  }) {
+    // It can outlive the reader, so Undo can't use its context or ref.
+    final messenger = ScaffoldMessenger.of(context);
+    final providers = ProviderScope.containerOf(context, listen: false);
+
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: ReadingProgressToast(
+          ayahNumber: ayahNumber,
+          surahName: surahName,
+          onUndo: () {
+            controller.undoLastSave();
+            // Rebuilds the screens that show progress.
+            providers.invalidate(readingProgressRepositoryProvider);
+            messenger.hideCurrentSnackBar();
+          },
+        ),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        duration: const Duration(seconds: 3),
+        margin: const EdgeInsets.fromLTRB(18, 0, 18, 40),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +111,10 @@ class ReadingProgressToast extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  context.l10n.markReadProgressUpdated(ayahNumber),
+                  [
+                    if (surahName case final name?) name,
+                    context.l10n.markReadProgressUpdated(ayahNumber),
+                  ].join(': '),
                   style: GoogleFonts.inter(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,

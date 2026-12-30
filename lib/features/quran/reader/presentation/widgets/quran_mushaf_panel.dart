@@ -389,6 +389,7 @@ class _MushafAyahBlock extends StatefulWidget {
   const _MushafAyahBlock({
     required this.verses,
     required this.versesOnScreen,
+    required this.progressController,
     required this.playingIndexNotifier,
     required this.prefs,
     required this.textColor,
@@ -397,6 +398,7 @@ class _MushafAyahBlock extends StatefulWidget {
 
   final List<MushafVerseLine> verses;
   final MushafVersesOnScreen versesOnScreen;
+  final ReadingProgressController? progressController;
   final ValueNotifier<int?> playingIndexNotifier;
   final ReadingPreferences prefs;
   final Color textColor;
@@ -409,6 +411,12 @@ class _MushafAyahBlock extends StatefulWidget {
 class _MushafAyahBlockState extends State<_MushafAyahBlock> {
   final _textKey = GlobalKey();
 
+  /// Where each verse sits in the text.
+  late List<TextSelection> _selections = _verseSelections(widget.verses);
+
+  /// The verses last reported to the progress controller as showing.
+  var _showing = <int>{};
+
   @override
   void initState() {
     super.initState();
@@ -420,18 +428,18 @@ class _MushafAyahBlockState extends State<_MushafAyahBlock> {
   @override
   void didUpdateWidget(_MushafAyahBlock oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!listEquals(oldWidget.verses, widget.verses)) {
+      _selections = _verseSelections(widget.verses);
+    }
     if (oldWidget.playingIndexNotifier != widget.playingIndexNotifier) {
       oldWidget.playingIndexNotifier.removeListener(_scrollAfterLayout);
       widget.playingIndexNotifier.addListener(_scrollAfterLayout);
-    }
-    if (oldWidget.prefs.arabicFontSize != widget.prefs.arabicFontSize ||
-        oldWidget.prefs.arabicFontFamily != widget.prefs.arabicFontFamily) {
-      _scrollAfterLayout();
     }
   }
 
   @override
   void dispose() {
+    _reportProgress({});
     widget.versesOnScreen.remove(_findVersesOnScreen);
     widget.playingIndexNotifier.removeListener(_scrollAfterLayout);
     super.dispose();
@@ -450,7 +458,7 @@ class _MushafAyahBlockState extends State<_MushafAyahBlock> {
     final text = _findEditable(_textKey.currentContext?.findRenderObject());
     if (index < 0 || text == null) return;
 
-    final verse = _verseRect(text, _verseSelections(widget.verses)[index]);
+    final verse = _verseRect(text, _selections[index]);
     if (verse != null) _scrollPageTo(context, text, rect: verse);
   }
 
@@ -467,15 +475,66 @@ class _MushafAyahBlockState extends State<_MushafAyahBlock> {
     final bottom = inText(page.size.height);
 
     return [
-      for (final (i, selection) in _verseSelections(widget.verses).indexed)
-        if (_verseRect(text, selection) case final verse?
-            when verse.bottom > top && verse.top < bottom)
-          widget.verses[i].playingIndex,
+      for (final (index, verse) in _versesBetween(text, top, bottom))
+        if (verse.bottom > top && verse.top < bottom) index,
     ];
   }
 
+  /// The verses between two heights in [text], and where each one is. Only
+  /// measures those, because measuring a whole long surah is slow.
+  List<(int, Rect)> _versesBetween(
+    RenderEditable text,
+    double top,
+    double bottom,
+  ) {
+    int offsetAt(double x, double y) =>
+        text.getPositionForPoint(text.localToGlobal(Offset(x, y))).offset;
+
+    // Arabic lines start at the right and end at the left.
+    final first = offsetAt(text.size.width, top);
+    final last = offsetAt(0, bottom);
+
+    return [
+      for (final (i, selection) in _selections.indexed)
+        if (selection.end >= first && selection.start <= last)
+          if (_verseRect(text, selection) case final verse?)
+            (widget.verses[i].playingIndex, verse),
+    ];
+  }
+
+  void _updateProgress(VisibilityInfo info) {
+    if (!mounted) return;
+    final text = _findEditable(_textKey.currentContext?.findRenderObject());
+    if (text == null) return;
+
+    final visible = info.visibleBounds;
+    if (visible.isEmpty) return _reportProgress({});
+
+    final page = Scrollable.of(context).position.viewportDimension;
+    _reportProgress({
+      for (final (index, verse)
+          in _versesBetween(text, visible.top, visible.bottom))
+        index: math.max(0, verse.intersect(visible).height) /
+            math.min(verse.height, page),
+    });
+  }
+
+  /// Tells the progress controller how much of each verse is showing. Verses
+  /// not in [fractions] are hidden.
+  void _reportProgress(Map<int, double> fractions) {
+    final hidden = _showing.difference(fractions.keys.toSet());
+    _showing = fractions.keys.toSet();
+
+    for (final index in hidden) {
+      widget.progressController?.onVerseVisibilityChanged(index, 0);
+    }
+    fractions.forEach(
+      (index, fraction) =>
+          widget.progressController?.onVerseVisibilityChanged(index, fraction),
+    );
+  }
+
   VerseExcerpt? _excerptOf(TextSelection selection) {
-    final positions = _verseSelections(widget.verses);
     return VerseExcerpt.ofArabic(
       surah: widget.verses.first.surah,
       verses: [
@@ -483,7 +542,7 @@ class _MushafAyahBlockState extends State<_MushafAyahBlock> {
           (
             ayah: verse.ayah,
             arabic: _verseArabic(verse),
-            start: positions[i].start,
+            start: _selections[i].start,
           ),
       ],
       selection: selection,
@@ -512,33 +571,48 @@ class _MushafAyahBlockState extends State<_MushafAyahBlock> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: ValueListenableBuilder(
-        valueListenable: widget.playingIndexNotifier,
-        builder: (context, playingIdx, _) => SelectableText.rich(
-          key: _textKey,
-          TextSpan(
-            children: _mushafVerseSpans(
-              verses: widget.verses,
-              playingIdx: playingIdx,
-              prefs: prefs,
-              textColor: widget.textColor,
-              dark: widget.dark,
+      // The text changes height when its font loads, or the text size changes.
+      child: NotificationListener<SizeChangedLayoutNotification>(
+        onNotification: (_) {
+          _scrollAfterLayout();
+          return true;
+        },
+        child: SizeChangedLayoutNotifier(
+          child: VisibilityDetector(
+            key: ValueKey(
+              (widget.progressController, widget.verses.first.playingIndex),
             ),
-          ),
-          textAlign: TextAlign.justify,
+            onVisibilityChanged: _updateProgress,
+            child: ValueListenableBuilder(
+              valueListenable: widget.playingIndexNotifier,
+              builder: (context, playingIdx, _) => SelectableText.rich(
+                key: _textKey,
+                TextSpan(
+                  children: _mushafVerseSpans(
+                    verses: widget.verses,
+                    playingIdx: playingIdx,
+                    prefs: prefs,
+                    textColor: widget.textColor,
+                    dark: widget.dark,
+                  ),
+                ),
+                textAlign: TextAlign.justify,
 // Otherwise Flutter highlights Arabic up to the end of the line, even
 // when the selection stops before it.
-          selectionWidthStyle: BoxWidthStyle.tight,
-          textDirection: TextDirection.rtl,
-          strutStyle: StrutStyle(
-            fontSize: prefs.arabicFontSize,
-            height: _mushafArabicLineHeight,
-            fontFamily: baseStyle.fontFamily,
-            leadingDistribution: TextLeadingDistribution.even,
-            forceStrutHeight: true,
+                selectionWidthStyle: BoxWidthStyle.tight,
+                textDirection: TextDirection.rtl,
+                strutStyle: StrutStyle(
+                  fontSize: prefs.arabicFontSize,
+                  height: _mushafArabicLineHeight,
+                  fontFamily: baseStyle.fontFamily,
+                  leadingDistribution: TextLeadingDistribution.even,
+                  forceStrutHeight: true,
+                ),
+                contextMenuBuilder: (_, text) =>
+                    VerseTextMenu(text: text, excerptOf: _excerptOf),
+              ),
+            ),
           ),
-          contextMenuBuilder: (_, text) =>
-              VerseTextMenu(text: text, excerptOf: _excerptOf),
         ),
       ),
     );
@@ -582,6 +656,7 @@ class _MushafSlicePage extends StatelessWidget {
       children.add(_MushafAyahBlock(
         verses: group,
         versesOnScreen: versesOnScreen,
+        progressController: readingProgressController,
         playingIndexNotifier: playingIndexNotifier,
         prefs: prefs,
         textColor: textColor,
@@ -650,6 +725,7 @@ class _MushafSlicePage extends StatelessWidget {
               _MushafAyahBlock(
                 verses: [for (final i in slice.ayahIndices) lines[i]],
                 versesOnScreen: versesOnScreen,
+                progressController: readingProgressController,
                 playingIndexNotifier: playingIndexNotifier,
                 prefs: prefs,
                 textColor: textColor,
@@ -675,20 +751,7 @@ class _MushafSlicePage extends StatelessWidget {
                       physics: const BouncingScrollPhysics(),
                       child: ConstrainedBox(
                         constraints: BoxConstraints(minHeight: viewportH),
-                        child: VisibilityDetector(
-                          key: ValueKey(
-                            'mushaf_vis_${slice.mushafPageNumber}_${slice.ayahIndices.join('-')}',
-                          ),
-                          onVisibilityChanged: (info) {
-                            final f = info.visibleFraction;
-                            for (final i in slice.ayahIndices) {
-                              final pi = lines[i].playingIndex;
-                              readingProgressController
-                                  ?.onVerseVisibilityChanged(pi, f);
-                            }
-                          },
-                          child: scrollBody,
-                        ),
+                        child: scrollBody,
                       ),
                     );
                   },

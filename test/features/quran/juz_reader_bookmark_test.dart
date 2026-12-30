@@ -15,6 +15,7 @@ import 'package:hafiz_test/services/storage/shared_prefs_storage_service.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 
 class MockQuranRepository extends Mock implements QuranRepository {}
 
@@ -25,7 +26,10 @@ void main() {
   late IStorageService storage;
   late MockQuranRepository quran;
 
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  setUpAll(() {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    VisibilityDetectorController.instance.updateInterval = Duration.zero;
+  });
 
   setUp(() async {
     await getIt.reset();
@@ -74,8 +78,6 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byIcon(Icons.bookmark_rounded), findsNothing);
-    // Juz reading isn't tracked, so there is no "mark as read" button.
-    expect(find.byIcon(Icons.done_all), findsNothing);
 
     await tester.tap(find.byIcon(Icons.bookmark_outline_rounded).first);
     await tester.pump();

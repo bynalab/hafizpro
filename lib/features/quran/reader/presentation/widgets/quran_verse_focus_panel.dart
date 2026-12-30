@@ -12,6 +12,7 @@ import 'package:hafiz_test/features/quran/reader/presentation/reading_progress_c
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/ayah_card.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/bismillah_line.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_adjacent_reader_nav_bar.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/verse_read_detector.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/verse_share_sheet.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/core/constants/app_colors.dart';
@@ -19,7 +20,6 @@ import 'package:hafiz_test/util/bismillah.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
 import 'package:hafiz_test/util/tarteel_audio.dart';
-import 'package:visibility_detector/visibility_detector.dart';
 
 /// Verse-by-verse focus UI (one ayah per page). Uses [AyahCard] like [QuranAyahList].
 /// Swipe between ayat is horizontal only ([PageView]).
@@ -243,14 +243,9 @@ class _AyahFocusPage extends ConsumerWidget {
         final viewportHeight =
             (constraints.maxHeight - 2 * vPad).clamp(0.0, double.infinity);
 
-        final card = VisibilityDetector(
-          key: ValueKey('focus_vis_${surah.number}_${ayah.numberInSurah}_$pi'),
-          onVisibilityChanged: (info) {
-            readingProgressController?.onVerseVisibilityChanged(
-              pi,
-              info.visibleFraction,
-            );
-          },
+        final card = VerseReadDetector(
+          controller: readingProgressController,
+          index: pi,
           child: AyahCard(
             key: ValueKey(
               'focus_ayah_${surah.number}_${ayah.numberInSurah}_${prefs.arabicFontSize}_${prefs.arabicFontFamily}',

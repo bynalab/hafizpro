@@ -153,6 +153,18 @@ void main() {
     expectFullyVisible(tester, 12);
   });
 
+  // The same happens when the Arabic font loads after the page has opened.
+  testWidgets('keeps the current verse in view when the text changes height',
+      (tester) async {
+    addTearDown(tester.view.reset);
+    await openPanel(tester, ValueNotifier(12));
+    expectFullyVisible(tester, 12);
+
+    tester.view.physicalSize = tester.view.physicalSize * 0.7;
+    await tester.pumpAndSettle();
+    expectFullyVisible(tester, 12);
+  });
+
   testWidgets('a verse taller than the screen starts at the top',
       (tester) async {
     final current = ValueNotifier<int?>(0);

@@ -22,8 +22,10 @@ extension on ReadingProgressController {
 void main() {
   late ReadingProgressRepository progress;
   late List<int> reported;
+  late List<VerseRef> verses;
 
   setUp(() async {
+    verses = [for (var n = 1; n <= 286; n++) (surah: 2, ayah: n)];
     await setupTestStorage();
     // The controller doesn't wait for its saves, so let them finish first.
     addTearDown(() => Future<void>.delayed(const Duration(milliseconds: 50)));
@@ -33,9 +35,10 @@ void main() {
 
   ReadingProgressController controller([String mode = 'smart']) =>
       ReadingProgressController(
-        surahNumber: 2,
+        verses: verses,
         repository: progress,
-        onProgressSaved: reported.add,
+        // Reported by index, compared as verse numbers.
+        onProgressSaved: (index) => reported.add(verses[index].ayah),
         trackingMode: mode,
       );
 
@@ -136,6 +139,59 @@ void main() {
       expect(progress.readAyahs(2), {1});
       expect(progress.resumeAyah(2), 9);
     });
+  });
+
+  group('juz', () {
+    // Juz 3 starts at 2:253 and goes on into surah 3.
+    setUp(() => verses = [
+          for (var n = 253; n <= 286; n++) (surah: 2, ayah: n),
+          for (var n = 1; n <= 92; n++) (surah: 3, ayah: n),
+        ]);
+
+    test('saves verses of two surahs, and undo takes back both', () async {
+      final reader = controller()..show([32, 33, 34, 35]);
+      await wait(1600);
+      reader.saveProgress();
+
+      expect(progress.readAyahs(2), {285, 286});
+      expect(progress.readAyahs(3), {1, 2});
+      expect(reported, [2]);
+
+      reader.undoLastSave();
+      expect(progress.totalRead, 0);
+    });
+
+    test('verses before the juz are not skipped verses', () async {
+      final reader = controller()..show([0, 1, 2, 3, 4]);
+      await wait(1600);
+      reader.saveProgress();
+
+      expect(progress.readAyahs(2), {253, 254, 255, 256, 257});
+      expect(progress.resumeAyah(2), isNull);
+    });
+
+    test('the button marks everything before it in the juz', () {
+      controller('manual').markAsReadUpTo(35);
+
+      expect(progress.readAyahs(2), {for (var n = 253; n <= 286; n++) n});
+      expect(progress.readAyahs(3), {1, 2});
+    });
+  });
+
+  test('saving in the background is silent, and reading goes on', () async {
+    final reader = controller()..show([0, 1]);
+    await wait(1600);
+    reader.saveInBackground();
+    expect(progress.readAyahs(2), {1, 2});
+    expect(reported, isEmpty);
+
+    reader
+      ..hide([0, 1])
+      ..show([2, 3]);
+    await wait(1600);
+    reader.saveProgress();
+    expect(progress.readAyahs(2), {1, 2, 3, 4});
+    expect(reported, [4]);
   });
 
   group('manual', () {
