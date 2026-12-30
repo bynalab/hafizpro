@@ -9,6 +9,7 @@ import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/routes/app_links.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
+import 'package:hafiz_test/services/notification_service.dart';
 import 'package:hafiz_test/features/settings/data/settings_repository.dart';
 import 'package:hafiz_test/theme/app_theme.dart';
 import 'package:hafiz_test/theme/theme_controller.dart';
@@ -51,6 +52,8 @@ class _QuranHafizState extends ConsumerState<QuranHafiz>
     _themeController = getIt<ThemeController>();
     _themeController.addListener(_onThemeChanged);
     WidgetsBinding.instance.addObserver(this);
+    getIt<NotificationService>().onAdhkarReminderTapped =
+        (id) => appRouter.navigate(AdhkarListRoute(adhkarId: id));
 
     _restoreLocale();
   }

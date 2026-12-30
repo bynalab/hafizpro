@@ -1228,9 +1228,41 @@
   "@adhkarRemindersTitle": {
     "description": "Switch for adhkar reminders."
   },
-  "adhkarRemindersSubtitle": "Get reminded to read daily adhkar",
-  "@adhkarRemindersSubtitle": {
-    "description": "Subtitle of the switch for adhkar reminders."
+  "adhkarReminderMorning": "Morning adhkar",
+  "@adhkarReminderMorning": {
+    "description": "Title of the morning adhkar reminder, in settings and in the notification."
+  },
+  "adhkarReminderEvening": "Evening adhkar",
+  "@adhkarReminderEvening": {
+    "description": "Title of the evening adhkar reminder, in settings and in the notification."
+  },
+  "adhkarReminderMessage": "It's time to read your adhkar",
+  "@adhkarReminderMessage": {
+    "description": "Text of an adhkar reminder notification."
+  },
+  "adhkarRemindersBlocked": "Notifications are off for Hafiz Pro. Allow them in your phone's settings, then try again.",
+  "@adhkarRemindersBlocked": {
+    "description": "Shown when a reminder can't be turned on because notifications are not allowed."
+  },
+  "adhkarRemindersOfferTitle": "Get reminded to read your adhkar?",
+  "@adhkarRemindersOfferTitle": {
+    "description": "Question on the card that offers adhkar reminders."
+  },
+  "adhkarRemindersOfferTimes": "Morning at {morning}, evening at {evening}",
+  "@adhkarRemindersOfferTimes": {
+    "description": "When the offered adhkar reminders arrive.",
+    "placeholders": {
+      "morning": { "type": "String" },
+      "evening": { "type": "String" }
+    }
+  },
+  "turnOn": "Turn on",
+  "@turnOn": {
+    "description": "Button that turns something on."
+  },
+  "notNow": "Not now",
+  "@notNow": {
+    "description": "Button that declines an offer."
   },
   "quranProgressTitle": "Quran Progress",
   "@quranProgressTitle": {

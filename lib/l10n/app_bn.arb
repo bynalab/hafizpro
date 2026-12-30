@@ -428,7 +428,14 @@
   "adhkarSettingsVoiceTitle": "কণ্ঠ পরিবর্তন করুন",
   "adhkarSettingsVoiceSubtitle": "পড়ার কণ্ঠ বদলাতে সিস্টেম সেটিংস খুলুন",
   "adhkarRemindersTitle": "আযকার রিমাইন্ডার",
-  "adhkarRemindersSubtitle": "প্রতিদিনের আযকার পড়ার কথা মনে করিয়ে দেবে",
+  "adhkarReminderMorning": "সকালের আযকার",
+  "adhkarReminderEvening": "সন্ধ্যার আযকার",
+  "adhkarReminderMessage": "আপনার আযকার পড়ার সময় হয়েছে",
+  "adhkarRemindersBlocked": "Hafiz Pro-এর নোটিফিকেশন বন্ধ আছে। ফোনের সেটিংস থেকে অনুমতি দিয়ে আবার চেষ্টা করুন।",
+  "adhkarRemindersOfferTitle": "আযকার পড়ার কথা মনে করিয়ে দেব?",
+  "adhkarRemindersOfferTimes": "সকাল {morning}, সন্ধ্যা {evening}",
+  "turnOn": "চালু করুন",
+  "notNow": "এখন না",
   "quranProgressTitle": "কুরআনের অগ্রগতি",
   "quranProgressVersesRead": "{total}টি আয়াতের মধ্যে {read}টি পড়া হয়েছে"
 }

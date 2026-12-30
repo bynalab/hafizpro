@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
+import 'package:hafiz_test/util/stored_time.dart';
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(
   (ref) => SettingsRepository(getIt<IStorageService>()),
@@ -58,23 +59,16 @@ class SettingsRepository {
       (_storage.getString(_notificationsKey) ?? 'true') == 'true';
 
   /// 9:00 unless changed.
-  TimeOfDay get notificationTime {
-    final parts = (_storage.getString(_notificationTimeKey) ?? '').split(':');
-    final hour = int.tryParse(parts.first);
-    final minute = int.tryParse(parts.last);
-    if (parts.length != 2 || hour == null || minute == null) {
-      return const TimeOfDay(hour: 9, minute: 0);
-    }
-    return TimeOfDay(hour: hour, minute: minute);
-  }
+  TimeOfDay get notificationTime =>
+      timeFromStorage(_storage.getString(_notificationTimeKey)) ??
+      const TimeOfDay(hour: 9, minute: 0);
 
   Future<void> setNotifications({
     required bool enabled,
     required TimeOfDay time,
   }) async {
     await _storage.setString(_notificationsKey, '$enabled');
-    await _storage.setString(
-        _notificationTimeKey, '${time.hour}:${time.minute}');
+    await _storage.setString(_notificationTimeKey, timeToStorage(time));
   }
 
   /// Whether the WhatsApp group was suggested after changing the reciter.

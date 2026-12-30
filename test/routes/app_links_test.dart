@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hafiz_test/features/adhkar/data/adhkar_service.dart';
+import 'package:hafiz_test/features/adhkar/presentation/screens/adhkar_list_page.dart';
 import 'package:hafiz_test/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:hafiz_test/features/quran/data/quran_repository.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/screens/juz_reader_screen.dart';
@@ -15,6 +17,7 @@ import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/routes/app_links.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/services/audio_services.dart';
+import 'package:hafiz_test/services/notification_service.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/theme/theme_controller.dart';
 import 'package:hafiz_test/util/app_messenger.dart';
@@ -28,6 +31,7 @@ class MockQuranRepository extends Mock implements QuranRepository {}
 void main() {
   late MockIStorageService storage;
   late MockQuranRepository quran;
+  late MockNotificationService notifications;
   late AudioPlayer audioPlayer;
   late AppRouter router;
 
@@ -56,6 +60,9 @@ void main() {
     audioPlayer = AudioPlayer();
     final audio = getIt<AudioServices>() as MockAudioServices;
     when(() => audio.audioPlayer).thenReturn(audioPlayer);
+
+    notifications = getIt<NotificationService>() as MockNotificationService;
+    when(() => notifications.takeLaunchAdhkarId()).thenReturn(null);
 
     getIt.registerSingleton<ThemeController>(ThemeController());
     router = AppRouter(navigatorKey: appNavigatorKey);
@@ -167,6 +174,25 @@ void main() {
 
     // Home starts a timer for the downloads prompt.
     await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('an adhkar reminder starts the app at its adhkar, back goes home',
+      (tester) async {
+    final launch = [AdhkarService.idMorningEvening];
+    when(() => notifications.takeLaunchAdhkarId())
+        .thenAnswer((_) => launch.isEmpty ? null : launch.removeLast());
+
+    await startApp(tester);
+    await settle(tester);
+    await tester.pump(const Duration(seconds: 4));
+
+    final page = tester.widget<AdhkarListPage>(find.byType(AdhkarListPage));
+    expect(page.adhkarId, AdhkarService.idMorningEvening);
+    expect(openPages(), [MainMenuRoute.name, AdhkarListRoute.name]);
+
+    await router.maybePop();
+    await settle(tester);
+    expect(openPages(), [MainMenuRoute.name]);
   });
 
   testWidgets('a link does not skip onboarding', (tester) async {

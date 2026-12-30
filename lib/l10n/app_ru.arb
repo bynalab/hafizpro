@@ -428,7 +428,14 @@
   "adhkarSettingsVoiceTitle": "Сменить голос",
   "adhkarSettingsVoiceSubtitle": "Откройте настройки системы, чтобы сменить голос чтения",
   "adhkarRemindersTitle": "Напоминания об азкарах",
-  "adhkarRemindersSubtitle": "Напоминать о чтении ежедневных азкаров",
+  "adhkarReminderMorning": "Утренние азкары",
+  "adhkarReminderEvening": "Вечерние азкары",
+  "adhkarReminderMessage": "Время читать азкары",
+  "adhkarRemindersBlocked": "Уведомления для Hafiz Pro отключены. Разрешите их в настройках телефона и попробуйте снова.",
+  "adhkarRemindersOfferTitle": "Напоминать о чтении азкаров?",
+  "adhkarRemindersOfferTimes": "Утром в {morning}, вечером в {evening}",
+  "turnOn": "Включить",
+  "notNow": "Не сейчас",
   "quranProgressTitle": "Прогресс по Корану",
   "quranProgressVersesRead": "Прочитано аятов: {read} из {total}"
 }

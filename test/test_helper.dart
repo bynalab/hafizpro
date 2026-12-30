@@ -9,6 +9,7 @@ import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/services/storage/hive_storage_service.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:hafiz_test/services/network.services.dart';
+import 'package:hafiz_test/services/notification_service.dart';
 import 'package:hafiz_test/services/audio_services.dart';
 import 'package:hafiz_test/util/surah_picker.dart';
 
@@ -21,6 +22,8 @@ class MockNetworkServices extends Mock implements NetworkServices {}
 
 class MockAudioServices extends Mock implements AudioServices {}
 
+class MockNotificationService extends Mock implements NotificationService {}
+
 class MockSurahPicker extends Mock implements SurahPicker {}
 
 void setupTestLocator() {
@@ -32,6 +35,7 @@ void setupTestLocator() {
   getIt.registerSingleton<NetworkServices>(MockNetworkServices());
   getIt.registerSingleton<AudioServices>(MockAudioServices());
   getIt.registerSingleton<SurahPicker>(MockSurahPicker());
+  getIt.registerSingleton<NotificationService>(MockNotificationService());
 }
 
 /// connectivity_plus has no implementation in unit/widget tests without this.

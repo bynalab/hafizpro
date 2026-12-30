@@ -428,7 +428,14 @@
   "adhkarSettingsVoiceTitle": "تغيير الصوت",
   "adhkarSettingsVoiceSubtitle": "افتح إعدادات النظام لتغيير صوت القراءة",
   "adhkarRemindersTitle": "تذكير الأذكار",
-  "adhkarRemindersSubtitle": "احصل على تذكير بقراءة الأذكار اليومية",
+  "adhkarReminderMorning": "أذكار الصباح",
+  "adhkarReminderEvening": "أذكار المساء",
+  "adhkarReminderMessage": "حان وقت قراءة أذكارك",
+  "adhkarRemindersBlocked": "الإشعارات متوقفة لتطبيق Hafiz Pro. اسمح بها من إعدادات هاتفك ثم حاول مرة أخرى.",
+  "adhkarRemindersOfferTitle": "هل تريد تذكيرًا بقراءة أذكارك؟",
+  "adhkarRemindersOfferTimes": "الصباح {morning}، والمساء {evening}",
+  "turnOn": "تفعيل",
+  "notNow": "ليس الآن",
   "quranProgressTitle": "تقدمك في القرآن",
   "quranProgressVersesRead": "قُرئت {read} من أصل {total} آية"
 }

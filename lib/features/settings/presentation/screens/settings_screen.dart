@@ -9,6 +9,7 @@ import 'package:hafiz_test/extension/collection.dart';
 import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/rating_service.dart';
+import 'package:hafiz_test/features/adhkar/data/adhkar_reminders.dart';
 import 'package:hafiz_test/features/settings/data/settings_repository.dart';
 import 'package:hafiz_test/features/settings/presentation/controllers/settings_controller.dart';
 import 'package:hafiz_test/features/settings/presentation/widgets/notifications_sheet.dart';
@@ -39,6 +40,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   late final SettingsRepository _settings;
+  late final AdhkarReminders _reminders;
   late final SettingsController controller;
 
   static const String _whatsAppFeedbackGroupUrl =
@@ -53,6 +55,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void initState() {
     super.initState();
     _settings = ref.read(settingsRepositoryProvider);
+    _reminders = ref.read(adhkarRemindersProvider);
     controller = SettingsController(_settings);
 
     AnalyticsService.trackScreenView('Settings');
@@ -278,6 +281,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     await _settings.setLanguageCode(selected);
     appLocale.value = Locale(selected);
+    await _reminders.scheduleAll();
   }
 
   @override

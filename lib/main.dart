@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:hafiz_test/app.dart';
 import 'package:hafiz_test/core/di/locator.dart';
+import 'package:hafiz_test/features/adhkar/data/adhkar_reminders.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/audio_download_service.dart';
 import 'package:hafiz_test/services/rating_service.dart';
@@ -22,6 +23,14 @@ void main() async {
   );
 
   await setupLocator();
+
+  try {
+    await AdhkarReminders(getIt(), getIt()).scheduleAll();
+  } catch (e) {
+    if (kDebugMode) {
+      print('Error scheduling adhkar reminders: $e');
+    }
+  }
 
   try {
     await getIt<AudioDownloadService>().init();

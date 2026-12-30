@@ -1,22 +1,42 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hafiz_test/features/adhkar/data/adhkar_reminders.dart';
+import 'package:hafiz_test/features/adhkar/presentation/widgets/adhkar_reminders_offer.dart';
+import 'package:hafiz_test/features/adhkar/presentation/widgets/adhkar_settings_sheet.dart';
 import 'package:hafiz_test/shared/widgets/circle_icon_button.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/features/adhkar/data/adhkar_service.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
-class AdhkarHomePage extends StatelessWidget {
-  final VoidCallback onOpenSettings;
-
+class AdhkarHomePage extends ConsumerStatefulWidget {
   /// Room for what floats over the bottom of the page.
   final double bottomSpace;
 
   const AdhkarHomePage({
     super.key,
-    required this.onOpenSettings,
     required this.bottomSpace,
   });
+
+  @override
+  ConsumerState<AdhkarHomePage> createState() => _AdhkarHomePageState();
+}
+
+class _AdhkarHomePageState extends ConsumerState<AdhkarHomePage> {
+  late final AdhkarReminders _reminders;
+
+  @override
+  void initState() {
+    super.initState();
+    _reminders = ref.read(adhkarRemindersProvider);
+  }
+
+  Future<void> _openSettings() async {
+    await const AdhkarSettingsSheet().openBottomSheet(context);
+    // A reminder may have been turned on, which answers the offer.
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +71,7 @@ class AdhkarHomePage extends StatelessWidget {
                   CircleIconButton(
                     icon: Icons.settings,
                     tooltip: context.l10n.settings,
-                    onTap: onOpenSettings,
+                    onTap: _openSettings,
                   ),
                 ],
               ),
@@ -64,12 +84,17 @@ class AdhkarHomePage extends StatelessWidget {
                   color: subtitleColor,
                 ),
               ),
-              const SizedBox(height: 32),
+              if (_reminders.shouldOffer) ...[
+                const SizedBox(height: 16),
+                AdhkarRemindersOffer(onAnswered: () => setState(() {})),
+                const SizedBox(height: 16),
+              ] else
+                const SizedBox(height: 32),
 
               // Grid
               Expanded(
                 child: GridView.count(
-                  padding: EdgeInsets.only(bottom: bottomSpace),
+                  padding: EdgeInsets.only(bottom: widget.bottomSpace),
                   crossAxisCount: 2,
                   mainAxisSpacing: 16,
                   crossAxisSpacing: 16,

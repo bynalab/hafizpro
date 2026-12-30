@@ -143,7 +143,10 @@ Run in **List, Focus and Mushaf**, for a surah and for a juz.
 - [ ] **11.2 Details:** swipe and arrows both work, the counter is right, and arrows stop at the ends
 - [ ] **11.3 Read the translation aloud:** starts and stops, and stops on leaving
 - [ ] **11.4 Voice settings:** opens the phone's own voice settings
-- [ ] **11.5 Reminders:** **known problem**, the switch isn't saved and no reminder arrives
+- [ ] **11.5 ★ Reminders:** set the morning one 2 minutes ahead and close the app → it arrives, and tapping it opens the morning and evening adhkar. Back goes home
+- [ ] **11.6 Reminders card:** a new user sees it on the Adhkar tab. "Turn on" turns on both, "Not now" turns on nothing, and it doesn't come back after either
+- [ ] **11.7 Reminders, on and off:** morning and evening are separate, and both are kept after a restart
+- [ ] **11.8 Reminders, notifications refused:** the switch stays off, and the sheet or the card says why
 
 ## 12. Downloads (not on web)
 
@@ -216,4 +219,4 @@ Need the store and website setup first.
 
 ## What the automatic tests already cover
 
-`flutter test` runs 211 checks: opening and moving between readers, links, progress and Undo, bookmarks, saved settings, reader layouts, repeat and finished audio, downloads, rating rules, and the Quran and juz data. They don't cover real audio, the microphone, notifications, or how screens look, so check those by hand.
+`flutter test` runs 222 checks: opening and moving between readers, links, progress and Undo, bookmarks, saved settings, reader layouts, repeat and finished audio, downloads, rating rules, and the Quran and juz data. They don't cover real audio, the microphone, notifications, or how screens look, so check those by hand.
