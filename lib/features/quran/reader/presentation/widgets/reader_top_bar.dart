@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_back_button.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_settings_button.dart';
-import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 
 /// Teal reader header: back, title slot, settings.
 class ReaderTopBar extends StatelessWidget {
@@ -10,14 +9,12 @@ class ReaderTopBar extends StatelessWidget {
     required this.isDark,
     required this.onBack,
     required this.center,
-    required this.storage,
     required this.onSettingsChanged,
   });
 
   final bool isDark;
   final VoidCallback onBack;
   final Widget center;
-  final IStorageService storage;
   final VoidCallback onSettingsChanged;
 
   static Color barColor(bool isDark) =>
@@ -43,7 +40,6 @@ class ReaderTopBar extends StatelessWidget {
                 ),
               ),
               QuranSettingsButton(
-                storage: storage,
                 isDark: isDark,
                 onChanged: onSettingsChanged,
               ),

@@ -15,6 +15,7 @@ import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/features/quran/data/quran_repository.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/screens/juz_reader_screen.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/screens/quran_reader_screen.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/reading_preferences_sheet.dart';
 import 'package:hafiz_test/features/quran/test/presentation/screens/test_by_juz.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/features/home/presentation/screens/main_menu.dart';
@@ -38,6 +39,7 @@ import 'package:hafiz_test/services/surah_source.dart';
 import 'package:hafiz_test/services/tarteel_audio_resolver.dart';
 import 'package:hafiz_test/features/quran/test/presentation/screens/test_by_surah.dart';
 import 'package:hafiz_test/util/app_messenger.dart';
+import 'package:hafiz_test/util/reading_preferences.dart';
 import 'package:hafiz_test/theme/theme_controller.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
@@ -648,6 +650,31 @@ void main() {
       await router.maybePop();
       await settle(tester);
       expect(router.current.name, MainMenuRoute.name);
+    });
+
+    testWidgets('the reader layout can be changed from settings',
+        (tester) async {
+      final storage = GetIt.instance<IStorageService>() as MockIStorageService;
+      await openHome(tester);
+      await tester.tap(find.byIcon(Icons.settings).first);
+      await settle(tester);
+
+      await tester.tap(find.text('Reading Preferences'));
+      await settle(tester);
+      await tester.dragUntilVisible(
+        find.text('Mushaf'),
+        find.byType(ReadingPreferencesSheet),
+        const Offset(0, -100),
+      );
+      await tester.ensureVisible(find.text('Mushaf'));
+      await settle(tester);
+      await tester.tap(find.text('Mushaf'));
+      await settle(tester);
+
+      verify(() => storage.setString(quranReaderViewModeKey, 'mushaf'))
+          .called(1);
+      expect(find.byType(ReadingPreferencesSheet), findsNothing);
+      expect(router.current.name, SettingsRoute.name);
     });
 
     testWidgets('the theme is chosen in settings', (tester) async {

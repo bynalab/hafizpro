@@ -81,7 +81,7 @@ class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
             ),
             Center(
               child: Text(
-                'Adhkar Settings',
+                context.l10n.adhkarSettingsTitle,
                 style: GoogleFonts.inter(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -93,7 +93,7 @@ class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
 
             // Voice Section
             Text(
-              'Audio & Voice',
+              context.l10n.adhkarSettingsVoiceGroup,
               style: GoogleFonts.inter(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -128,7 +128,7 @@ class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Change Voice',
+                            context.l10n.adhkarSettingsVoiceTitle,
                             style: GoogleFonts.cairo(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
@@ -137,7 +137,7 @@ class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Open system settings to change TTS voice',
+                            context.l10n.adhkarSettingsVoiceSubtitle,
                             style: GoogleFonts.inter(
                               fontSize: 11,
                               fontWeight: FontWeight.w400,
@@ -162,7 +162,7 @@ class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
 
             // Notifications Section
             Text(
-              'Notifications',
+              context.l10n.notifications,
               style: GoogleFonts.inter(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -188,7 +188,7 @@ class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Adhkar Reminders',
+                          context.l10n.adhkarRemindersTitle,
                           style: GoogleFonts.cairo(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -197,7 +197,7 @@ class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Get reminded to read daily adhkar',
+                          context.l10n.adhkarRemindersSubtitle,
                           style: GoogleFonts.inter(
                             fontSize: 11,
                             fontWeight: FontWeight.w400,

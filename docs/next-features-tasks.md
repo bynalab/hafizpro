@@ -85,20 +85,20 @@ Result: search, progress, continue reading, then the surah and juz list.
 
 ## 3. Grouped settings
 
-Today there are 12 rows in one list, in mixed order. The reader's text settings can only be reached from inside a reader.
+Settings was 12 rows in one list, in mixed order, and the reader's text settings could only be reached from inside a reader.
 
 | Group | Rows |
 |-------|------|
-| Reading | Text and layout (font, size, List/Focus/Mushaf), Translation, Progress tracking, Keep screen awake |
+| Reading | Reading Preferences (font, size, List/Focus/Mushaf), Translation, Progress tracking, Keep screen awake |
 | Audio | Reciter, Downloads |
 | Tests | Play the verse automatically |
 | App | Language, Light/dark theme, Notifications |
 | Help | Report a bug, Join the community, Rate us, website and version as small text at the bottom |
 
-- [ ] Group titles, with the rows of a group in one card
+- [x] Group titles, with the rows of a group in one card
 - [x] Theme row: system, light, dark
-- [ ] "Text and layout" opens the same sheet the reader uses
-- [ ] Translate the text that is still English only: "Translation" here, and the whole Adhkar settings sheet
+- [x] "Reading Preferences" opens the same sheet the reader uses, tall enough to show every option
+- [x] Translate the text that was English only: "Translation", the Adhkar settings sheet and the Quran Progress card
 - [ ] **Bug: Adhkar Reminders does nothing.** The switch and time aren't saved, and no reminder is scheduled. Make it work, or remove it
 
 No search and no sub-pages: five short groups fit without them.

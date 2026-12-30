@@ -173,14 +173,6 @@
   "@settingsReportBugSubtitle": {
     "description": "Settings subtitle inviting the user to reach out."
   },
-  "settingsOfficialWebsiteTitle": "Official Website",
-  "@settingsOfficialWebsiteTitle": {
-    "description": "Settings title for the website link."
-  },
-  "settingsOfficialWebsiteSubtitle": "Check out our website",
-  "@settingsOfficialWebsiteSubtitle": {
-    "description": "Settings subtitle for the website link."
-  },
   "settingsJoinCommunityTitle": "Join our community",
   "@settingsJoinCommunityTitle": {
     "description": "Settings title for community links."
@@ -1182,6 +1174,74 @@
     "placeholders": {
       "start": {"type": "int"},
       "end": {"type": "int"}
+    }
+  },
+  "readingPreferencesSubtitle": "Font, size and layout",
+  "@readingPreferencesSubtitle": {
+    "description": "Row in Settings that opens the reading preferences."
+  },
+  "changeTranslationTitle": "Change Translation",
+  "@changeTranslationTitle": {
+    "description": "Row that opens the list of translations."
+  },
+  "changeTranslationSubtitle": "Select from available translations",
+  "@changeTranslationSubtitle": {
+    "description": "Subtitle of the row that opens the list of translations."
+  },
+  "settingsGroupReading": "Reading",
+  "@settingsGroupReading": {
+    "description": "Settings group."
+  },
+  "settingsGroupAudio": "Audio",
+  "@settingsGroupAudio": {
+    "description": "Settings group."
+  },
+  "settingsGroupTests": "Tests",
+  "@settingsGroupTests": {
+    "description": "Settings group."
+  },
+  "settingsGroupApp": "App",
+  "@settingsGroupApp": {
+    "description": "Settings group."
+  },
+  "settingsGroupHelp": "Help",
+  "@settingsGroupHelp": {
+    "description": "Settings group."
+  },
+  "adhkarSettingsTitle": "Adhkar Settings",
+  "@adhkarSettingsTitle": {
+    "description": "Title of the adhkar settings sheet."
+  },
+  "adhkarSettingsVoiceGroup": "Audio & Voice",
+  "@adhkarSettingsVoiceGroup": {
+    "description": "Group in the adhkar settings sheet."
+  },
+  "adhkarSettingsVoiceTitle": "Change Voice",
+  "@adhkarSettingsVoiceTitle": {
+    "description": "Row that opens the voice settings of the phone."
+  },
+  "adhkarSettingsVoiceSubtitle": "Open system settings to change TTS voice",
+  "@adhkarSettingsVoiceSubtitle": {
+    "description": "Subtitle of the row that opens the voice settings of the phone."
+  },
+  "adhkarRemindersTitle": "Adhkar Reminders",
+  "@adhkarRemindersTitle": {
+    "description": "Switch for adhkar reminders."
+  },
+  "adhkarRemindersSubtitle": "Get reminded to read daily adhkar",
+  "@adhkarRemindersSubtitle": {
+    "description": "Subtitle of the switch for adhkar reminders."
+  },
+  "quranProgressTitle": "Quran Progress",
+  "@quranProgressTitle": {
+    "description": "Title of the progress card on home."
+  },
+  "quranProgressVersesRead": "{read} of {total} verses read",
+  "@quranProgressVersesRead": {
+    "description": "Verses read out of all verses, on the progress card.",
+    "placeholders": {
+      "read": {"type": "String"},
+      "total": {"type": "String"}
     }
   }
 }

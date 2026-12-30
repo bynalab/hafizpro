@@ -164,10 +164,11 @@ Run in **List, Focus and Mushaf**, for a surah and for a juz.
 - [ ] **13.3 First change away from Alafasy:** the WhatsApp message appears once only
 - [ ] **13.4 ★ Language:** all six, and Arabic reads right to left
 - [ ] **13.5 Translation:** the new one shows in the reader
-- [ ] **13.6 Keep screen awake:** on → the screen stays on. Off → it turns off as usual
-- [ ] **13.7 Links:** report a bug, website and community open the right page
-- [ ] **13.8 Rate Us:** opens the store page. Hidden on web
-- [ ] **13.9 Version:** matches the build being tested
+- [ ] **13.6 ★ Reading Preferences:** change the font, size and layout here → a reader opens with them. The same sheet opens from a reader
+- [ ] **13.7 Keep screen awake:** on → the screen stays on. Off → it turns off as usual
+- [ ] **13.8 Links:** report a bug, website and community open the right page
+- [ ] **13.9 Rate Us:** opens the store page. Hidden on web
+- [ ] **13.10 Version:** matches the build being tested
 
 ## 14. Notifications and rating
 
@@ -215,4 +216,4 @@ Need the store and website setup first.
 
 ## What the automatic tests already cover
 
-`flutter test` runs 150 checks: opening and moving between readers, links, progress and Undo, bookmarks, saved settings, reader layouts, repeat and finished audio, downloads, rating rules, and the Quran and juz data. They don't cover real audio, the microphone, notifications, or how screens look, so check those by hand.
+`flutter test` runs 211 checks: opening and moving between readers, links, progress and Undo, bookmarks, saved settings, reader layouts, repeat and finished audio, downloads, rating rules, and the Quran and juz data. They don't cover real audio, the microphone, notifications, or how screens look, so check those by hand.
