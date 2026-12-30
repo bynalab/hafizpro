@@ -74,7 +74,8 @@ extension ReaderNavigation on BuildContext {
     );
   }
 
+  /// Always starts a fresh reader, even when the juz is already open.
   void replaceJuzReader(int juzNumber) {
-    _router.replace(JuzReaderRoute(juzNumber: juzNumber));
+    _router.replace(JuzReaderRoute(key: UniqueKey(), juzNumber: juzNumber));
   }
 }

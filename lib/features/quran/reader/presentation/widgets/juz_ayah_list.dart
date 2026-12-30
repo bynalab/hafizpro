@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/features/bookmark/data/bookmark_repository.dart';
+import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/juz_entry.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/juz_reader_view_model.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/reading_progress_controller.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/ayah_card.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/bismillah_line.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_adjacent_reader_nav_bar.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/verse_read_detector.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/verse_share_sheet.dart';
 import 'package:hafiz_test/features/settings/data/settings_repository.dart';
 import 'package:hafiz_test/model/bookmark.model.dart';
@@ -23,6 +26,7 @@ class JuzAyahList extends ConsumerWidget {
     required this.entries,
     required this.viewModel,
     required this.prefs,
+    required this.progressController,
     required this.onPlayPressed,
     required this.onBookmarkUpdated,
     required this.bottomPadding,
@@ -34,6 +38,7 @@ class JuzAyahList extends ConsumerWidget {
   final List<JuzEntry> entries;
   final JuzReaderViewModel viewModel;
   final ReadingPreferences prefs;
+  final ReadingProgressController? progressController;
   final void Function(int index) onPlayPressed;
   final VoidCallback onBookmarkUpdated;
   final double bottomPadding;
@@ -44,6 +49,7 @@ class JuzAyahList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bookmarks = ref.watch(bookmarkRepositoryProvider);
+    final progress = ref.watch(readingProgressRepositoryProvider);
     final reciterId = ref.watch(settingsRepositoryProvider).reciterId;
     final showPlayButton =
         TarteelAudio.reciterForId(reciterId)?.isVerseByVerse ?? true;
@@ -92,40 +98,48 @@ class JuzAyahList extends ConsumerWidget {
             ):
             final isEven = ayahIndex % 2 == 0;
 
-            return AyahCard(
-              key: ValueKey(
-                  'ayah_${surah.number}_${ayah.numberInSurah}_${prefs.arabicFontSize}_${prefs.arabicFontFamily}'),
+            return VerseReadDetector(
+              controller: progressController,
               index: ayahIndex,
-              surah: surah,
-              ayah: ayah.copyWith(text: displayArabic),
-              playingIndexNotifier: viewModel.playingIndexNotifier,
-              isPlayingNotifier: viewModel.isPlayingNotifier,
-              audioCenter: viewModel.audioCenter,
-              loadingMatchJuzNumber: juzNumber,
-              prefs: prefs,
-              backgroundColor: isDark
-                  ? (isEven ? const Color(0xFF101010) : const Color(0xFF0E0E0E))
-                  : (isEven
-                      ? const Color(0xFFFCFCFC)
-                      : const Color(0xFFF2F2F2)),
-              showPlayButton: showPlayButton,
-              onPlayPressed: onPlayPressed,
-              isBookmarked: bookmarks.isBookmarked(surah, ayah),
-              onBookmark: (_) async {
-                await bookmarks.toggle(
-                  surah: surah,
-                  ayah: ayah,
-                  viewContext: BookmarkViewContext.juz,
-                  juzNumber: juzNumber,
-                );
-                onBookmarkUpdated();
-              },
-              onShare: () => VerseShareSheet(
+              child: AyahCard(
+                key: ValueKey(
+                    'ayah_${surah.number}_${ayah.numberInSurah}_${prefs.arabicFontSize}_${prefs.arabicFontFamily}'),
+                index: ayahIndex,
                 surah: surah,
-                verse: ayah.numberInSurah,
-                showTranslation: prefs.showTranslation,
-              ).openBottomSheet(context),
-              verseShareTooltip: context.l10n.verseShareTooltip,
+                ayah: ayah.copyWith(text: displayArabic),
+                playingIndexNotifier: viewModel.playingIndexNotifier,
+                isPlayingNotifier: viewModel.isPlayingNotifier,
+                audioCenter: viewModel.audioCenter,
+                loadingMatchJuzNumber: juzNumber,
+                prefs: prefs,
+                backgroundColor: isDark
+                    ? (isEven
+                        ? const Color(0xFF101010)
+                        : const Color(0xFF0E0E0E))
+                    : (isEven
+                        ? const Color(0xFFFCFCFC)
+                        : const Color(0xFFF2F2F2)),
+                showPlayButton: showPlayButton,
+                onPlayPressed: onPlayPressed,
+                isCompleted: progress.isRead(surah.number, ayah.numberInSurah),
+                onMarkAsRead: progressController?.markAsReadUpTo,
+                isBookmarked: bookmarks.isBookmarked(surah, ayah),
+                onBookmark: (_) async {
+                  await bookmarks.toggle(
+                    surah: surah,
+                    ayah: ayah,
+                    viewContext: BookmarkViewContext.juz,
+                    juzNumber: juzNumber,
+                  );
+                  onBookmarkUpdated();
+                },
+                onShare: () => VerseShareSheet(
+                  surah: surah,
+                  verse: ayah.numberInSurah,
+                  showTranslation: prefs.showTranslation,
+                ).openBottomSheet(context),
+                verseShareTooltip: context.l10n.verseShareTooltip,
+              ),
             );
         }
       },

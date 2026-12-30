@@ -141,7 +141,12 @@ class _QuranViewState extends ConsumerState<QuranView> {
     _viewModel = ref.read(quranReaderViewModelProvider(widget.surah.number));
     _progress = ref.read(readingProgressRepositoryProvider);
     _places = ref.read(readingPlaceRepositoryProvider);
-    _lifecycle = AppLifecycleListener(onInactive: _savePlace);
+    _lifecycle = AppLifecycleListener(
+      onInactive: () {
+        _progressController?.saveInBackground();
+        _savePlace();
+      },
+    );
     _settings = ref.read(settingsRepositoryProvider);
 
     _viewModelSubscription = ref.listenManual(
@@ -157,7 +162,10 @@ class _QuranViewState extends ConsumerState<QuranView> {
         _trackingMode = _progress.trackingMode;
 
         _progressController = ReadingProgressController(
-          surahNumber: widget.surah.number,
+          verses: [
+            for (var n = 1; n <= widget.surah.numberOfAyahs; n++)
+              (surah: widget.surah.number, ayah: n),
+          ],
           repository: _progress,
           onProgressSaved: _onProgressSaved,
           trackingMode: _trackingMode,
@@ -195,42 +203,17 @@ class _QuranViewState extends ConsumerState<QuranView> {
     });
   }
 
-  void _onProgressSaved(int upToAyahNumber) {
-    if (!mounted) return;
-
-    // Use a short delay via microtask to ensure we aren't in the middle of a build
-    // but the context is still very much valid.
+  void _onProgressSaved(int index) {
+    // Leaving can save during a build, so show the message after it.
     Future.microtask(() {
       if (!mounted) return;
       setState(() {});
-      _showPremiumToast(upToAyahNumber);
+      ReadingProgressToast.show(
+        context,
+        controller: _progressController!,
+        ayahNumber: index + 1,
+      );
     });
-  }
-
-  void _showPremiumToast(int ayahNumber) {
-    // The toast can outlive this reader, so Undo can't use its context or ref.
-    final messenger = ScaffoldMessenger.of(context);
-    final providers = ProviderScope.containerOf(context, listen: false);
-
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        content: ReadingProgressToast(
-          ayahNumber: ayahNumber,
-          onUndo: () {
-            _progressController?.undoLastSave();
-            // Rebuilds the screens that show progress.
-            providers.invalidate(readingProgressRepositoryProvider);
-            messenger.hideCurrentSnackBar();
-          },
-        ),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        duration: const Duration(seconds: 3),
-        margin: const EdgeInsets.fromLTRB(18, 0, 18, 40),
-      ),
-    );
   }
 
   void _onAudioCenterChanged() {

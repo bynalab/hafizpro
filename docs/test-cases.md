@@ -92,9 +92,12 @@ Run in **List, Focus and Mushaf**, for a surah and for a juz.
 - [ ] **6.5 Off:** nothing is saved, and the progress card is hidden
 - [ ] **6.6 Skipped verses:** jump ahead, read, leave, return → "You skipped some verses". Continue goes there, and dismiss closes it
 - [ ] **6.7 Next surah:** read, tap next → progress of the first surah is saved
-- [ ] **6.8 Juz:** reading in a juz doesn't change progress (current behaviour)
+- [ ] **6.8 ★ Juz:** the same as 6.1, 6.3 and 6.4 in a juz. The message names the surah
 - [ ] **6.9 Reading Insights:** read, remaining and completed match. Each surah shows its own progress and date
 - [ ] **6.10 Reset a surah, reset all:** each asks first, and Cancel changes nothing
+- [ ] **6.11 ★ All layouts:** 6.1 works in List, Focus and Mushaf, also in a long surah
+- [ ] **6.12 Very long verse:** read 2:282 slowly, go back → it counts
+- [ ] **6.13 Close the app while reading:** read several verses, swipe the app away, open it → progress went up
 
 ## 7. Bookmarks
 
@@ -229,4 +232,4 @@ Need the store and website setup first.
 
 ## What the automatic tests already cover
 
-`flutter test` runs 237 checks: opening and moving between readers, links, progress and Undo, bookmarks, saved settings, reader layouts, repeat and finished audio, downloads, rating rules, and the Quran and juz data. They don't cover real audio, the microphone, notifications, or how screens look, so check those by hand.
+`flutter test` runs 291 checks: opening and moving between readers, links, progress and Undo, bookmarks, saved settings, reader layouts, repeat and finished audio, downloads, rating rules, and the Quran and juz data. They don't cover real audio, the microphone, notifications, or how screens look, so check those by hand.

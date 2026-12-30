@@ -2,24 +2,28 @@ import 'dart:math';
 
 import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
 
-/// Works out which verses of a surah were read, and saves them.
+typedef VerseRef = ({int surah, int ayah});
+
+/// Works out which verses were read in a reader, and saves them.
 ///
 /// In `smart` mode verses count once they've been on screen long enough, and
 /// are saved when the reader closes. The "mark as read" button saves right away.
 class ReadingProgressController {
   ReadingProgressController({
-    required this.surahNumber,
+    required this.verses,
     required this.repository,
     required this.onProgressSaved,
     required this.trackingMode,
   });
 
-  final int surahNumber;
+  /// The verses in the reader, in order. A verse is given below by its index
+  /// in this list.
+  final List<VerseRef> verses;
   final ReadingProgressRepository repository;
   final String trackingMode;
 
   /// Called with the furthest verse read.
-  final void Function(int ayahNumber) onProgressSaved;
+  final void Function(int index) onProgressSaved;
 
   static const _visibilityThreshold = 0.6;
   static const _minTimeOnScreen = Duration(milliseconds: 1500);
@@ -33,88 +37,128 @@ class ReadingProgressController {
   bool _isFinished = false;
 
   Set<int> _lastSaved = {};
-  int? _resumeAyahBeforeSave;
 
+  /// Of the surahs in [_lastSaved].
+  Map<int, int?> _resumeAyahsBeforeSave = {};
+
+  /// [visibleFraction] is how much of the verse shows, or how much of the page
+  /// it fills when it is taller than the page.
   void onVerseVisibilityChanged(int index, double visibleFraction) {
     if (trackingMode != 'smart' || _isFinished) return;
 
-    final ayahNumber = index + 1;
     final now = DateTime.now();
-    _addTimeOnScreen(ayahNumber, now);
+    _addTimeOnScreen(index, now);
     if (visibleFraction >= _visibilityThreshold) {
-      _onScreenSince[ayahNumber] = now;
+      _onScreenSince[index] = now;
     } else {
-      _onScreenSince.remove(ayahNumber);
+      _onScreenSince.remove(index);
     }
   }
 
-  void _addTimeOnScreen(int ayahNumber, DateTime now) {
-    final since = _onScreenSince[ayahNumber];
+  void _addTimeOnScreen(int index, DateTime now) {
+    final since = _onScreenSince[index];
     if (since == null) return;
-    _timeOnScreen[ayahNumber] =
-        (_timeOnScreen[ayahNumber] ?? Duration.zero) + now.difference(since);
+    _timeOnScreen[index] =
+        (_timeOnScreen[index] ?? Duration.zero) + now.difference(since);
   }
 
   /// Saves the verses read in `smart` mode. Call when leaving the reader; only
   /// the first call counts.
   void saveProgress() {
-    if (trackingMode != 'smart' || _isFinished) return;
+    if (_isFinished) return;
+    final newlyRead = _saveVersesRead();
     _isFinished = true;
-
-    final now = DateTime.now();
-    for (final ayahNumber in _onScreenSince.keys) {
-      _addTimeOnScreen(ayahNumber, now);
-    }
-
-    final alreadyRead = repository.readAyahs(surahNumber);
-    final newlyRead = {
-      for (final MapEntry(key: ayahNumber, value: time)
-          in _timeOnScreen.entries)
-        if (time >= _minTimeOnScreen && !alreadyRead.contains(ayahNumber))
-          ayahNumber,
-    };
-    if (newlyRead.isEmpty) return;
-
-    final isTooShort = newlyRead.length < _minSessionVerses &&
-        now.difference(_sessionStart) < _minSessionTime;
-    if (isTooShort) return;
-
-    _save(newlyRead, alreadyRead);
-    onProgressSaved(newlyRead.reduce(max));
+    if (newlyRead.isNotEmpty) onProgressSaved(newlyRead.reduce(max));
   }
 
-  /// Marks the verse at [index] and everything before it.
+  /// Saves the verses read so far, without a message. Call when leaving the
+  /// app, which may be closed from there.
+  void saveInBackground() {
+    if (!_isFinished) _saveVersesRead();
+  }
+
+  Set<int> _saveVersesRead() {
+    if (trackingMode != 'smart') return const {};
+
+    final now = DateTime.now();
+    _onScreenSince.updateAll((index, _) {
+      _addTimeOnScreen(index, now);
+      return now;
+    });
+
+    final newlyRead = _unread([
+      for (final MapEntry(key: index, value: time) in _timeOnScreen.entries)
+        if (time >= _minTimeOnScreen) index,
+    ]);
+    final isTooShort = newlyRead.length < _minSessionVerses &&
+        now.difference(_sessionStart) < _minSessionTime;
+    if (newlyRead.isEmpty || isTooShort) return const {};
+
+    _save(newlyRead);
+    return newlyRead;
+  }
+
+  /// Marks the verse at [index] and everything before it in the reader.
   void markAsReadUpTo(int index) {
     if (trackingMode == 'off') return;
 
-    final alreadyRead = repository.readAyahs(surahNumber);
-    final newlyRead = {
-      for (var n = 1; n <= index + 1; n++)
-        if (!alreadyRead.contains(n)) n,
-    };
+    final newlyRead = _unread([for (var i = 0; i <= index; i++) i]);
     if (newlyRead.isEmpty) return;
 
-    _save(newlyRead, alreadyRead);
-    onProgressSaved(index + 1);
+    _save(newlyRead);
+    onProgressSaved(index);
   }
 
-  void _save(Set<int> newlyRead, Set<int> alreadyRead) {
-    _lastSaved = newlyRead;
-    _resumeAyahBeforeSave = repository.resumeAyah(surahNumber);
-    repository.markRead(surahNumber, newlyRead);
+  Set<int> _unread(List<int> indexes) {
+    final read = {
+      for (final surah in {for (final i in indexes) verses[i].surah})
+        surah: repository.readAyahs(surah),
+    };
+    return {
+      for (final i in indexes)
+        if (!read[verses[i].surah]!.contains(verses[i].ayah)) i,
+    };
+  }
 
-    final read = alreadyRead.union(newlyRead);
-    var firstUnread = 1;
-    while (read.contains(firstUnread)) {
-      firstUnread++;
+  /// The verse numbers at [indexes], for each surah.
+  Map<int, Set<int>> _bySurah(Set<int> indexes) {
+    final ayahs = <int, Set<int>>{};
+    for (final i in indexes) {
+      ayahs.putIfAbsent(verses[i].surah, () => {}).add(verses[i].ayah);
     }
+    return ayahs;
+  }
+
+  void _save(Set<int> newlyRead) {
+    final bySurah = _bySurah(newlyRead);
+    _lastSaved = newlyRead;
+    _resumeAyahsBeforeSave = {
+      for (final surah in bySurah.keys) surah: repository.resumeAyah(surah),
+    };
+
+    for (final MapEntry(key: surah, value: ayahs) in bySurah.entries) {
+      repository.markRead(surah, ayahs);
+      _updateResumeAyah(surah, ayahs);
+    }
+  }
+
+  void _updateResumeAyah(int surah, Set<int> newlyRead) {
+    final read = repository.readAyahs(surah);
+
+    // A juz can start partway through a surah. The verses before that weren't
+    // skipped.
+    final firstUnread = verses
+        .where((verse) => verse.surah == surah && !read.contains(verse.ayah))
+        .firstOrNull
+        ?.ayah;
 
     if (trackingMode == 'smart' &&
+        firstUnread != null &&
         newlyRead.reduce(max) - firstUnread >= _minSkippedVerses) {
-      repository.setResumeAyah(surahNumber, firstUnread);
+      repository.setResumeAyah(surah, firstUnread);
     } else if (trackingMode == 'manual' ||
-        read.contains(_resumeAyahBeforeSave)) {
-      repository.clearResumeAyah(surahNumber);
+        read.contains(_resumeAyahsBeforeSave[surah])) {
+      repository.clearResumeAyah(surah);
     }
   }
 
@@ -122,20 +166,21 @@ class ReadingProgressController {
   void undoLastSave() {
     if (_lastSaved.isEmpty) return;
 
-    repository.markUnread(surahNumber, _lastSaved);
-    if (_resumeAyahBeforeSave case final ayahNumber?) {
-      repository.setResumeAyah(surahNumber, ayahNumber);
-    } else {
-      repository.clearResumeAyah(surahNumber);
+    for (final MapEntry(key: surah, value: ayahs)
+        in _bySurah(_lastSaved).entries) {
+      repository.markUnread(surah, ayahs);
+      if (_resumeAyahsBeforeSave[surah] case final ayah?) {
+        repository.setResumeAyah(surah, ayah);
+      } else {
+        repository.clearResumeAyah(surah);
+      }
     }
 
     // Verses still on screen start counting again from here.
     final now = DateTime.now();
-    for (final ayahNumber in _lastSaved) {
-      _timeOnScreen.remove(ayahNumber);
-      if (_onScreenSince.containsKey(ayahNumber)) {
-        _onScreenSince[ayahNumber] = now;
-      }
+    for (final index in _lastSaved) {
+      _timeOnScreen.remove(index);
+      if (_onScreenSince.containsKey(index)) _onScreenSince[index] = now;
     }
     _lastSaved = {};
   }

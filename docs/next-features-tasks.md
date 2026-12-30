@@ -25,11 +25,19 @@ Test list for the whole app: [test-cases.md](test-cases.md). Small PRs, one per 
 - [x] Don't scroll if the verse is already fully visible
 - [x] Works in the surah and juz readers, at every font size, and after changing the font size. Checked by `test/features/quran/mushaf_scroll_test.dart`
 - [x] Changing the reader settings keeps the current verse. It used to go back to the start of the page or surah when nothing was playing
+- [x] Opens at the right verse when the app has just started. It used to land a few verses later, because the text shrinks when its font loads
 - [ ] Choosing the verse that is already current in "Jump to verse" doesn't scroll back to it
 - [ ] Mushaf shows each surah as one long page, because the Quran text in the app has no page numbers. Turning real Mushaf pages needs the page of all 6,236 verses
-- [ ] Smart progress in Mushaf counts a surah's verses only when 60% of its whole text is on screen, so a long surah probably never counts. Found in the code, not tried yet
-- [ ] Reading in the juz view doesn't count towards progress at all
 - [ ] Focus on Android: a quick flick that starts on the verse text doesn't turn the page. The selectable text takes the swipe first
+
+### Reading progress counts everywhere
+
+- [x] Mushaf: each verse counts by itself. Before, 60% of the whole surah had to be on screen, so long surahs never counted
+- [x] Juz reader: reading counts in all three layouts, with the message, Undo and the "mark as read" button
+- [x] A verse taller than the screen, like 2:282, counts when it fills most of the screen. It never counted before, in any layout
+- [x] Closing the app from inside a reader keeps what was read. It used to be lost
+
+Checked by `test/features/quran/reader_progress_test.dart`.
 
 ### Bismillah is highlighted while it plays
 
@@ -168,7 +176,7 @@ People open the app to read, listen and test themselves, and a streak only count
 
 - [ ] **Save activity by day.** The app only saves which verses were read, not when
 - [ ] **Count re-reading.** Verses already marked as read aren't saved again, so someone revising a finished surah would lose the streak
-- [ ] **Count juz reading.** See step 1
+- [x] **Count juz reading.** Done in step 1
 
 ### Streak
 
