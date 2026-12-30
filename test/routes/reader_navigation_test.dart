@@ -18,6 +18,10 @@ import 'package:hafiz_test/features/quran/reader/presentation/screens/quran_read
 import 'package:hafiz_test/features/quran/test/presentation/screens/test_by_juz.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/features/home/presentation/screens/main_menu.dart';
+import 'package:hafiz_test/features/home/presentation/widgets/now_playing_bar.dart';
+import 'package:hafiz_test/features/home/presentation/widgets/pill_nav_item.dart';
+import 'package:hafiz_test/providers/audio_providers.dart';
+import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/shared/widgets/juz_card.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/bookmark.model.dart';
@@ -210,8 +214,7 @@ void main() {
     ]);
     await openHome(tester);
 
-    await tester.ensureVisible(find.text('See All'));
-    await tester.tap(find.text('See All'));
+    await tester.tap(find.byIcon(Icons.bookmark_border_rounded));
     await settle(tester);
     expect(router.current.name, BookmarksRoute.name);
 
@@ -251,8 +254,9 @@ void main() {
     ]);
     await openHome(tester);
 
-    await tester.ensureVisible(find.text('An-Naas, Verse 2'));
-    await tester.tap(find.text('An-Naas, Verse 2'));
+    await tester.tap(find.byIcon(Icons.bookmark_border_rounded));
+    await settle(tester);
+    await tester.tap(find.byIcon(Icons.menu_book_rounded));
     await settle(tester);
     final reader = tester.widget<JuzQuranView>(find.byType(JuzQuranView));
     expect(reader.juz.number, 30);
@@ -260,29 +264,113 @@ void main() {
     expect(reader.initialAyahNumber, 2);
   });
 
-  testWidgets('the last verse read opens again, not the newest bookmark',
-      (tester) async {
+  testWidgets('the last verse read opens again', (tester) async {
     final storage = GetIt.instance<IStorageService>() as MockIStorageService;
-    when(() => storage.getString('reading_place'))
-        .thenReturn('{"surah":2,"ayah":142,"juz":null}');
-    when(() => storage.getBookmarks()).thenReturn([
-      Bookmark(
-        surah: findSurahByNumber(18),
-        ayah: Ayah(numberInSurah: 10),
-        viewContext: BookmarkViewContext.surah,
-        timestamp: DateTime(2026),
-      ),
-    ]);
+    when(() => storage.getString('reading_places'))
+        .thenReturn('[{"surah":2,"ayah":142,"juz":null}]');
     await openHome(tester);
 
-    await tester.ensureVisible(find.text('Continue reading'));
-    expect(find.text('Verse 10'), findsNothing);
-    await tester.tap(find.text('Verse 142'));
+    await tester.tap(find.text('Al-Baqara, Verse 142'));
     await settle(tester);
 
     final reader = tester.widget<QuranView>(find.byType(QuranView));
     expect(reader.surah.number, 2);
     expect(reader.initialAyahNumber, 142);
+  });
+
+  testWidgets('the last verse read in a juz opens again in that juz',
+      (tester) async {
+    final storage = GetIt.instance<IStorageService>() as MockIStorageService;
+    when(() => storage.getString('reading_places'))
+        .thenReturn('[{"surah":114,"ayah":2,"juz":30}]');
+    await openHome(tester);
+
+    await tester.tap(find.text('Juz 30, An-Naas, Verse 2'));
+    await settle(tester);
+
+    final reader = tester.widget<JuzQuranView>(find.byType(JuzQuranView));
+    expect(reader.juz.number, 30);
+    expect(reader.initialSurahNumber, 114);
+    expect(reader.initialAyahNumber, 2);
+  });
+
+  testWidgets('home shows a place saved in the reader', (tester) async {
+    final storage = GetIt.instance<IStorageService>() as MockIStorageService;
+    await openHome(tester);
+    expect(find.text('Continue reading'), findsNothing);
+
+    unawaited(router.push(const BookmarksRoute()));
+    await settle(tester);
+    when(() => storage.getString('reading_places'))
+        .thenReturn('[{"surah":2,"ayah":142,"juz":null}]');
+
+    await router.maybePop();
+    await settle(tester);
+    expect(find.text('Al-Baqara, Verse 142'), findsOneWidget);
+  });
+
+  testWidgets('closing Continue reading shows the place before it',
+      (tester) async {
+    final storage = GetIt.instance<IStorageService>() as MockIStorageService;
+    var places = '[{"surah":18,"ayah":1,"juz":null},'
+        '{"surah":2,"ayah":142,"juz":null}]';
+    when(() => storage.getString('reading_places')).thenAnswer((_) => places);
+    when(() => storage.setString('reading_places', any()))
+        .thenAnswer((call) async {
+      places = call.positionalArguments[1] as String;
+      return true;
+    });
+    await openHome(tester);
+    expect(find.text('Al-Kahf, Verse 1'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await settle(tester);
+    expect(find.text('Al-Baqara, Verse 142'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await settle(tester);
+    expect(find.text('Continue reading'), findsNothing);
+  });
+
+  group('player bar', () {
+    AudioCenter openPlayer(WidgetTester tester) =>
+        ProviderScope.containerOf(tester.element(find.byType(MainMenu)))
+            .read(audioCenterProvider)
+          ..setCurrentSurah(findSurahByNumber(2));
+
+    testWidgets('stays on every tab and opens what is playing', (tester) async {
+      await openHome(tester);
+      expect(find.byType(NowPlayingBar), findsNothing);
+
+      openPlayer(tester);
+      await settle(tester);
+      expect(find.byType(NowPlayingBar), findsOneWidget);
+
+      await tester.tap(find.byType(PillNavItem).at(1));
+      await settle(tester);
+      await tester.tap(find.text('Now Playing'));
+      await settle(tester);
+      expect(
+        tester.widget<QuranView>(find.byType(QuranView)).surah.number,
+        2,
+      );
+    });
+
+    testWidgets('closing it stops the audio', (tester) async {
+      final audio = GetIt.instance<AudioServices>() as MockAudioServices;
+      when(() => audio.stop(audioName: any(named: 'audioName')))
+          .thenAnswer((_) async {});
+      await openHome(tester);
+      final center = openPlayer(tester);
+      await settle(tester);
+
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      await settle(tester);
+      expect(find.byType(NowPlayingBar), findsNothing);
+      verify(() => audio.stop(audioName: 'Al-Baqara')).called(1);
+      // Otherwise playing it again would resume it without the bar.
+      expect(center.currentSurahNumber, isNull);
+    });
   });
 
   for (final (link, surah, ayah) in [
@@ -313,48 +401,9 @@ void main() {
     expect(reader.initialAyahNumber, 2);
   });
 
-  testWidgets('dashboard drops a bookmark deleted on the bookmarks page',
+  testWidgets('home does not show a bookmark as the place to continue',
       (tester) async {
     final storage = GetIt.instance<IStorageService>() as MockIStorageService;
-    var bookmarks = [
-      Bookmark(
-        surah: findSurahByNumber(2),
-        ayah: Ayah(numberInSurah: 5),
-        viewContext: BookmarkViewContext.surah,
-        timestamp: DateTime(2026),
-      ),
-    ];
-    when(() => storage.getBookmarks()).thenAnswer((_) => bookmarks);
-    when(() => storage.removeBookmark(2, 5)).thenAnswer((_) async {
-      bookmarks = [];
-    });
-    await openHome(tester);
-
-    await tester.ensureVisible(find.text('See All'));
-    await tester.tap(find.text('See All'));
-    await settle(tester);
-    await tester.tap(find.byIcon(Icons.delete_outline_rounded));
-    await settle(tester);
-    await tester.tap(find.text('Yes'));
-    await settle(tester);
-
-    await router.maybePop();
-    await settle(tester);
-    expect(router.current.name, MainMenuRoute.name);
-    expect(find.text('See All'), findsNothing);
-  });
-
-  testWidgets('dashboard shows a bookmark added in the reader', (tester) async {
-    final storage = GetIt.instance<IStorageService>() as MockIStorageService;
-    await openHome(tester);
-    expect(find.text('See All'), findsNothing);
-
-    unawaited(
-      tester.element(find.byType(MainMenu)).pushSurahReader(
-            findSurahByNumber(2),
-          ),
-    );
-    await settle(tester);
     when(() => storage.getBookmarks()).thenReturn([
       Bookmark(
         surah: findSurahByNumber(2),
@@ -363,10 +412,8 @@ void main() {
         timestamp: DateTime(2026),
       ),
     ]);
-
-    await router.maybePop();
-    await settle(tester);
-    expect(find.text('See All'), findsOneWidget);
+    await openHome(tester);
+    expect(find.text('Continue reading'), findsNothing);
   });
 
   testWidgets('dashboard shows reading progress made since it was left',
@@ -423,13 +470,16 @@ void main() {
     expect(router.current.name, JuzListRoute.name);
   });
 
-  testWidgets('dashboard shows the latest test after coming back from one',
+  testWidgets('Test tab shows the latest test after coming back from one',
       (tester) async {
     final storage = GetIt.instance<IStorageService>() as MockIStorageService;
     when(() => storage.getLastRead())
         .thenReturn((findSurahByNumber(2), Ayah(numberInSurah: 5)));
     await openHome(tester);
+    expect(find.text('Verse 5'), findsNothing);
 
+    await tester.tap(find.byType(PillNavItem).at(1));
+    await settle(tester);
     await tester.tap(find.text('Verse 5'));
     await settle(tester);
     final test = tester.widget<TestBySurah>(find.byType(TestBySurah));
@@ -598,6 +648,24 @@ void main() {
       await router.maybePop();
       await settle(tester);
       expect(router.current.name, MainMenuRoute.name);
+    });
+
+    testWidgets('the theme is chosen in settings', (tester) async {
+      final storage = GetIt.instance<IStorageService>() as MockIStorageService;
+      when(() => storage.setThemeMode(any())).thenAnswer((_) async => true);
+      await openHome(tester);
+      await tester.tap(find.byIcon(Icons.settings).first);
+      await settle(tester);
+
+      await tester.ensureVisible(find.text('Theme'));
+      await tester.tap(find.text('Theme'));
+      await settle(tester);
+      await tester.tap(find.text('Dark'));
+      await settle(tester);
+
+      expect(GetIt.instance<ThemeController>().mode, 'dark');
+      expect(find.text('Dark'), findsOneWidget);
+      verify(() => storage.setThemeMode('dark')).called(1);
     });
 
     testWidgets('Rate Us opens the store page without asking for stars',

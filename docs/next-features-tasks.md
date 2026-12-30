@@ -2,13 +2,13 @@
 
 What to build next, in order, with what each idea needs and what we leave out.
 
-**Status:** steps 1 and 2 in progress. The flash, Mushaf scroll, bismillah and "Continue reading" are done. What is left is unticked below. **Last checked against the code:** 2026-12-30
+**Status:** step 2 is done, apart from the Takbeer decision. Step 1 has a few small gaps, unticked below. Step 3 is next. **Last checked against the code:** 2026-12-30
 
 | Step | Verdict | Status |
 |------|---------|--------|
 | 1. Reader fixes: Mushaf scroll, bismillah, flash | Do as asked | In progress |
-| 2. Simpler home screen | Do | In progress |
-| 3. Grouped settings | Do | After 2 |
+| 2. Simpler home screen | Do | Done |
+| 3. Grouped settings | Do | Next |
 | 4. Download from the surah card | Do, with a small icon | After 3 |
 | 5. Share several verses, then part of a verse | Do, with limits | After 4 |
 | 6. Streak and badges | Do, but gentle and small | Last |
@@ -61,23 +61,25 @@ Reciters with one file for the whole surah aren't covered: we can't tell when th
 
 ## 2. Simpler home screen
 
-| Now | Problem | Change |
-|-----|---------|--------|
+| Before | Problem | Change |
+|--------|---------|--------|
 | Green Quran button, top left, on all three tabs | Tapping it does nothing | Remove |
 | Light/dark button on all three tabs | Rarely used, takes the best spot | Move to Settings. Put Bookmarks there |
-| "Challenge yourself" / "Continue your last test" | Repeats the Test tab | Move to the Test tab |
-| "Last Read" card | Showed the newest **bookmark**, not where you stopped reading | Done: "Continue reading" shows the real last position |
+| "Challenge yourself" / "Continue your last test" | Repeats the Test tab | "Continue your last test" moved to the Test tab. "Challenge yourself" is gone: it opened the same test as "Random Verses" there |
+| "Last Read" card | Showed the newest **bookmark**, not where you stopped reading | "Continue reading" shows the real last position |
 | "Now Playing" card | Large, and pushes the surah list down | Small player bar above the bottom menu |
 | Progress card | Shows the percentage twice | Show it once. The streak goes here later |
 
 Result: search, progress, continue reading, then the surah and juz list.
 
 - [x] Save the last verse open in the surah and juz readers, and use it for "Continue reading". Saved when you leave the reader or the app, in all three layouts. Checked by `test/features/quran/reading_place_test.dart`
-- [ ] Until a place is saved, the card shows the newest bookmark. Remove that once home has its own Bookmarks button
-- [ ] The other changes in the table
-- [ ] **Keep:** search, progress, Surah/Juz switch
+- [x] The other changes in the table. Checked by `test/routes/reader_navigation_test.dart`
+- [x] The player bar shows on all three tabs and has a close button, so a paused surah doesn't cover the list for good.
+- [x] A place counts only after 10 seconds in the reader, so opening the wrong surah doesn't replace it
+- [x] "Continue reading" can be closed. That brings back the place before it, from the last 5. Going back to an earlier verse of the same surah keeps the later place too
+- [x] Bookmarks can be opened without having one. It used to need a bookmark first
 - [ ] The Takbeer card is switched off in code and nothing else in the app opens that screen. Decide: show it only around Eid, or delete it
-- [ ] Update [guided-tour-tasks.md](guided-tour-tasks.md), which describes the current home screen
+- [x] [guided-tour-tasks.md](guided-tour-tasks.md) still fits: its five targets are all on the new home screen
 
 ---
 
@@ -94,7 +96,7 @@ Today there are 12 rows in one list, in mixed order. The reader's text settings 
 | Help | Report a bug, Join the community, Rate us, website and version as small text at the bottom |
 
 - [ ] Group titles, with the rows of a group in one card
-- [ ] Theme row: system, light, dark
+- [x] Theme row: system, light, dark
 - [ ] "Text and layout" opens the same sheet the reader uses
 - [ ] Translate the text that is still English only: "Translation" here, and the whole Adhkar settings sheet
 - [ ] **Bug: Adhkar Reminders does nothing.** The switch and time aren't saved, and no reminder is scheduled. Make it work, or remove it

@@ -14,6 +14,15 @@ class ReadingPlace {
   /// Set when it was open in the juz reader.
   final int? juzNumber;
 
+  /// Whether this is [other], or further on in the same reader.
+  bool continues(ReadingPlace other) {
+    if (juzNumber != other.juzNumber) return false;
+    if (surahNumber != other.surahNumber) {
+      return juzNumber != null && surahNumber > other.surahNumber;
+    }
+    return ayahNumber >= other.ayahNumber;
+  }
+
   ReadingPlace.fromBookmark(Bookmark bookmark)
       : surahNumber = bookmark.surah.number,
         ayahNumber = bookmark.ayah.numberInSurah,

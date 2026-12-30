@@ -80,7 +80,12 @@ void main() {
     }
   }
 
-  Future<void> open(WidgetTester tester, Widget reader) async {
+  /// Opens [reader] and stays long enough for it to count as reading.
+  Future<void> open(
+    WidgetTester tester,
+    Widget reader, {
+    Duration stay = ReadingPlaceRepository.shortestVisit,
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         key: UniqueKey(),
@@ -96,6 +101,7 @@ void main() {
         .state<NavigatorState>(find.byType(Navigator))
         .push(MaterialPageRoute<void>(builder: (_) => reader));
     await settle(tester);
+    await tester.pump(stay);
   }
 
   /// Goes back, and returns the place as soon as home would read it.
@@ -180,6 +186,17 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
   });
 
+  testWidgets('a quick look at another surah or juz keeps the old place',
+      (tester) async {
+    const place = ReadingPlace(surahNumber: 2, ayahNumber: 142);
+    await ReadingPlaceRepository(storage).save(place);
+
+    for (final reader in [surah(17), juz(17)]) {
+      await open(tester, reader, stay: const Duration(seconds: 3));
+      expect(await leave(tester), (2, 142, null));
+    }
+  });
+
   testWidgets('leaving before the verses load keeps the old place',
       (tester) async {
     const place = ReadingPlace(surahNumber: 2, ayahNumber: 142);
@@ -193,6 +210,63 @@ void main() {
       await open(tester, reader);
       expect(await leave(tester), (2, 142, null));
     }
+  });
+
+  group('removing a place', () {
+    late ReadingPlaceRepository places;
+    setUp(() => places = ReadingPlaceRepository(storage));
+
+    Future<void> read(int surah, int ayah, {int? juz}) => places.save(
+          ReadingPlace(surahNumber: surah, ayahNumber: ayah, juzNumber: juz),
+        );
+    (int, int, int?)? newest() {
+      final place = places.get();
+      return place == null
+          ? null
+          : (place.surahNumber, place.ayahNumber, place.juzNumber);
+    }
+
+    test('brings back the one before, then hides the card', () async {
+      await read(2, 142);
+      await read(18, 1);
+      await places.removeNewest();
+      expect(newest(), (2, 142, null));
+      await places.removeNewest();
+      expect(newest(), isNull);
+      await places.removeNewest();
+      expect(newest(), isNull);
+    });
+
+    test('does not go back through verses already read past', () async {
+      await read(18, 10);
+      await read(2, 142);
+      await read(2, 150);
+      await places.removeNewest();
+      expect(newest(), (18, 10, null));
+    });
+
+    test('opening the same surah from the start keeps the later place',
+        () async {
+      await read(2, 142);
+      await read(2, 1);
+      expect(newest(), (2, 1, null));
+      await places.removeNewest();
+      expect(newest(), (2, 142, null));
+    });
+
+    test('a juz continues from one surah to the next', () async {
+      await read(78, 30, juz: 30);
+      await read(79, 2, juz: 30);
+      await places.removeNewest();
+      expect(newest(), isNull);
+    });
+
+    test('a surah and the juz it is in are separate places', () async {
+      await read(78, 5);
+      await read(78, 9, juz: 30);
+      await places.removeNewest();
+      expect(newest(), (78, 5, null));
+    });
   });
 
   test('a bookmark becomes a place in the reader it was saved in', () {

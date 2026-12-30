@@ -52,35 +52,13 @@ class QuranProgressCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Text(
-                        'Quran Progress',
-                        style: GoogleFonts.cairo(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color:
-                              isDark ? Colors.white : const Color(0xFF111827),
-                        ),
-                      ),
-                      const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF78B7C6).withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          formatPercentage(percentage),
-                          style: GoogleFonts.inter(
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                            color: const Color(0xFF78B7C6),
-                          ),
-                        ),
-                      ),
-                    ],
+                  Text(
+                    'Quran Progress',
+                    style: GoogleFonts.cairo(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : const Color(0xFF111827),
+                    ),
                   ),
                   Text(
                     '${formatNumber(totalRead)} of ${formatNumber(ReadingProgressRepository.totalVerses)} verses read',
@@ -134,7 +112,11 @@ class _ProgressCircle extends StatelessWidget {
           ),
           Center(
             child: Text(
-              formatPercentage(percentage, decimalPlaces: 0),
+              formatPercentage(
+                percentage,
+                // Otherwise the first 31 verses would show as 0%.
+                decimalPlaces: percentage < 0.01 ? 1 : 0,
+              ),
               style: GoogleFonts.inter(
                 fontSize: 9,
                 fontWeight: FontWeight.bold,

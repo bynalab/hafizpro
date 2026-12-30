@@ -330,6 +330,10 @@ class AudioCenter extends ChangeNotifier {
 
   AudioPlayer get audioPlayer => _audioServices.audioPlayer;
 
+  /// Whether a surah or juz is playing or paused.
+  bool get hasOpenPlayer =>
+      currentJuzNumber != null || currentSurahNumber != null;
+
   int get readingPlaylistIndexOffset => _readingPlaylistIndexOffset;
 
   /// Whether the player is on the bismillah track added before verse 1.
@@ -805,13 +809,12 @@ class AudioCenter extends ChangeNotifier {
 
   Future<void> stop() async {
     if (isLoading) return;
-    isPlaying = false;
+    final name = currentSurahName;
     _indexSub?.cancel();
     _indexSub = null;
-    juzPositionNotifier.value = null;
     _uiState = AudioPlayerUiState.hidden;
-    notifyListeners();
-    await _audioServices.stop(audioName: currentSurahName);
+    _resetPlaybackSession();
+    await _audioServices.stop(audioName: name);
   }
 
   @override

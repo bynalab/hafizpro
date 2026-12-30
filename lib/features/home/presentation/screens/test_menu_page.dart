@@ -1,12 +1,13 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:hafiz_test/routes/app_router.dart';
-import 'package:hafiz_test/core/constants/app_colors.dart';
+import 'package:hafiz_test/core/di/locator.dart';
+import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
+import 'package:hafiz_test/features/home/presentation/widgets/continue_last_test_card.dart';
 import 'package:hafiz_test/features/home/presentation/widgets/test_option_container.dart';
 import 'package:hafiz_test/shared/widgets/circle_icon_button.dart';
 
@@ -14,80 +15,47 @@ class TestMenuPage extends StatelessWidget {
   const TestMenuPage({
     super.key,
     required this.onOpenSettings,
-    required this.onToggleTheme,
+    required this.bottomSpace,
   });
 
   final VoidCallback onOpenSettings;
-  final VoidCallback onToggleTheme;
+
+  /// Room for what floats over the bottom of the page.
+  final double bottomSpace;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final iconBg = isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF2F2F2);
     final titleColor =
         isDark ? const Color(0xFFF3F4F6) : const Color(0xFF111827);
     final subtitleColor = const Color(0xFF9CA3AF);
-    final bottomInset = MediaQuery.of(context).padding.bottom;
-    const pillOuterBottomPadding = 18.0;
-    const pillHeight = 44.0;
-    const pillVerticalPadding = 8.0;
-    const bottomNavReserved =
-        pillOuterBottomPadding + pillHeight + (pillVerticalPadding * 2);
+    final lastTest = getIt<IStorageService>().getLastRead();
 
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        18,
-        0,
-        18,
-        bottomNavReserved + bottomInset + 12,
-      ),
+      padding: EdgeInsets.fromLTRB(18, 10, 18, bottomSpace),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 10),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CircleIconButton(
-                background: AppColors.green500,
-                icon: SvgPicture.asset(
-                  'assets/img/quran-01.svg',
-                  width: 20,
-                  height: 20,
-                  colorFilter:
-                      const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+              Expanded(
+                child: Text(
+                  context.l10n.testMenuTitle,
+                  style: GoogleFonts.cairo(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                    color: titleColor,
+                  ),
                 ),
-                onTap: () {},
-              ),
-              const Spacer(),
-              CircleIconButton(
-                background: iconBg,
-                icon: Icon(
-                  Theme.of(context).brightness == Brightness.dark
-                      ? Icons.light_mode
-                      : Icons.dark_mode,
-                  color: titleColor,
-                ),
-                onTap: onToggleTheme,
               ),
               const SizedBox(width: 10),
               CircleIconButton(
-                background: iconBg,
-                icon: const Icon(
-                  Icons.settings,
-                  color: null,
-                ),
+                icon: Icons.settings,
+                tooltip: context.l10n.settings,
                 onTap: onOpenSettings,
               ),
             ],
-          ),
-          const SizedBox(height: 16),
-          Text(
-            context.l10n.testMenuTitle,
-            style: GoogleFonts.cairo(
-              fontSize: 24,
-              fontWeight: FontWeight.w700,
-              color: titleColor,
-            ),
           ),
           const SizedBox(height: 6),
           Text(
@@ -99,6 +67,10 @@ class TestMenuPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
+          if (lastTest != null) ...[
+            ContinueLastTestCard(lastRead: lastTest),
+            const SizedBox(height: 14),
+          ],
           TestOptionContainer(
             background:
                 isDark ? const Color(0xFF4A2A34) : const Color(0xFFFADDE5),

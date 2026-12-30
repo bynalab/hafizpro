@@ -1,21 +1,21 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/shared/widgets/circle_icon_button.dart';
 import 'package:hafiz_test/routes/app_router.dart';
-import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:hafiz_test/features/adhkar/data/adhkar_service.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
 class AdhkarHomePage extends StatelessWidget {
   final VoidCallback onOpenSettings;
-  final VoidCallback onToggleTheme;
+
+  /// Room for what floats over the bottom of the page.
+  final double bottomSpace;
 
   const AdhkarHomePage({
     super.key,
     required this.onOpenSettings,
-    required this.onToggleTheme,
+    required this.bottomSpace,
   });
 
   @override
@@ -24,9 +24,6 @@ class AdhkarHomePage extends StatelessWidget {
     final textColor = isDark ? Colors.white : const Color(0xFF111827);
     final subtitleColor =
         isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
-    final iconBg = isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF2F2F2);
-    final titleColor =
-        isDark ? const Color(0xFFF3F4F6) : const Color(0xFF111827);
 
     return Scaffold(
       backgroundColor: Colors.transparent, // Handled by parent
@@ -38,48 +35,25 @@ class AdhkarHomePage extends StatelessWidget {
             children: [
               const SizedBox(height: 10),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CircleIconButton(
-                    background: AppColors.green500,
-                    icon: SvgPicture.asset(
-                      'assets/img/quran-01.svg',
-                      width: 20,
-                      height: 20,
-                      colorFilter:
-                          const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                  Expanded(
+                    child: Text(
+                      context.l10n.adhkarHomeTitle,
+                      style: GoogleFonts.outfit(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w700,
+                        color: textColor,
+                      ),
                     ),
-                    onTap: () {},
-                  ),
-                  const Spacer(),
-                  CircleIconButton(
-                    background: iconBg,
-                    icon: Icon(
-                      Theme.of(context).brightness == Brightness.dark
-                          ? Icons.light_mode
-                          : Icons.dark_mode,
-                      color: titleColor,
-                    ),
-                    onTap: onToggleTheme,
                   ),
                   const SizedBox(width: 10),
                   CircleIconButton(
-                    background: iconBg,
-                    icon: const Icon(
-                      Icons.settings,
-                      color: null,
-                    ),
+                    icon: Icons.settings,
+                    tooltip: context.l10n.settings,
                     onTap: onOpenSettings,
                   ),
                 ],
-              ),
-              const SizedBox(height: 16),
-              Text(
-                context.l10n.adhkarHomeTitle,
-                style: GoogleFonts.outfit(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w700,
-                  color: textColor,
-                ),
               ),
               const SizedBox(height: 8),
               Text(
@@ -95,6 +69,7 @@ class AdhkarHomePage extends StatelessWidget {
               // Grid
               Expanded(
                 child: GridView.count(
+                  padding: EdgeInsets.only(bottom: bottomSpace),
                   crossAxisCount: 2,
                   mainAxisSpacing: 16,
                   crossAxisSpacing: 16,

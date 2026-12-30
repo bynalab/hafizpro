@@ -4,14 +4,15 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hafiz_test/util/platform_config.dart';
 import 'package:hafiz_test/features/adhkar/presentation/screens/adhkar_home_page.dart';
 import 'package:hafiz_test/features/adhkar/presentation/widgets/adhkar_settings_sheet.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/rating_service.dart';
+import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/core/constants/app_colors.dart';
-import 'package:hafiz_test/theme/theme_controller.dart';
 import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
@@ -20,17 +21,19 @@ import 'package:hafiz_test/util/app_messenger.dart';
 import 'package:hafiz_test/features/home/presentation/screens/quran_dashboard_page.dart';
 import 'package:hafiz_test/features/home/presentation/screens/test_menu_page.dart';
 import 'package:hafiz_test/features/home/presentation/widgets/bottom_pill_nav.dart';
+import 'package:hafiz_test/features/home/presentation/widgets/now_playing_bar.dart';
 
-class MainMenuShell extends StatefulWidget {
+class MainMenuShell extends ConsumerStatefulWidget {
   const MainMenuShell({super.key});
 
   @override
-  State<StatefulWidget> createState() => _MainMenuShellState();
+  ConsumerState<MainMenuShell> createState() => _MainMenuShellState();
 }
 
-class _MainMenuShellState extends State<MainMenuShell>
+class _MainMenuShellState extends ConsumerState<MainMenuShell>
     with AutoRouteAwareStateMixin<MainMenuShell> {
-  final _themeController = getIt<ThemeController>();
+  static const _bottomMargin = 18.0;
+  static const _barGap = 8.0;
 
   int _tabIndex = 0;
   int _quranSegment = 0; // 0=Surah, 1=Juz
@@ -60,9 +63,14 @@ class _MainMenuShellState extends State<MainMenuShell>
     });
   }
 
-  /// Back on home is a good moment to ask: nothing is being read or tested.
   @override
-  void didPopNext() => unawaited(RatingService.requestReviewIfDue());
+  void didPopNext() {
+    // The screen just closed may have changed the reading place, the progress
+    // or the last test.
+    setState(() {});
+    // A good moment to ask: nothing is being read or tested.
+    unawaited(RatingService.requestReviewIfDue());
+  }
 
   void _checkAndShowOfflineAudioPrompt() {
     if (kIsWeb) return;
@@ -83,6 +91,13 @@ class _MainMenuShellState extends State<MainMenuShell>
 
   @override
   Widget build(BuildContext context) {
+    final audioCenter = ref.watch(audioCenterProvider);
+    final hasPlayer = audioCenter.hasOpenPlayer;
+    final bottomSpace = _bottomMargin +
+        BottomPillNav.height +
+        (hasPlayer ? NowPlayingBar.height + _barGap : 0) +
+        12;
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
@@ -141,29 +156,41 @@ class _MainMenuShellState extends State<MainMenuShell>
                     searchController: _searchController,
                     query: _query,
                     onOpenSettings: _openSettings,
-                    onToggleTheme: _toggleTheme,
+                    bottomSpace: bottomSpace,
                   ),
                   TestMenuPage(
                     onOpenSettings: _openSettings,
-                    onToggleTheme: _toggleTheme,
+                    bottomSpace: bottomSpace,
                   ),
                   if (PlatformConfig.showOnAllPlatforms)
                     AdhkarHomePage(
                       onOpenSettings: () {
                         const AdhkarSettingsSheet().openBottomSheet(context);
                       },
-                      onToggleTheme: _toggleTheme,
+                      bottomSpace: bottomSpace,
                     ),
                 ],
               ),
               Align(
                 alignment: Alignment.bottomCenter,
                 child: Padding(
-                  padding: const EdgeInsets.only(bottom: 18),
-                  child: BottomPillNav(
-                    index: _tabIndex,
-                    showAdhkar: PlatformConfig.showOnAllPlatforms,
-                    onChanged: (i) => setState(() => _tabIndex = i),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, _bottomMargin),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 400),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (hasPlayer) ...[
+                          NowPlayingBar(audioCenter: audioCenter),
+                          const SizedBox(height: _barGap),
+                        ],
+                        BottomPillNav(
+                          index: _tabIndex,
+                          showAdhkar: PlatformConfig.showOnAllPlatforms,
+                          onChanged: (i) => setState(() => _tabIndex = i),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -174,18 +201,8 @@ class _MainMenuShellState extends State<MainMenuShell>
     );
   }
 
-  Future<void> _openSettings() async {
+  void _openSettings() {
     AnalyticsService.trackButtonClick('Settings', screen: 'Main Menu');
-    await context.pushRoute(const SettingsRoute());
-    if (!mounted) return;
-    setState(() {});
-  }
-
-  Future<void> _toggleTheme() async {
-    final current = ThemeMode.values.byName(_themeController.mode);
-    final next = current == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
-    await _themeController.setMode(next.name);
-    if (!mounted) return;
-    setState(() {});
+    context.pushRoute(const SettingsRoute());
   }
 }

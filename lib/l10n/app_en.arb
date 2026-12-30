@@ -519,18 +519,6 @@
   "@searchByJuzHint": {
     "description": "Search hint when filtering by juz."
   },
-  "dashboardChallengeTitle": "Challenge yourself",
-  "@dashboardChallengeTitle": {
-    "description": "Dashboard card title for the test challenge."
-  },
-  "dashboardChallengeDescription": "Listen to an ayah of\nthe Quran and guess\nthe next one.",
-  "@dashboardChallengeDescription": {
-    "description": "Dashboard card description for the test challenge."
-  },
-  "dashboardListenReadHeader": "Listen/Read",
-  "@dashboardListenReadHeader": {
-    "description": "Dashboard section header for listen and read."
-  },
   "dashboardContinueLastTestTitle": "Continue your last test",
   "@dashboardContinueLastTestTitle": {
     "description": "Dashboard action to resume the previous test."
@@ -670,10 +658,6 @@
   "noBookmarksMessage": "No bookmarks found. Start bookmarking verses to see them here!",
   "@noBookmarksMessage": {
     "description": "Empty state when the user has no bookmarks."
-  },
-  "seeAllBookmarks": "See All",
-  "@seeAllBookmarks": {
-    "description": "Link to open the full bookmarks list."
   },
   "deleteBookmarkTitle": "Delete Bookmark",
   "@deleteBookmarkTitle": {
