@@ -1383,5 +1383,9 @@
   "nextVerse": "Next verse",
   "@nextVerse": {
     "description": "Tooltip of the button that moves to the verse after."
+  },
+  "verseShareTooLong": "That’s too long for one image. Select less text",
+  "@verseShareTooLong": {
+    "description": "Message when the selected text doesn't fit in one image."
   }
 }

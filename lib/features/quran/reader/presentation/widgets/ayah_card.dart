@@ -1,12 +1,19 @@
+import 'dart:ui' show BoxWidthStyle;
+
 import 'package:flutter/material.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/verse_excerpt.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/verse_text_menu.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
+import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:hafiz_test/util/quran_arabic_display.dart';
 
 class AyahCard extends StatelessWidget {
+  /// The surah of [ayah].
+  final Surah surah;
   final Ayah ayah;
   final int index;
   final ValueNotifier<int?> playingIndexNotifier;
@@ -48,6 +55,7 @@ class AyahCard extends StatelessWidget {
 
   const AyahCard({
     super.key,
+    required this.surah,
     required this.ayah,
     required this.index,
     required this.playingIndexNotifier,
@@ -103,6 +111,8 @@ class AyahCard extends StatelessWidget {
             ? Colors.white.withValues(alpha: 0.75)
             : const Color(0xFF111827);
 
+        final arabic = QuranArabicDisplay.forCard(ayah.text);
+        final translation = ayah.translation?.trim() ?? '';
         final bodyFont = (14 * secondaryTextScale).clamp(10.0, 14.0).toDouble();
 
         final inner = Container(
@@ -268,10 +278,21 @@ class AyahCard extends StatelessWidget {
               Align(
                 alignment: Alignment.centerRight,
                 child: SelectableText(
-                  '${QuranArabicDisplay.forCard(ayah.text)} ${QuranArabicDisplay.ayahNumberOrnament(ayah.numberInSurah)}',
+                  '$arabic ${QuranArabicDisplay.ayahNumberOrnament(ayah.numberInSurah)}',
                   textAlign: TextAlign.right,
                   textDirection: TextDirection.rtl,
                   style: _getArabicStyle(),
+// Otherwise Flutter highlights Arabic up to the end of the line, even
+// when the selection stops before it.
+                  selectionWidthStyle: BoxWidthStyle.tight,
+                  contextMenuBuilder: (_, text) => VerseTextMenu(
+                    text: text,
+                    excerptOf: (selection) => VerseExcerpt.ofArabic(
+                      surah: surah,
+                      verses: [(ayah: ayah, arabic: arabic, start: 0)],
+                      selection: selection,
+                    ),
+                  ),
                 ),
               ),
               if (prefs.showTransliteration &&
@@ -290,16 +311,24 @@ class AyahCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
               ],
-              if (prefs.showTranslation &&
-                  (ayah.translation ?? '').trim().isNotEmpty) ...[
+              if (prefs.showTranslation && translation.isNotEmpty) ...[
                 Align(
                   alignment: Alignment.centerLeft,
                   child: SelectableText(
-                    ayah.translation!.trim(),
+                    translation,
                     textAlign: TextAlign.left,
                     style: GoogleFonts.inter(
                       fontSize: bodyFont,
                       color: textColor,
+                    ),
+                    contextMenuBuilder: (_, text) => VerseTextMenu(
+                      text: text,
+                      excerptOf: (selection) => VerseExcerpt.ofTranslation(
+                        surah: surah,
+                        ayah: ayah,
+                        translation: translation,
+                        selection: selection,
+                      ),
                     ),
                   ),
                 ),

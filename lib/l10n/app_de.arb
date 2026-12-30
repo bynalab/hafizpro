@@ -457,5 +457,6 @@
   "verseShareFrom": "Von",
   "verseShareTo": "Bis",
   "previousVerse": "Vorheriger Vers",
-  "nextVerse": "Nächster Vers"
+  "nextVerse": "Nächster Vers",
+  "verseShareTooLong": "Das ist zu lang für ein Bild. Weniger Text auswählen"
 }

@@ -256,6 +256,7 @@ class _AyahFocusPage extends ConsumerWidget {
               'focus_ayah_${surah.number}_${ayah.numberInSurah}_${prefs.arabicFontSize}_${prefs.arabicFontFamily}',
             ),
             index: pi,
+            surah: surah,
             ayah: displayAyah,
             playingIndexNotifier: playingIndexNotifier,
             isPlayingNotifier: isPlayingNotifier,

@@ -112,7 +112,9 @@ Run in **List, Focus and Mushaf**, for a surah and for a juz.
 - [ ] **8.5 Too many verses:** plus turns off, and a message says why. At the first or last verse of a surah it turns off without a message
 - [ ] **8.6 Close the phone's share menu:** the sheet is still there, no error. After sharing, it closes
 - [ ] **8.7 Select and copy text:** works in List, Focus and Mushaf
-- [ ] **8.8 Web:** says sharing images isn't available in the browser
+- [ ] **8.8 ★ Share part of a verse:** hold a word, drag to select more, then "Share as image". The image has only those words, in full, with "…" where the verse has more, and the reference. Works on the Arabic and on the translation, in List and Focus
+- [ ] **8.9 Part of a verse in Mushaf:** same, also across two verses. Both are numbered and the reference covers them. Select all in a long surah says it's too long for one image
+- [ ] **8.10 Web:** says sharing images isn't available in the browser
 
 ## 9. Tests
 

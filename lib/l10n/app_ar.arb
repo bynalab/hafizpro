@@ -457,5 +457,6 @@
   "verseShareFrom": "من",
   "verseShareTo": "إلى",
   "previousVerse": "الآية السابقة",
-  "nextVerse": "الآية التالية"
+  "nextVerse": "الآية التالية",
+  "verseShareTooLong": "النص أطول من أن تتسع له صورة واحدة. حدّد نصًا أقصر"
 }

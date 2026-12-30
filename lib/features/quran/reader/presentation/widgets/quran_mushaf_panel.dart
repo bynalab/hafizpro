@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show BoxWidthStyle;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -9,11 +10,13 @@ import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/mushaf_surah_layout.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/mushaf_verses_on_screen.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/reading_progress_controller.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/verse_excerpt.dart';
 import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:hafiz_test/util/bismillah.dart';
 import 'package:hafiz_test/util/quran_arabic_display.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/bismillah_line.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_adjacent_reader_nav_bar.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/verse_text_menu.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
@@ -189,8 +192,10 @@ TextStyle _mushafArabicTextStyle(ReadingPreferences prefs, Color color) {
 
 const _verseGap = '  ';
 
-String _verseText(MushafVerseLine line) =>
-    '${QuranArabicDisplay.forCard(line.displayArabic)} ';
+String _verseArabic(MushafVerseLine line) =>
+    QuranArabicDisplay.forCard(line.displayArabic);
+
+String _verseText(MushafVerseLine line) => '${_verseArabic(line)} ';
 
 String _verseNumber(MushafVerseLine line) =>
     QuranArabicDisplay.ayahNumberOrnament(line.ayah.numberInSurah);
@@ -378,7 +383,7 @@ void _scrollPageTo(BuildContext context, RenderObject target, {Rect? rect}) {
   );
 }
 
-/// Continuous Arabic text for a run of verses. Highlights the current verse and
+/// Continuous Arabic text for a run of verses of one surah. Highlights the current verse and
 /// scrolls the page to it.
 class _MushafAyahBlock extends StatefulWidget {
   const _MushafAyahBlock({
@@ -469,6 +474,22 @@ class _MushafAyahBlockState extends State<_MushafAyahBlock> {
     ];
   }
 
+  VerseExcerpt? _excerptOf(TextSelection selection) {
+    final positions = _verseSelections(widget.verses);
+    return VerseExcerpt.ofArabic(
+      surah: widget.verses.first.surah,
+      verses: [
+        for (final (i, verse) in widget.verses.indexed)
+          (
+            ayah: verse.ayah,
+            arabic: _verseArabic(verse),
+            start: positions[i].start,
+          ),
+      ],
+      selection: selection,
+    );
+  }
+
   Rect? _verseRect(RenderEditable text, TextSelection verse) {
     final boxes = text.getBoxesForSelection(verse);
     if (boxes.isEmpty) return null;
@@ -505,6 +526,9 @@ class _MushafAyahBlockState extends State<_MushafAyahBlock> {
             ),
           ),
           textAlign: TextAlign.justify,
+// Otherwise Flutter highlights Arabic up to the end of the line, even
+// when the selection stops before it.
+          selectionWidthStyle: BoxWidthStyle.tight,
           textDirection: TextDirection.rtl,
           strutStyle: StrutStyle(
             fontSize: prefs.arabicFontSize,
@@ -513,6 +537,8 @@ class _MushafAyahBlockState extends State<_MushafAyahBlock> {
             leadingDistribution: TextLeadingDistribution.even,
             forceStrutHeight: true,
           ),
+          contextMenuBuilder: (_, text) =>
+              VerseTextMenu(text: text, excerptOf: _excerptOf),
         ),
       ),
     );

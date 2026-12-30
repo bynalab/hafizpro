@@ -457,5 +457,6 @@
   "verseShareFrom": "Başlangıç",
   "verseShareTo": "Bitiş",
   "previousVerse": "Önceki ayet",
-  "nextVerse": "Sonraki ayet"
+  "nextVerse": "Sonraki ayet",
+  "verseShareTooLong": "Bu, bir resim için çok uzun. Daha az metin seçin"
 }
