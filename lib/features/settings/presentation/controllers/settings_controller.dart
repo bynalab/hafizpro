@@ -102,6 +102,15 @@ class SettingsController extends ChangeNotifier {
     await _settings.setReciterId(identifier);
   }
 
+  Future<void> setThemeMode(ThemeMode mode) async {
+    final oldValue = themeMode;
+    themeMode = mode;
+    notifyListeners();
+
+    AnalyticsService.trackSettingsChanged('theme', oldValue.name, mode.name);
+    await _theme.setMode(mode.name);
+  }
+
   Future<void> setTranslationId(String id) async {
     final oldValue = translationId;
     translationId = id;

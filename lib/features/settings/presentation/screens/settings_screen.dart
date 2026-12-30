@@ -16,6 +16,7 @@ import 'package:hafiz_test/features/settings/presentation/widgets/progress_track
 import 'package:hafiz_test/features/settings/presentation/widgets/reciter_picker_sheet.dart';
 import 'package:hafiz_test/features/settings/presentation/widgets/leading_circle.dart';
 import 'package:hafiz_test/features/settings/presentation/widgets/settings_tile.dart';
+import 'package:hafiz_test/features/settings/presentation/widgets/theme_picker_sheet.dart';
 import 'package:hafiz_test/features/settings/presentation/widgets/translation_picker_sheet.dart';
 import 'package:hafiz_test/model/translation.model.dart';
 import 'package:hafiz_test/services/quran_db.dart';
@@ -172,6 +173,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     return context.l10n.notificationSubtitleDisabled;
   }
+
+  String _themeModeLabel(ThemeMode mode) => switch (mode) {
+        ThemeMode.system => context.l10n.themeSystem,
+        ThemeMode.light => context.l10n.themeLight,
+        ThemeMode.dark => context.l10n.themeDark,
+      };
 
   String _progressTrackingModeLabel(String mode) {
     final l = context.l10n;
@@ -393,6 +400,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               const SizedBox(height: 10),
             ],
+            SettingsTile(
+              leading: const LeadingCircle(Icons.brightness_6_rounded),
+              title: context.l10n.theme,
+              subtitle: _themeModeLabel(controller.themeMode),
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: isDark ? Colors.white : const Color(0xFF111827),
+              ),
+              onTap: () async {
+                final selected = await ThemePickerSheet(
+                  selected: controller.themeMode,
+                ).openBottomSheet(context);
+                if (selected != null) await controller.setThemeMode(selected);
+              },
+            ),
+            const SizedBox(height: 10),
             SettingsTile(
               leading: const LeadingCircle(Icons.language_rounded),
               title: context.l10n.language,

@@ -25,16 +25,19 @@ Manual tests for the whole app as it works today. **Written from the code:** 202
 - [ ] **2.1 ★ Tabs:** Quran, Test and Adhkar each open, and the Quran tab keeps its scroll position
 - [ ] **2.2 ★ Surah/Juz switch:** the list changes, and the switch stays visible while scrolling
 - [ ] **2.3 ★ Open a surah and a juz:** the right one opens
-- [ ] **2.4 Play from a card:** audio starts, the button shows pause, and "Now Playing" appears
-- [ ] **2.5 Now Playing:** previous, pause and next work. Tapping the card opens the right surah or juz
+- [ ] **2.4 Play from a card:** audio starts, the button shows pause, and the player bar appears above the bottom menu
+- [ ] **2.5 ★ Player bar:** stays on all three tabs, and previous, pause and next work. Tapping it opens the right surah or juz. Close stops the audio and hides it, and playing the same surah again brings it back. Also with a reciter who has whole-surah audio
 - [ ] **2.6 Progress card:** numbers match Reading Insights. Tapping opens it. Hidden when tracking is off
-- [ ] **2.7 Test card:** "Challenge yourself" before any test. After finishing a test verse, "Continue your last test" opens that verse
-- [ ] **2.8 ★ Continue reading:** in List, Focus and Mushaf, scroll or swipe to another verse and go back → the card shows that verse, and opens it there. The same for a juz
+- [ ] **2.7 Last test, on the Test tab:** hidden before any test. After finishing a test verse, "Continue your last test" opens that verse
+- [ ] **2.8 ★ Continue reading:** in List, Focus and Mushaf, stay at least 10 seconds, scroll or swipe to another verse and go back → the card shows that verse, and opens it there. The same for a juz
 - [ ] **2.9 Coming back:** read or bookmark something, go back → cards are up to date
-- [ ] **2.10 Light/dark button:** changes at once and is kept after a restart
+- [ ] **2.10 Theme, in Settings:** System, Light and Dark change the app at once, and the choice is kept after a restart
 - [ ] **2.11 Back button (Android):** first press shows "Press back again to exit", the second within 2 seconds closes the app
-- [ ] **2.12 Continue reading after closing the app:** move to another verse, close the app from the reader, open it again → the card shows that verse
-- [ ] **2.13 Continue reading, first time:** shows the newest bookmark until something has been read. Hidden without bookmarks
+- [ ] **2.12 Continue reading after closing the app:** read for at least 10 seconds, move to another verse, close the app from the reader, open it again → the card shows that verse
+- [ ] **2.13 Continue reading, first time:** hidden until something has been read, also with bookmarks
+- [ ] **2.14 Bookmarks button:** opens the bookmarks, also when there are none
+- [ ] **2.15 ★ Wrong surah:** with a place saved, open another surah and go back within 10 seconds → the card still shows the old place
+- [ ] **2.16 ★ Close Continue reading:** read in another surah for longer, go back, tap the X → the place before it returns. With none left, the card disappears
 
 ## 3. Search
 
@@ -75,7 +78,7 @@ Run in **List, Focus and Mushaf**, for a surah and for a juz.
 - [ ] **5.10 Play a juz:** continues from one surah to the next, with the bismillah played and highlighted in between (not before 1 and 9)
 - [ ] **5.11 ★ Screen off:** audio continues, and the lock screen controls work
 - [ ] **5.12 Interruptions:** a phone call, another audio app, unplugged headphones → no overlapping sound, no crash
-- [ ] **5.13 Leave the reader:** audio continues, and home shows Now Playing
+- [ ] **5.13 Leave the reader:** audio continues, and home shows the player bar
 - [ ] **5.14 Change reciter while playing:** the new voice is used
 - [ ] **5.15 Reciter with whole-surah audio:** the surah plays, and "Repeat verses" isn't offered. In a juz, each surah plays once, then the next one starts
 - [ ] **5.16 ★ Offline, not downloaded:** a clear message, no endless loading
@@ -96,7 +99,7 @@ Run in **List, Focus and Mushaf**, for a surah and for a juz.
 ## 7. Bookmarks
 
 - [ ] **7.1 ★ Add and remove:** in the surah and juz readers, and still there after a restart
-- [ ] **7.2 ★ Open:** from "See All" → right verse, in the surah or juz it was saved from
+- [ ] **7.2 ★ Open:** from the Bookmarks button on home → right verse, in the surah or juz it was saved from
 - [ ] **7.3 Delete:** asks first. No keeps it, Yes removes it
 - [ ] **7.4 Empty:** shows a helpful message
 

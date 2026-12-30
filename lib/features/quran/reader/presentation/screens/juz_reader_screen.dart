@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,6 +57,9 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
   late final QuranRepository _quran;
   late final ReadingPlaceRepository _places;
   late final AppLifecycleListener _lifecycle;
+
+  /// Running while the reader hasn't been open long enough to count as reading.
+  final _shortVisit = Timer(ReadingPlaceRepository.shortestVisit, () {});
   late final SettingsRepository _settings;
 
   JuzReaderViewModel get viewModel => _viewModel;
@@ -203,7 +208,7 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
   /// Remembers the verse on screen for "Continue reading". Called when leaving
   /// the reader or the app, which may be closed from there.
   void _savePlace() {
-    if (_ayahs.isEmpty) return;
+    if (_shortVisit.isActive || _ayahs.isEmpty) return;
 
     final verse = _layout.verseOnScreen(
       mode: ReadingPreferences.fromStorage(_storage).readerViewMode,
@@ -229,6 +234,7 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
 
   @override
   void dispose() {
+    _shortVisit.cancel();
     _lifecycle.dispose();
     _viewModel.playingIndexNotifier
         .removeListener(_onPlayingIndexChangedForReader);

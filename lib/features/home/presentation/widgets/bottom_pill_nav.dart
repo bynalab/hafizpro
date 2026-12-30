@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hafiz_test/core/constants/dashboard_palette.dart';
@@ -6,6 +8,8 @@ import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 
 class BottomPillNav extends StatelessWidget {
+  static const height = 60.0;
+
   final int index;
   final bool showAdhkar;
   final ValueChanged<int> onChanged;
@@ -24,12 +28,11 @@ class BottomPillNav extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final targetWidth = showAdhkar ? 400.0 : 340.0;
-        final responsiveWidth = targetWidth > constraints.maxWidth - 32
-            ? constraints.maxWidth - 32
-            : targetWidth;
+        final responsiveWidth = min(targetWidth, constraints.maxWidth);
 
         return Container(
           width: responsiveWidth,
+          height: height,
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: DashboardPalette.pillBg(context),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,6 +60,9 @@ class _QuranViewState extends ConsumerState<QuranView> {
   late final ReadingProgressRepository _progress;
   late final ReadingPlaceRepository _places;
   late final AppLifecycleListener _lifecycle;
+
+  /// Running while the reader hasn't been open long enough to count as reading.
+  final _shortVisit = Timer(ReadingPlaceRepository.shortestVisit, () {});
   late final SettingsRepository _settings;
 
   bool _isAutoSwitching = false;
@@ -258,7 +263,7 @@ class _QuranViewState extends ConsumerState<QuranView> {
   /// Remembers the verse on screen for "Continue reading". Called when leaving
   /// the reader or the app, which may be closed from there.
   void _savePlace() {
-    if (viewModel.surah == null) return;
+    if (_shortVisit.isActive || viewModel.surah == null) return;
 
     final verse = _layout.verseOnScreen(
       mode: ReadingPreferences.fromStorage(_storage).readerViewMode,
@@ -275,6 +280,7 @@ class _QuranViewState extends ConsumerState<QuranView> {
 
   @override
   void dispose() {
+    _shortVisit.cancel();
     _lifecycle.dispose();
     _layout.dispose();
     _progressController?.dispose();
