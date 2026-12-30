@@ -444,7 +444,6 @@ class _QuranViewState extends ConsumerState<QuranView> {
             isDark: isDark,
             onTap: _showVersePicker,
           ),
-          storage: _storage,
           onSettingsChanged: () {
             if (!mounted) return;
 

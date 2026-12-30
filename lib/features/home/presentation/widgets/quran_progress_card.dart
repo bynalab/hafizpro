@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/features/quran/data/reading_progress_repository.dart';
 import 'package:hafiz_test/routes/app_router.dart';
+import 'package:hafiz_test/util/l10n_extensions.dart';
 import 'package:hafiz_test/util/util.dart';
 
 class QuranProgressCard extends StatelessWidget {
@@ -53,7 +54,7 @@ class QuranProgressCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Quran Progress',
+                    context.l10n.quranProgressTitle,
                     style: GoogleFonts.cairo(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
@@ -61,7 +62,10 @@ class QuranProgressCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '${formatNumber(totalRead)} of ${formatNumber(ReadingProgressRepository.totalVerses)} verses read',
+                    context.l10n.quranProgressVersesRead(
+                      formatNumber(totalRead),
+                      formatNumber(ReadingProgressRepository.totalVerses),
+                    ),
                     style: GoogleFonts.inter(
                       fontSize: 12,
                       color: isDark ? Colors.white60 : const Color(0xFF6B7280),

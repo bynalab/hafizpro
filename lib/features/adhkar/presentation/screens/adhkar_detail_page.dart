@@ -278,7 +278,7 @@ class _AdhkarItemBody extends StatelessWidget {
           Row(
             children: [
               Text(
-                'Translation',
+                context.l10n.translationLabel,
                 style: GoogleFonts.outfit(
                   color: textColor,
                   fontSize: 16,

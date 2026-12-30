@@ -336,7 +336,6 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
             ayahCount: widget.juz.ayahCount,
             isDark: isDark,
           ),
-          storage: _storage,
           onSettingsChanged: () {
             ReaderSettingsRefresh.apply(
               isMounted: () => mounted,
