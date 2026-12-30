@@ -20,7 +20,7 @@ import 'package:hafiz_test/util/l10n_extensions.dart';
 
 import 'package:hafiz_test/core/constants/dashboard_palette.dart';
 import 'package:hafiz_test/features/home/presentation/widgets/search_field.dart';
-import 'package:hafiz_test/features/home/presentation/widgets/segmented_switch.dart';
+import 'package:hafiz_test/shared/widgets/segmented_switch.dart';
 import 'package:hafiz_test/shared/widgets/circle_icon_button.dart';
 import 'package:hafiz_test/shared/widgets/juz_card.dart';
 import 'package:hafiz_test/shared/widgets/surah_card.dart';
@@ -136,8 +136,10 @@ class _QuranDashboardPageState extends ConsumerState<QuranDashboardPage> {
                   color: DashboardPalette.pinnedHeaderBg(context),
                   padding: const EdgeInsets.only(bottom: 12),
                   child: SegmentedSwitch(
-                    leftLabel: context.l10n.segmentSurah,
-                    rightLabel: context.l10n.segmentJuz,
+                    labels: [
+                      context.l10n.segmentSurah,
+                      context.l10n.segmentJuz
+                    ],
                     index: widget.segmentIndex,
                     onChanged: widget.onSegmentChanged,
                   ),

@@ -448,5 +448,14 @@
   "turnOn": "Aç",
   "notNow": "Şimdi değil",
   "quranProgressTitle": "Kur’an ilerlemesi",
-  "quranProgressVersesRead": "{total} ayetten {read} tanesi okundu"
+  "quranProgressVersesRead": "{total} ayetten {read} tanesi okundu",
+  "shareAsImage": "Resim olarak paylaş",
+  "share": "Paylaş",
+  "verseShareBoth": "İkisi de",
+  "verseShareLimit": "Bir resme en fazla bu kadar sığar",
+  "verseShareHint": "Birden fazla ayet paylaşmak için ilk ve son ayeti seçin",
+  "verseShareFrom": "Başlangıç",
+  "verseShareTo": "Bitiş",
+  "previousVerse": "Önceki ayet",
+  "nextVerse": "Sonraki ayet"
 }

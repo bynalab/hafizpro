@@ -448,5 +448,14 @@
   "turnOn": "تفعيل",
   "notNow": "ليس الآن",
   "quranProgressTitle": "تقدمك في القرآن",
-  "quranProgressVersesRead": "قُرئت {read} من أصل {total} آية"
+  "quranProgressVersesRead": "قُرئت {read} من أصل {total} آية",
+  "shareAsImage": "مشاركة كصورة",
+  "share": "مشاركة",
+  "verseShareBoth": "كلاهما",
+  "verseShareLimit": "هذا أقصى ما تتسع له صورة واحدة",
+  "verseShareHint": "لمشاركة أكثر من آية، اختر الأولى والأخيرة",
+  "verseShareFrom": "من",
+  "verseShareTo": "إلى",
+  "previousVerse": "الآية السابقة",
+  "nextVerse": "الآية التالية"
 }

@@ -2,7 +2,7 @@
 
 What to build next, in order, with what each idea needs and what we leave out.
 
-**Status:** step 2 is done, apart from the Takbeer decision. Step 1 has a few small gaps, unticked below. Step 3 is done, and step 4 is next. **Last checked against the code:** 2026-12-30
+**Status:** step 2 is done, apart from the Takbeer decision. Step 1 has a few small gaps, unticked below. Steps 3 and 4 are done. In step 5, sharing part of a verse is next. **Last checked against the code:** 2026-12-30
 
 | Step | Verdict | Status |
 |------|---------|--------|
@@ -10,7 +10,7 @@ What to build next, in order, with what each idea needs and what we leave out.
 | 2. Simpler home screen | Do | Done |
 | 3. Grouped settings | Do | Done |
 | 4. Download from the surah card | Do, with a small icon | Done |
-| 5. Share several verses, then part of a verse | Do, with limits | After 4 |
+| 5. Share several verses, then part of a verse | Do, with limits | In progress |
 | 6. Streak and badges | Do, but gentle and small | Last |
 
 Test list for the whole app: [test-cases.md](test-cases.md). Small PRs, one per box group below.
@@ -128,19 +128,27 @@ Not now: a download button on juz cards. A juz can start and end inside a surah,
 
 ## 5. Sharing verses
 
-### Several verses in one image, first
+### Share sheet, first
 
-- [ ] "Share more verses" picks a first and last verse, like "Repeat verses" does
-- [ ] One image with the verses, translation if shown, and the reference, such as `Al-Baqara · 2:255-257`
-- [ ] Limit the length so the text stays readable. Try about 10 short verses, and count letters instead of verses
-- [ ] Works in the surah and juz readers. In a juz, stay within one surah
+- [x] The share button opens a sheet that shows the image before it's sent
+- [x] From and To pick verses in a row, within one surah, in the surah and juz readers, with a line that explains them. The reference reads `Al-Baqara · 2:255-257`
+- [x] With several verses, the translation shows each verse's number in gold before it
+- [x] Both, Arabic or Translation. Starts the way the reader shows the verse
+- [x] A translation without the Arabic names its translator
+- [x] Stops adding verses at about the length of 2:282, the longest verse, and says so. A single verse always fits
+- [x] Very long translations are no longer cut off with "…"
+
+Checked by `test/features/quran/verse_share_test.dart`.
 
 ### Part of a verse, second
 
-- [ ] Select text, then "Share as image" in the menu that shows Copy
-- [ ] Always include the reference, and put "…" where words are left out, so a part can't be mistaken for the whole verse
-- [ ] Arabic only: we can't tell which words of the translation match
-- [ ] If the selection covers several verses in the Mushaf view, share those as whole verses
+The words people select are the words in the image: only Arabic, or only translation. We never match one to the other, because the app can't tell which words of the translation belong to which Arabic words.
+
+- [ ] Select text, then "Share as image" in the menu that shows Copy. It opens the same sheet, without From, To and the text choice
+- [ ] In List, Focus and Mushaf. Mushaf has only Arabic
+- [ ] Always include the reference to the full verse, and put "…" where words are left out, so a part can't be mistaken for the whole verse
+- [ ] Whole words only: a selection that starts or ends inside a word takes the full word
+- [ ] If the selection covers several verses in Mushaf, the reference covers all of them
 
 Not now: picking verses that aren't next to each other. One image would then mix separate passages.
 

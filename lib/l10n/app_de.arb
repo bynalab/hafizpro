@@ -448,5 +448,14 @@
   "turnOn": "Einschalten",
   "notNow": "Nicht jetzt",
   "quranProgressTitle": "Koran-Fortschritt",
-  "quranProgressVersesRead": "{read} von {total} Versen gelesen"
+  "quranProgressVersesRead": "{read} von {total} Versen gelesen",
+  "shareAsImage": "Als Bild teilen",
+  "share": "Teilen",
+  "verseShareBoth": "Beides",
+  "verseShareLimit": "Mehr passt nicht in ein Bild",
+  "verseShareHint": "Für mehrere Verse den ersten und letzten wählen",
+  "verseShareFrom": "Von",
+  "verseShareTo": "Bis",
+  "previousVerse": "Vorheriger Vers",
+  "nextVerse": "Nächster Vers"
 }

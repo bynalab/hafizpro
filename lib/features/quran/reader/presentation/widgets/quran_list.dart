@@ -9,10 +9,10 @@ import 'package:hafiz_test/features/bookmark/data/bookmark_repository.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/model/bookmark.model.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/reading_progress_controller.dart';
-import 'package:hafiz_test/features/quran/reader/presentation/verse_share_controller.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/ayah_card.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/bismillah_line.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_adjacent_reader_nav_bar.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/verse_share_sheet.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:visibility_detector/visibility_detector.dart';
@@ -161,12 +161,11 @@ class QuranAyahList extends ConsumerWidget {
                 );
                 onBookmarkUpdated?.call();
               },
-              onShare: () => VerseShareController.shareVerse(
-                context: context,
+              onShare: () => VerseShareSheet(
                 surah: surah,
-                ayah: ayah,
-                displayArabic: displayText,
-              ),
+                verse: ayah.numberInSurah,
+                showTranslation: prefs.showTranslation,
+              ).openBottomSheet(context),
               verseShareTooltip: context.l10n.verseShareTooltip,
             ),
           );

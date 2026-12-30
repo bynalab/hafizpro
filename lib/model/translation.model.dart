@@ -1,3 +1,10 @@
+/// Who made each translation. The app's database names the default one only
+/// "English (Default)".
+const translators = {
+  'en_khattab': 'Mustafa Khattab',
+  'en_default': 'Muhammad Sarwar',
+};
+
 class TranslationInfo {
   final String id;
   final String name;
