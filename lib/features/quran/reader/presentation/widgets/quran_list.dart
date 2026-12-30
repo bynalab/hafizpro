@@ -139,6 +139,7 @@ class QuranAyahList extends ConsumerWidget {
               key: ValueKey(
                   'ayah_${ayah.numberInSurah}_${prefs.arabicFontSize}_${prefs.arabicFontFamily}'),
               index: index - _offset,
+              surah: surah,
               ayah: ayah.copyWith(text: displayText),
               playingIndexNotifier: playingIndexNotifier,
               isPlayingNotifier: isPlayingNotifier,

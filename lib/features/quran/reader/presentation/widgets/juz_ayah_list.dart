@@ -96,6 +96,7 @@ class JuzAyahList extends ConsumerWidget {
               key: ValueKey(
                   'ayah_${surah.number}_${ayah.numberInSurah}_${prefs.arabicFontSize}_${prefs.arabicFontFamily}'),
               index: ayahIndex,
+              surah: surah,
               ayah: ayah.copyWith(text: displayArabic),
               playingIndexNotifier: viewModel.playingIndexNotifier,
               isPlayingNotifier: viewModel.isPlayingNotifier,

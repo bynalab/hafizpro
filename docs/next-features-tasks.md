@@ -2,7 +2,7 @@
 
 What to build next, in order, with what each idea needs and what we leave out.
 
-**Status:** step 2 is done, apart from the Takbeer decision. Step 1 has a few small gaps, unticked below. Steps 3 and 4 are done. In step 5, sharing part of a verse is next. **Last checked against the code:** 2026-12-30
+**Status:** step 2 is done, apart from the Takbeer decision. Step 1 has a few small gaps, unticked below. Steps 3 to 5 are done, and step 6 is next. **Last checked against the code:** 2026-12-30
 
 | Step | Verdict | Status |
 |------|---------|--------|
@@ -10,7 +10,7 @@ What to build next, in order, with what each idea needs and what we leave out.
 | 2. Simpler home screen | Do | Done |
 | 3. Grouped settings | Do | Done |
 | 4. Download from the surah card | Do, with a small icon | Done |
-| 5. Share several verses, then part of a verse | Do, with limits | In progress |
+| 5. Share several verses, then part of a verse | Do, with limits | Done |
 | 6. Streak and badges | Do, but gentle and small | Last |
 
 Test list for the whole app: [test-cases.md](test-cases.md). Small PRs, one per box group below.
@@ -144,11 +144,14 @@ Checked by `test/features/quran/verse_share_test.dart`.
 
 The words people select are the words in the image: only Arabic, or only translation. We never match one to the other, because the app can't tell which words of the translation belong to which Arabic words.
 
-- [ ] Select text, then "Share as image" in the menu that shows Copy. It opens the same sheet, without From, To and the text choice
-- [ ] In List, Focus and Mushaf. Mushaf has only Arabic
-- [ ] Always include the reference to the full verse, and put "…" where words are left out, so a part can't be mistaken for the whole verse
-- [ ] Whole words only: a selection that starts or ends inside a word takes the full word
-- [ ] If the selection covers several verses in Mushaf, the reference covers all of them
+- [x] Select text, then "Share as image" in the menu that shows Copy. It opens the same sheet, without From, To and the text choice
+- [x] In List, Focus and Mushaf. Mushaf has only Arabic. The transliteration can only be copied
+- [x] Always includes the reference to the full verse, and "…" where words are left out, so a part can't be mistaken for the whole verse
+- [x] Whole words only: a selection that starts or ends inside a word takes the full word
+- [x] If the selection covers several verses in Mushaf, the reference covers all of them. Text longer than one image gets a message instead
+- [x] Selected Arabic is highlighted only up to where the selection ends. Flutter used to highlight the rest of the line too
+
+Checked by `test/features/quran/verse_excerpt_test.dart`.
 
 Not now: picking verses that aren't next to each other. One image would then mix separate passages.
 

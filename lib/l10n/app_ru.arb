@@ -457,5 +457,6 @@
   "verseShareFrom": "С",
   "verseShareTo": "По",
   "previousVerse": "Предыдущий аят",
-  "nextVerse": "Следующий аят"
+  "nextVerse": "Следующий аят",
+  "verseShareTooLong": "Слишком длинно для одного изображения. Выделите меньше текста"
 }

@@ -457,5 +457,6 @@
   "verseShareFrom": "থেকে",
   "verseShareTo": "পর্যন্ত",
   "previousVerse": "আগের আয়াত",
-  "nextVerse": "পরের আয়াত"
+  "nextVerse": "পরের আয়াত",
+  "verseShareTooLong": "এটি একটি ছবির জন্য বেশি লম্বা। আরও কম লেখা নির্বাচন করুন"
 }

@@ -1,19 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/verse_passage.dart';
+import 'package:hafiz_test/util/l10n_extensions.dart';
 
 /// The image people share. It's as tall as its text needs.
 class VerseShareImage extends StatelessWidget {
   const VerseShareImage({
     super.key,
-    required this.width,
     required this.reference,
     this.arabic,
     this.translation,
     this.translator,
   }) : assert(arabic != null || translation != null);
-
-  final double width;
 
   /// Such as `Al-Baqara · 2:255`.
   final String reference;
@@ -29,6 +27,7 @@ class VerseShareImage extends StatelessWidget {
   static const Color _teal1 = Color(0xFF0D3D36);
   static const Color _teal2 = Color(0xFF145A50);
 
+  static const double _width = 360;
   static const double _spacing = 20;
 
   static double _arabicFontSize(int len) {
@@ -52,7 +51,7 @@ class VerseShareImage extends StatelessWidget {
       child: Directionality(
         textDirection: TextDirection.ltr,
         child: SizedBox(
-          width: width,
+          width: _width,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(2),
             child: Stack(
@@ -185,7 +184,7 @@ class VerseShareImage extends StatelessWidget {
                           ),
                           if (arabic == null && translator != null)
                             Text(
-                              translator,
+                              '${context.l10n.translationLabel}: $translator',
                               textAlign: TextAlign.center,
                               style: GoogleFonts.cairo(
                                 fontSize: 11,
