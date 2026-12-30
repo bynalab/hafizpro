@@ -9,7 +9,7 @@ What to build next, in order, with what each idea needs and what we leave out.
 | 1. Reader fixes: Mushaf scroll, bismillah, flash | Do as asked | In progress |
 | 2. Simpler home screen | Do | Done |
 | 3. Grouped settings | Do | Done |
-| 4. Download from the surah card | Do, with a small icon | Next |
+| 4. Download from the surah card | Do, with a small icon | Done |
 | 5. Share several verses, then part of a verse | Do, with limits | After 4 |
 | 6. Streak and badges | Do, but gentle and small | Last |
 
@@ -110,13 +110,17 @@ No search and no sub-pages: five short groups fit without them.
 
 ## 4. Download from the surah card
 
-- [ ] Small download icon beside the play button: download, progress (tap to cancel), done
-- [ ] Downloads for the reciter chosen in Settings
-- [ ] Tapping "done" offers to delete, and asks first
-- [ ] Say when a download fails. Today the app only logs it
-- [ ] Keep the Downloads screen in Settings for other reciters and deleting
-- [ ] Hidden on web
-- [ ] **First:** make the "is it downloaded?" check cheap. For verse-by-verse reciters it looks for every verse file, up to 6,236, and the Downloads screen repeats that on every progress update. Read the folder once, then update one surah at a time
+- [x] Small download icon beside the play button: download, progress (tap to cancel), done
+- [x] Downloads for the reciter chosen in Settings
+- [x] Tapping "done" offers to delete, and asks first
+- [x] Say when a download fails. Today the app only logs it
+- [x] Keep the Downloads screen in Settings for other reciters and deleting
+- [x] Hidden on web
+- [x] **First:** make the "is it downloaded?" check cheap. For verse-by-verse reciters it looks for every verse file, up to 6,236, and the Downloads screen repeats that on every progress update. Read the folder once, then update one surah at a time
+- [x] Cancelling stops a verse-by-verse surah for good and removes its files
+- [x] Say that downloads are per reciter: a sheet before the first download, the reciter's name in a message after that, and a clearer box on the Downloads screen
+- [x] Downloads offers to switch when it lists someone other than the reciter the app plays
+- [x] No phone notifications for downloads. They came one for each verse, and combining them ran more than a minute behind on Al-Baqarah
 
 Not now: a download button on juz cards. A juz can start and end inside a surah, so "downloaded" would be unclear.
 

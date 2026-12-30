@@ -21,7 +21,6 @@ class SettingsController extends ChangeNotifier {
 
   bool autoPlay = true;
   bool keepScreenAwake = false;
-  String? reciter;
   String translationId = 'en_khattab';
   late ThemeMode themeMode;
 
@@ -34,7 +33,6 @@ class SettingsController extends ChangeNotifier {
     // Everything before the first `await` is ready for the first frame.
     autoPlay = _settings.autoPlay;
     keepScreenAwake = _settings.keepScreenAwake;
-    reciter = _settings.reciterId;
     translationId = _settings.translationId;
     themeMode = ThemeMode.values.byName(_theme.mode);
 
@@ -91,15 +89,6 @@ class SettingsController extends ChangeNotifier {
 
     AnalyticsService.trackSettingsChanged('keep_screen_awake', oldValue, value);
     await _settings.setKeepScreenAwake(value);
-  }
-
-  Future<void> setReciter(String identifier) async {
-    final oldValue = reciter;
-    reciter = identifier;
-    notifyListeners();
-
-    AnalyticsService.trackSettingsChanged('reciter', oldValue, identifier);
-    await _settings.setReciterId(identifier);
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {

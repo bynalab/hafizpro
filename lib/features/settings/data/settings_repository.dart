@@ -23,6 +23,7 @@ class SettingsRepository {
   static const _notificationsKey = 'notifications_enabled';
   static const _notificationTimeKey = 'notification_time';
   static const _reciterPromptKey = 'whatsapp_reciter_prompt_shown';
+  static const _downloadReciterKey = 'download_reciter_explained';
 
   bool get autoPlay => _storage.checkAutoPlay();
 
@@ -77,4 +78,11 @@ class SettingsRepository {
 
   Future<void> setReciterPromptShown() =>
       _storage.setString(_reciterPromptKey, 'true');
+
+  /// Whether people were told that each reciter is downloaded separately.
+  bool get downloadReciterExplained =>
+      _storage.getString(_downloadReciterKey) == 'true';
+
+  Future<void> setDownloadReciterExplained() =>
+      _storage.setString(_downloadReciterKey, 'true');
 }

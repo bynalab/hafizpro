@@ -30,13 +30,11 @@ import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/routes/reader_navigation.dart';
-import 'package:hafiz_test/services/audio_download_service.dart';
 import 'package:hafiz_test/services/audio_services.dart';
 import 'package:hafiz_test/services/notification_service.dart';
 import 'package:hafiz_test/services/recitation_verification_service.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/services/surah_source.dart';
-import 'package:hafiz_test/services/tarteel_audio_resolver.dart';
 import 'package:hafiz_test/features/quran/test/presentation/screens/test_by_surah.dart';
 import 'package:hafiz_test/util/app_messenger.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
@@ -48,10 +46,6 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../test_helper.dart';
 
 class MockQuranRepository extends Mock implements QuranRepository {}
-
-class MockAudioDownloadService extends Mock implements AudioDownloadService {}
-
-class FakeTarteelSelection extends Fake implements TarteelSelection {}
 
 class MockSurahSource extends Mock implements SurahSource {}
 
@@ -748,14 +742,6 @@ void main() {
         buildSignature: '',
       );
 
-      final downloads = MockAudioDownloadService();
-      when(() => downloads.downloadProgress).thenReturn(ValueNotifier({}));
-      when(() => downloads.completedDownloads).thenReturn(ValueNotifier({}));
-      registerFallbackValue(FakeTarteelSelection());
-      registerFallbackValue(Surah());
-      when(() => downloads.isSurahDownloaded(any(), any(), any(), any()))
-          .thenAnswer((_) async => false);
-      getIt.registerSingleton<AudioDownloadService>(downloads);
       getIt.registerSingleton<SurahSource>(MockSurahSource());
     });
 

@@ -78,16 +78,30 @@ class TarteelAudioResolver {
     return null;
   }
 
+  /// Whether [reciterId] has one file for each surah or for each verse.
+  static TarteelMode modeFor(String reciterId) {
+    final type = TarteelAudio.reciterType(reciterId);
+
+    if (type == RecitationType.surahbysurah &&
+        TarteelAudio.surahBaseForReciter(reciterId) != null) {
+      return TarteelMode.surah;
+    }
+    if (type == RecitationType.versebyverse &&
+        TarteelAudio.ayahBaseForReciter(reciterId) != null) {
+      return TarteelMode.verse;
+    }
+    return TarteelMode.none;
+  }
+
   static Future<TarteelSelection> resolve({
     required NetworkServices networkServices,
     required String reciterId,
     required int surahNumber,
     bool checkNetwork = true,
   }) async {
-    final reciterType = TarteelAudio.reciterType(reciterId);
+    final mode = modeFor(reciterId);
 
-    final surahBase = TarteelAudio.surahBaseForReciter(reciterId);
-    if (reciterType == RecitationType.surahbysurah && surahBase != null) {
+    if (mode == TarteelMode.surah) {
       if (checkNetwork) {
         int? sourceIndex =
             ReciterAudioProfiles.preferredSourceIndexForReciter(reciterId);
@@ -111,12 +125,11 @@ class TarteelAudioResolver {
       return TarteelSelection._(
         mode: TarteelMode.surah,
         ayahBase: null,
-        surahBase: surahBase,
+        surahBase: TarteelAudio.surahBaseForReciter(reciterId),
       );
     }
 
-    final ayahBase = TarteelAudio.ayahBaseForReciter(reciterId);
-    if (reciterType == RecitationType.versebyverse && ayahBase != null) {
+    if (mode == TarteelMode.verse) {
       if (checkNetwork) {
         int? sourceIndex =
             ReciterAudioProfiles.preferredSourceIndexForReciter(reciterId);
@@ -139,7 +152,7 @@ class TarteelAudioResolver {
 
       return TarteelSelection._(
         mode: TarteelMode.verse,
-        ayahBase: ayahBase,
+        ayahBase: TarteelAudio.ayahBaseForReciter(reciterId),
         surahBase: null,
       );
     }

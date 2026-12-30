@@ -383,6 +383,17 @@
       }
     }
   },
+  "downloadSurah": "{surahName} indir",
+  "downloadFailed": "{surahName} indirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+  "download": "İndir",
+  "change": "Değiştir",
+  "reciter": "Kâri",
+  "downloadReciterNote": "İndirmeler her kâri için ayrı kaydedilir. Kâriyi değiştirirseniz yeniden indirmeniz gerekir.",
+  "downloadingByReciter": "{surahName} indiriliyor, kâri: {reciterName}",
+  "downloadsFor": "Şu kârinin indirmeleri",
+  "downloadsPerReciter": "Her kâri ayrı indirilir",
+  "listeningToReciter": "Dinlediğiniz kâri: {reciterName}",
+  "switchToReciter": "{reciterName} kârisine geç",
   "dialogNo": "Hayır",
   "dialogYesCancel": "Evet, iptal et",
   "searchSurahHint": "Sure ara...",

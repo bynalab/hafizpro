@@ -68,8 +68,8 @@ class QuranRepository {
 
       final surah = await surahSource.getSurah(surahNumber);
 
-      final isDownloaded = await audioDownloadService.isSurahDownloaded(
-          surahNumber, reciterId, tarteel, surah);
+      final isDownloaded =
+          await audioDownloadService.isSurahDownloaded(surahNumber, reciterId);
 
       // If we don't have all local files, we MUST ping the network to find the best mirror for streaming.
       if (!isDownloaded) {

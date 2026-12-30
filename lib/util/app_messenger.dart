@@ -108,7 +108,7 @@ class AppMessenger {
       );
   }
 
-  static void showSnackBar(String message) {
+  static void showSnackBar(String message, {SnackBarAction? action}) {
     final messenger = appScaffoldMessengerKey.currentState;
     if (messenger == null) return;
 
@@ -116,21 +116,39 @@ class AppMessenger {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(message),
+          content: Text(message, style: const TextStyle(color: Colors.white)),
           behavior: SnackBarBehavior.floating,
+          // The same as the toasts, in both themes.
+          backgroundColor: const Color(0xFF1E2923),
+          action: action,
+          // Keeps the button beside the message instead of under it.
+          actionOverflowThreshold: 1,
+          // With an action it would otherwise stay until it's closed.
+          persist: false,
         ),
       );
   }
 
   /// Resolves the message using [AppLocalizations] from the scaffold context.
   static void showLocalizedSnackBar(
-    String Function(AppLocalizations l10n) message,
-  ) {
+    String Function(AppLocalizations l10n) message, {
+    String Function(AppLocalizations l10n)? actionLabel,
+    VoidCallback? onAction,
+  }) {
     final ctx = appScaffoldMessengerKey.currentContext;
     if (ctx == null) return;
     final l10n = AppLocalizations.of(ctx);
     if (l10n == null) return;
-    showSnackBar(message(l10n));
+    showSnackBar(
+      message(l10n),
+      action: actionLabel == null || onAction == null
+          ? null
+          : SnackBarAction(
+              label: actionLabel(l10n),
+              textColor: const Color(0xFF6EE7B7),
+              onPressed: onAction,
+            ),
+    );
   }
 
   /// Shows a beautiful bottom sheet warning the user they are offline and how to download audio.
