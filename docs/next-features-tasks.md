@@ -2,7 +2,7 @@
 
 What to build next, in order, with what each idea needs and what we leave out.
 
-**Status:** step 2 is done, apart from the Takbeer decision. Step 1 has a few small gaps, unticked below. Steps 3 to 5 are done, and step 6 is next. **Last checked against the code:** 2026-12-30
+**Status:** step 2 is done, apart from the Takbeer decision. Step 1 has a few small gaps, unticked below. Steps 3 to 5 are done. Step 6 is not for now: we finish the main app first. **Last checked against the code:** 2026-12-30
 
 | Step | Verdict | Status |
 |------|---------|--------|
@@ -11,7 +11,7 @@ What to build next, in order, with what each idea needs and what we leave out.
 | 3. Grouped settings | Do | Done |
 | 4. Download from the surah card | Do, with a small icon | Done |
 | 5. Share several verses, then part of a verse | Do, with limits | Done |
-| 6. Streak and badges | Do, but gentle and small | Last |
+| 6. Streak and badges | Not now | Kept below as a plan |
 
 Test list for the whole app: [test-cases.md](test-cases.md). Small PRs, one per box group below.
 
@@ -28,6 +28,7 @@ Test list for the whole app: [test-cases.md](test-cases.md). Small PRs, one per 
 - [ ] Choosing the verse that is already current in "Jump to verse" doesn't scroll back to it
 - [ ] Mushaf shows each surah as one long page, because the Quran text in the app has no page numbers. Turning real Mushaf pages needs the page of all 6,236 verses
 - [ ] Smart progress in Mushaf counts a surah's verses only when 60% of its whole text is on screen, so a long surah probably never counts. Found in the code, not tried yet
+- [ ] Reading in the juz view doesn't count towards progress at all
 - [ ] Focus on Android: a quick flick that starts on the verse text doesn't turn the page. The selectable text takes the swipe first
 
 ### Bismillah is highlighted while it plays
@@ -68,7 +69,7 @@ Reciters with one file for the whole surah aren't covered: we can't tell when th
 | "Challenge yourself" / "Continue your last test" | Repeats the Test tab | "Continue your last test" moved to the Test tab. "Challenge yourself" is gone: it opened the same test as "Random Verses" there |
 | "Last Read" card | Showed the newest **bookmark**, not where you stopped reading | "Continue reading" shows the real last position |
 | "Now Playing" card | Large, and pushes the surah list down | Small player bar above the bottom menu |
-| Progress card | Shows the percentage twice | Show it once. The streak goes here later |
+| Progress card | Shows the percentage twice | Show it once |
 
 Result: search, progress, continue reading, then the surah and juz list.
 
@@ -79,6 +80,7 @@ Result: search, progress, continue reading, then the surah and juz list.
 - [x] "Continue reading" can be closed. That brings back the place before it, from the last 5. Going back to an earlier verse of the same surah keeps the later place too
 - [x] Bookmarks can be opened without having one. It used to need a bookmark first
 - [ ] The Takbeer card is switched off in code and nothing else in the app opens that screen. Decide: show it only around Eid, or delete it
+- [x] "Continue your last test" no longer opens verse 0 with an error. Opening a test after other audio had played to its end saved an empty one. Checked by `test/features/quran/last_test_test.dart`
 - [x] [guided-tour-tasks.md](guided-tour-tasks.md) still fits: its five targets are all on the new home screen
 
 ---
@@ -102,6 +104,7 @@ Settings was 12 rows in one list, in mixed order, and the reader's text settings
 - [x] Adhkar Reminders works: morning and evening each have a switch and a time, saved at once, and tapping a reminder opens the adhkar. Before, the switch did nothing
 - [x] They start off. A card on the Adhkar tab asks once: "Turn on" or "Not now"
 - [x] Opening the app in the same minute as the daily notification no longer brings a second one a minute later
+- [x] The app no longer opens the phone's "Alarms & reminders" page. On Android 14 and newer it came up at every start, and the app waited behind it. Without that permission, notifications can come up to an hour late. Checked by `test/services/notification_service_test.dart`
 - [x] The daily notification survives restarting the phone. Before, it was cancelled until the app was next opened
 
 No search and no sub-pages: five short groups fit without them.
@@ -157,15 +160,15 @@ Not now: picking verses that aren't next to each other. One image would then mix
 
 ---
 
-## 6. Streak and badges
+## 6. Streak and badges (not now)
 
-Useful for daily revision, if it encourages people without making them feel guilty.
+People open the app to read, listen and test themselves, and a streak only counts that. It can also make them feel guilty about a missed day. Build it only if users ask for it. This is the plan for then.
 
 ### Needed first
 
 - [ ] **Save activity by day.** The app only saves which verses were read, not when
 - [ ] **Count re-reading.** Verses already marked as read aren't saved again, so someone revising a finished surah would lose the streak
-- [ ] **Count juz reading.** The juz reader doesn't track reading at all
+- [ ] **Count juz reading.** See step 1
 
 ### Streak
 

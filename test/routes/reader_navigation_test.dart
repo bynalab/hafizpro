@@ -19,6 +19,7 @@ import 'package:hafiz_test/features/quran/reader/presentation/widgets/reading_pr
 import 'package:hafiz_test/features/quran/test/presentation/screens/test_by_juz.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/features/home/presentation/screens/main_menu.dart';
+import 'package:hafiz_test/features/home/presentation/widgets/continue_last_test_card.dart';
 import 'package:hafiz_test/features/home/presentation/widgets/now_playing_bar.dart';
 import 'package:hafiz_test/features/home/presentation/widgets/pill_nav_item.dart';
 import 'package:hafiz_test/providers/audio_providers.dart';
@@ -496,6 +497,18 @@ void main() {
     await router.maybePop();
     await settle(tester);
     expect(find.text('Verse 9'), findsOneWidget);
+  });
+
+  testWidgets('Test tab hides an empty test saved by an older version',
+      (tester) async {
+    final storage = GetIt.instance<IStorageService>() as MockIStorageService;
+    when(() => storage.getLastRead()).thenReturn((Surah(), Ayah()));
+    await openHome(tester);
+
+    await tester.tap(find.byType(PillNavItem).at(1));
+    await settle(tester);
+    expect(find.text('By Juz'), findsOneWidget);
+    expect(find.byType(ContinueLastTestCard), findsNothing);
   });
 
   group('adhkar', () {
