@@ -448,5 +448,14 @@
   "turnOn": "চালু করুন",
   "notNow": "এখন না",
   "quranProgressTitle": "কুরআনের অগ্রগতি",
-  "quranProgressVersesRead": "{total}টি আয়াতের মধ্যে {read}টি পড়া হয়েছে"
+  "quranProgressVersesRead": "{total}টি আয়াতের মধ্যে {read}টি পড়া হয়েছে",
+  "shareAsImage": "ছবি হিসেবে শেয়ার করুন",
+  "share": "শেয়ার করুন",
+  "verseShareBoth": "উভয়",
+  "verseShareLimit": "একটি ছবিতে এর বেশি ধরে না",
+  "verseShareHint": "একাধিক আয়াত শেয়ার করতে প্রথম ও শেষ আয়াত বেছে নিন",
+  "verseShareFrom": "থেকে",
+  "verseShareTo": "পর্যন্ত",
+  "previousVerse": "আগের আয়াত",
+  "nextVerse": "পরের আয়াত"
 }

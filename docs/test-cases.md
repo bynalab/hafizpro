@@ -105,11 +105,14 @@ Run in **List, Focus and Mushaf**, for a surah and for a juz.
 
 ## 8. Sharing and copying
 
-- [ ] **8.1 ★ Share a verse:** the image has the Arabic, the reference and the logo, and the translation if it's shown
-- [ ] **8.2 Longest verse (2:282):** the Arabic is readable and not cut off
-- [ ] **8.3 Cancel sharing:** returns to the reader, no error
-- [ ] **8.4 Select and copy text:** works in List, Focus and Mushaf
-- [ ] **8.5 Web:** says sharing images isn't available in the browser
+- [ ] **8.1 ★ Share a verse:** the share button shows the image first. It has the Arabic, the reference and the logo, and the translation if the reader shows it
+- [ ] **8.2 ★ Several verses:** From and To add and remove verses. Each verse is numbered and the reference covers them all. Same in a juz
+- [ ] **8.3 Arabic or Translation only:** the image has only that text. The translation names its translator
+- [ ] **8.4 Longest verse (2:282):** both texts are readable and not cut off, also in the image that arrives in the other app
+- [ ] **8.5 Too many verses:** plus turns off, and a message says why. At the first or last verse of a surah it turns off without a message
+- [ ] **8.6 Close the phone's share menu:** the sheet is still there, no error. After sharing, it closes
+- [ ] **8.7 Select and copy text:** works in List, Focus and Mushaf
+- [ ] **8.8 Web:** says sharing images isn't available in the browser
 
 ## 9. Tests
 

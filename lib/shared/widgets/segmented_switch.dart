@@ -4,15 +4,13 @@ import 'package:hafiz_test/core/constants/dashboard_palette.dart';
 import 'package:hafiz_test/core/constants/app_colors.dart';
 
 class SegmentedSwitch extends StatelessWidget {
-  final String leftLabel;
-  final String rightLabel;
+  final List<String> labels;
   final int index;
   final ValueChanged<int> onChanged;
 
   const SegmentedSwitch({
     super.key,
-    required this.leftLabel,
-    required this.rightLabel,
+    required this.labels,
     required this.index,
     required this.onChanged,
   });
@@ -27,24 +25,13 @@ class SegmentedSwitch extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Expanded(
-            child: GestureDetector(
-              onTap: () => onChanged(0),
-              child: _SegmentedItem(
-                active: index == 0,
-                label: leftLabel,
+          for (final (i, label) in labels.indexed)
+            Expanded(
+              child: GestureDetector(
+                onTap: () => onChanged(i),
+                child: _SegmentedItem(active: index == i, label: label),
               ),
             ),
-          ),
-          Expanded(
-            child: GestureDetector(
-              onTap: () => onChanged(1),
-              child: _SegmentedItem(
-                active: index == 1,
-                label: rightLabel,
-              ),
-            ),
-          ),
         ],
       ),
     );
@@ -93,7 +80,7 @@ class _SegmentedItem extends StatelessWidget {
           fontSize: 14,
           fontWeight: FontWeight.w600,
           color: active
-              ? AppColors.green500
+              ? (isDark ? Colors.white : AppColors.green500)
               : DashboardPalette.secondaryText(context),
         ),
       ),

@@ -1347,5 +1347,41 @@
       "read": {"type": "String"},
       "total": {"type": "String"}
     }
+  },
+  "shareAsImage": "Share as image",
+  "@shareAsImage": {
+    "description": "Title of the sheet that shares verses as an image."
+  },
+  "share": "Share",
+  "@share": {
+    "description": "Button that opens the phone's share menu."
+  },
+  "verseShareBoth": "Both",
+  "@verseShareBoth": {
+    "description": "Share both the Arabic and the translation."
+  },
+  "verseShareLimit": "That’s as much as fits in one image",
+  "@verseShareLimit": {
+    "description": "Shown when no more verses can be added to the image."
+  },
+  "verseShareHint": "To share more verses, choose the first and last one",
+  "@verseShareHint": {
+    "description": "Above From and To in the share sheet, to explain them."
+  },
+  "verseShareFrom": "From",
+  "@verseShareFrom": {
+    "description": "Label for the first verse to share, above its number."
+  },
+  "verseShareTo": "To",
+  "@verseShareTo": {
+    "description": "Label for the last verse to share, above its number."
+  },
+  "previousVerse": "Previous verse",
+  "@previousVerse": {
+    "description": "Tooltip of the button that moves to the verse before."
+  },
+  "nextVerse": "Next verse",
+  "@nextVerse": {
+    "description": "Tooltip of the button that moves to the verse after."
   }
 }

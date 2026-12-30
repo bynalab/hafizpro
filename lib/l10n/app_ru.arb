@@ -448,5 +448,14 @@
   "turnOn": "Включить",
   "notNow": "Не сейчас",
   "quranProgressTitle": "Прогресс по Корану",
-  "quranProgressVersesRead": "Прочитано аятов: {read} из {total}"
+  "quranProgressVersesRead": "Прочитано аятов: {read} из {total}",
+  "shareAsImage": "Поделиться изображением",
+  "share": "Поделиться",
+  "verseShareBoth": "Оба",
+  "verseShareLimit": "Больше в одно изображение не поместится",
+  "verseShareHint": "Чтобы поделиться несколькими аятами, выберите первый и последний",
+  "verseShareFrom": "С",
+  "verseShareTo": "По",
+  "previousVerse": "Предыдущий аят",
+  "nextVerse": "Следующий аят"
 }
