@@ -67,7 +67,8 @@ class TestMenuPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
-          if (lastTest != null) ...[
+          // Older versions could save an empty test, as verse 0.
+          if (lastTest != null && lastTest.$2.numberInSurah > 0) ...[
             ContinueLastTestCard(lastRead: lastTest),
             const SizedBox(height: 14),
           ],

@@ -242,6 +242,10 @@ class _TestPage extends ConsumerState<TestScreen> {
         isPlaying = state.playing;
       });
 
+      // The player repeats its last state to new listeners, so this can be the
+      // end of whatever played before the test.
+      if (widget.isLoading) return;
+
       // Track audio start
       if (state.playing && state.processingState == ProcessingState.ready) {
         AnalyticsService.trackAudioStart(

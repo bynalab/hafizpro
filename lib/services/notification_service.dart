@@ -120,9 +120,6 @@ class NotificationService {
       final android = _plugin.resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>();
       try {
-        await android?.requestExactAlarmsPermission();
-      } catch (_) {}
-      try {
         return await android?.requestNotificationsPermission() ?? true;
       } on PlatformException {
         // After a restart Android can start the app without a screen to ask on.

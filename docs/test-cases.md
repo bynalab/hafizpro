@@ -28,7 +28,7 @@ Manual tests for the whole app as it works today. **Written from the code:** 202
 - [ ] **2.4 Play from a card:** audio starts, the button shows pause, and the player bar appears above the bottom menu
 - [ ] **2.5 ★ Player bar:** stays on all three tabs, and previous, pause and next work. Tapping it opens the right surah or juz. Close stops the audio and hides it, and playing the same surah again brings it back. Also with a reciter who has whole-surah audio
 - [ ] **2.6 Progress card:** numbers match Reading Insights. Tapping opens it. Hidden when tracking is off
-- [ ] **2.7 Last test, on the Test tab:** hidden before any test. After finishing a test verse, "Continue your last test" opens that verse
+- [ ] **2.7 Last test, on the Test tab:** hidden before any test. After finishing a test verse, "Continue your last test" opens that verse. Let An-Naas play to its end, then open a test and go straight back → the card still shows the same verse
 - [ ] **2.8 ★ Continue reading:** in List, Focus and Mushaf, stay at least 10 seconds, scroll or swipe to another verse and go back → the card shows that verse, and opens it there. The same for a juz
 - [ ] **2.9 Coming back:** read or bookmark something, go back → cards are up to date
 - [ ] **2.10 Theme, in Settings:** System, Light and Dark change the app at once, and the choice is kept after a restart
@@ -148,7 +148,7 @@ Run in **List, Focus and Mushaf**, for a surah and for a juz.
 - [ ] **11.2 Details:** swipe and arrows both work, the counter is right, and arrows stop at the ends
 - [ ] **11.3 Read the translation aloud:** starts and stops, and stops on leaving
 - [ ] **11.4 Voice settings:** opens the phone's own voice settings
-- [ ] **11.5 ★ Reminders:** set the morning one 2 minutes ahead and close the app → it arrives, and tapping it opens the morning and evening adhkar. Back goes home
+- [ ] **11.5 ★ Reminders:** set the morning one 2 minutes ahead and close the app → it arrives, and tapping it opens the morning and evening adhkar. Back goes home. On Android 14 and newer it can be up to an hour late
 - [ ] **11.6 Reminders card:** a new user sees it on the Adhkar tab. "Turn on" turns on both, "Not now" turns on nothing, and it doesn't come back after either
 - [ ] **11.7 Reminders, on and off:** morning and evening are separate, and both are kept after a restart
 - [ ] **11.8 Reminders, notifications refused:** the switch stays off, and the sheet or the card says why
@@ -184,13 +184,14 @@ Run in **List, Focus and Mushaf**, for a surah and for a juz.
 
 ## 14. Notifications and rating
 
-- [ ] **14.1 ★ Daily notification:** set a time 2 minutes ahead → it arrives, app open or closed
+- [ ] **14.1 ★ Daily notification:** set a time 2 minutes ahead → it arrives, app open or closed. On Android 14 and newer it can be up to an hour late
 - [ ] **14.2 Test notification:** arrives at once
 - [ ] **14.3 Turn off:** nothing arrives
 - [ ] **14.4 Permission refused:** no crash
 - [ ] **14.5 Restart the phone:** the next notification still arrives
 - [ ] **14.6 Rating request:** at least 1 day after the first open, and after 1 finished surah, 3 test verses or 20 verses read → may appear on returning home. The store decides, so not seeing it isn't a failure
 - [ ] **14.7 Not again:** no second request within 30 days, and none after tapping Rate Us
+- [ ] **14.8 ★ New install on Android 14 or newer:** close and open the app three times → the "Alarms & reminders" settings page never opens
 
 ## 15. Links
 
