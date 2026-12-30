@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tz;
@@ -25,6 +26,18 @@ class NotificationService {
       FlutterLocalNotificationsPlugin();
 
   bool _initialized = false;
+
+  /// Opens the adhkar of a reminder tapped while the app is running.
+  ValueChanged<String>? onAdhkarReminderTapped;
+
+  String? _launchAdhkarId;
+
+  /// The adhkar to open first, when tapping a reminder started the app.
+  String? takeLaunchAdhkarId() {
+    final id = _launchAdhkarId;
+    _launchAdhkarId = null;
+    return id;
+  }
 
   void _log(String message) {
     if (!kDebugMode) return;
@@ -58,7 +71,18 @@ class NotificationService {
       iOS: iosInit,
     );
 
-    await _plugin.initialize(initSettings);
+    await _plugin.initialize(
+      initSettings,
+      onDidReceiveNotificationResponse: (response) {
+        final adhkarId = response.payload;
+        if (adhkarId != null) onAdhkarReminderTapped?.call(adhkarId);
+      },
+    );
+
+    final launch = await _plugin.getNotificationAppLaunchDetails();
+    if (launch?.didNotificationLaunchApp ?? false) {
+      _launchAdhkarId = launch?.notificationResponse?.payload;
+    }
 
     const androidChannel = AndroidNotificationChannel(
       _channelId,
@@ -98,8 +122,12 @@ class NotificationService {
       try {
         await android?.requestExactAlarmsPermission();
       } catch (_) {}
-      final ok = await android?.requestNotificationsPermission() ?? true;
-      return ok;
+      try {
+        return await android?.requestNotificationsPermission() ?? true;
+      } on PlatformException {
+        // After a restart Android can start the app without a screen to ask on.
+        return areNotificationsEnabled();
+      }
     }
 
     return true;
@@ -159,11 +187,7 @@ class NotificationService {
     );
 
     if (!scheduled.isAfter(now)) {
-      if (scheduled.isSameMinuteAs(now)) {
-        scheduled = now.add(const Duration(minutes: 1));
-      } else {
-        scheduled = scheduled.add(const Duration(days: 1));
-      }
+      scheduled = scheduled.add(const Duration(days: 1));
     }
 
     return scheduled;
@@ -173,8 +197,6 @@ class NotificationService {
     await init();
 
     if (kIsWeb) return;
-
-    await cancelDailyMotivation();
 
     final granted = await requestPermissions();
     if (!granted) {
@@ -212,34 +234,12 @@ class NotificationService {
       iOS: iosDetails,
     );
 
-    AndroidScheduleMode scheduleMode =
-        AndroidScheduleMode.inexactAllowWhileIdle;
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      final android = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
-      try {
-        final canExact =
-            await android?.canScheduleExactNotifications() ?? false;
-        scheduleMode = canExact
-            ? AndroidScheduleMode.exactAllowWhileIdle
-            : AndroidScheduleMode.inexactAllowWhileIdle;
-        _log('Android exact alarms allowed: $canExact (using $scheduleMode)');
-      } catch (e) {
-        _log(
-            'Failed to query exact alarm capability: $e (using $scheduleMode)');
-      }
-    }
-
-    await _plugin.zonedSchedule(
-      dailyNotificationId,
-      'Hafiz Pro',
-      message,
-      scheduled,
-      details,
-      androidScheduleMode: scheduleMode,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
-      matchDateTimeComponents: DateTimeComponents.time,
+    await _scheduleDaily(
+      id: dailyNotificationId,
+      title: 'Hafiz Pro',
+      body: message,
+      scheduled: scheduled,
+      details: details,
     );
 
     // Log to Mixpanel
@@ -251,10 +251,85 @@ class NotificationService {
     );
   }
 
-  Future<void> cancelDailyMotivation() async {
+  Future<void> cancelDailyMotivation() => cancel(dailyNotificationId);
+
+  Future<void> cancel(int id) async {
     await init();
     if (kIsWeb) return;
-    await _plugin.cancel(dailyNotificationId);
+    await _plugin.cancel(id);
+  }
+
+  /// Every day at [time]. Tapping it opens [adhkarId]. Doesn't ask for
+  /// permission, so it can run when the app starts.
+  Future<void> scheduleAdhkarReminder({
+    required int id,
+    required TimeOfDay time,
+    required String title,
+    required String body,
+    required String channelName,
+    required String adhkarId,
+  }) async {
+    await init();
+    if (kIsWeb) return;
+
+    await _scheduleDaily(
+      id: id,
+      title: title,
+      body: body,
+      scheduled: _nextInstanceOfTime(time),
+      payload: adhkarId,
+      details: NotificationDetails(
+        android: AndroidNotificationDetails(
+          'adhkar_reminders',
+          channelName,
+          importance: Importance.high,
+          priority: Priority.high,
+          icon: '@drawable/notification_logo',
+        ),
+        iOS: const DarwinNotificationDetails(
+          presentAlert: true,
+          presentBadge: true,
+          presentSound: true,
+        ),
+      ),
+    );
+  }
+
+  /// Repeats every day at the time of [scheduled].
+  Future<void> _scheduleDaily({
+    required int id,
+    required String title,
+    required String body,
+    required tz.TZDateTime scheduled,
+    required NotificationDetails details,
+    String? payload,
+  }) async {
+    await _plugin.zonedSchedule(
+      id,
+      title,
+      body,
+      scheduled,
+      details,
+      payload: payload,
+      androidScheduleMode: await _androidScheduleMode(),
+      uiLocalNotificationDateInterpretation:
+          UILocalNotificationDateInterpretation.absoluteTime,
+      matchDateTimeComponents: DateTimeComponents.time,
+    );
+  }
+
+  /// On the minute when the phone allows it, otherwise a little later.
+  Future<AndroidScheduleMode> _androidScheduleMode() async {
+    try {
+      final android = _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      final canExact = await android?.canScheduleExactNotifications() ?? false;
+      _log('Android exact alarms allowed: $canExact');
+      if (canExact) return AndroidScheduleMode.exactAllowWhileIdle;
+    } catch (e) {
+      _log('Failed to query exact alarm capability: $e');
+    }
+    return AndroidScheduleMode.inexactAllowWhileIdle;
   }
 
   /// Show an immediate test notification so users can see how it looks.
@@ -297,15 +372,5 @@ class NotificationService {
       debugPrint('Error showing test notification: $e');
       rethrow;
     }
-  }
-}
-
-extension _TZDateTimeMinuteComparison on tz.TZDateTime {
-  bool isSameMinuteAs(tz.TZDateTime other) {
-    return year == other.year &&
-        month == other.month &&
-        day == other.day &&
-        hour == other.hour &&
-        minute == other.minute;
   }
 }

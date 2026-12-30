@@ -428,7 +428,14 @@
   "adhkarSettingsVoiceTitle": "Sesi değiştir",
   "adhkarSettingsVoiceSubtitle": "Okuma sesini değiştirmek için sistem ayarlarını açın",
   "adhkarRemindersTitle": "Zikir hatırlatıcıları",
-  "adhkarRemindersSubtitle": "Günlük zikirleri okumanız hatırlatılsın",
+  "adhkarReminderMorning": "Sabah zikirleri",
+  "adhkarReminderEvening": "Akşam zikirleri",
+  "adhkarReminderMessage": "Zikirlerinizi okuma vakti",
+  "adhkarRemindersBlocked": "Hafiz Pro için bildirimler kapalı. Telefonunuzun ayarlarından izin verip tekrar deneyin.",
+  "adhkarRemindersOfferTitle": "Zikirlerinizi okumanız hatırlatılsın mı?",
+  "adhkarRemindersOfferTimes": "Sabah {morning}, akşam {evening}",
+  "turnOn": "Aç",
+  "notNow": "Şimdi değil",
   "quranProgressTitle": "Kur’an ilerlemesi",
   "quranProgressVersesRead": "{total} ayetten {read} tanesi okundu"
 }

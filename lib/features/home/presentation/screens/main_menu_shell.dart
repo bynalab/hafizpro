@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hafiz_test/util/platform_config.dart';
 import 'package:hafiz_test/features/adhkar/presentation/screens/adhkar_home_page.dart';
-import 'package:hafiz_test/features/adhkar/presentation/widgets/adhkar_settings_sheet.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/rating_service.dart';
 import 'package:hafiz_test/providers/audio_providers.dart';
@@ -163,12 +162,7 @@ class _MainMenuShellState extends ConsumerState<MainMenuShell>
                     bottomSpace: bottomSpace,
                   ),
                   if (PlatformConfig.showOnAllPlatforms)
-                    AdhkarHomePage(
-                      onOpenSettings: () {
-                        const AdhkarSettingsSheet().openBottomSheet(context);
-                      },
-                      bottomSpace: bottomSpace,
-                    ),
+                    AdhkarHomePage(bottomSpace: bottomSpace),
                 ],
               ),
               Align(

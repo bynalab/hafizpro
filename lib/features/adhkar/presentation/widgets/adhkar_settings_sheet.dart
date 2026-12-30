@@ -1,13 +1,19 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/core/di/locator.dart';
-import 'package:hafiz_test/services/tts_service.dart';
-import 'package:hafiz_test/core/constants/app_colors.dart';
+import 'package:hafiz_test/features/adhkar/data/adhkar_reminders.dart';
 import 'package:hafiz_test/features/settings/presentation/widgets/leading_circle.dart';
-import 'package:hafiz_test/util/l10n_extensions.dart';
+import 'package:hafiz_test/features/settings/presentation/widgets/settings_group.dart';
+import 'package:hafiz_test/features/settings/presentation/widgets/settings_tile.dart';
+import 'package:hafiz_test/services/analytics_service.dart';
+import 'package:hafiz_test/services/tts_service.dart';
 import 'package:hafiz_test/shared/widgets/app_switch.dart';
+import 'package:hafiz_test/util/l10n_extensions.dart';
 
-class AdhkarSettingsSheet extends StatefulWidget {
+/// The voice and the reminders. Every change is saved at once.
+class AdhkarSettingsSheet extends ConsumerStatefulWidget {
   const AdhkarSettingsSheet({super.key});
 
   Future<void> openBottomSheet(BuildContext context) {
@@ -24,44 +30,60 @@ class AdhkarSettingsSheet extends StatefulWidget {
   }
 
   @override
-  State<AdhkarSettingsSheet> createState() => _AdhkarSettingsSheetState();
+  ConsumerState<AdhkarSettingsSheet> createState() =>
+      _AdhkarSettingsSheetState();
 }
 
-class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
-  // Placeholder state for notifications
-  bool _notificationsEnabled = false;
-  TimeOfDay _notificationTime = const TimeOfDay(hour: 8, minute: 0);
+class _AdhkarSettingsSheetState extends ConsumerState<AdhkarSettingsSheet> {
+  late final AdhkarReminders _reminders;
+  bool _notificationsBlocked = false;
 
-  String formatTime(TimeOfDay time) {
-    final h = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
-    final m = time.minute.toString().padLeft(2, '0');
-    final suffix = time.period == DayPeriod.am ? 'AM' : 'PM';
-    return '$h:$m$suffix';
+  @override
+  void initState() {
+    super.initState();
+    _reminders = ref.read(adhkarRemindersProvider);
   }
 
-  Future<void> _pickTime() async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: _notificationTime,
+  Future<void> _turnOn(AdhkarReminder reminder, TimeOfDay time) async {
+    final wasOn = _reminders.isOn(reminder);
+    final allowed = await _reminders.turnOn(reminder, time);
+    if (allowed) _track(reminder, wasOn, true);
+    if (mounted) setState(() => _notificationsBlocked = !allowed);
+  }
+
+  Future<void> _turnOff(AdhkarReminder reminder) async {
+    await _reminders.turnOff(reminder);
+    _track(reminder, true, false);
+    if (mounted) setState(() {});
+  }
+
+  void _track(AdhkarReminder reminder, bool wasOn, bool isOn) {
+    if (wasOn == isOn) return;
+    AnalyticsService.trackSettingsChanged(
+      'adhkar_reminder_${reminder.name}',
+      wasOn,
+      isOn,
     );
-    if (picked != null) {
-      setState(() => _notificationTime = picked);
-    }
+  }
+
+  /// Choosing a time also turns the reminder on.
+  Future<void> _pickTime(AdhkarReminder reminder) async {
+    final time = await showTimePicker(
+      context: context,
+      initialTime: _reminders.timeOf(reminder),
+    );
+    if (time != null) await _turnOn(reminder, time);
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
-    return Padding(
-      padding: EdgeInsets.only(
-        left: 18,
-        right: 18,
-        top: 12,
-        bottom: MediaQuery.of(context).padding.bottom + 18,
-      ),
-      child: SafeArea(
-        top: false,
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -90,216 +112,62 @@ class _AdhkarSettingsSheetState extends State<AdhkarSettingsSheet> {
               ),
             ),
             const SizedBox(height: 24),
-
-            // Voice Section
-            Text(
-              context.l10n.adhkarSettingsVoiceGroup,
-              style: GoogleFonts.inter(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color:
-                    isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280),
-              ),
-            ),
-            const SizedBox(height: 8),
-            InkWell(
-              onTap: () {
-                Navigator.pop(context);
-                getIt<TtsService>().openSystemTtsSettings();
-              },
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1A1A1A) : AppColors.black50,
-                  borderRadius: BorderRadius.circular(12),
+            SettingsGroup(
+              title: context.l10n.adhkarSettingsVoiceGroup,
+              children: [
+                SettingsTile(
+                  leading: const LeadingCircle(Icons.record_voice_over_rounded),
+                  title: context.l10n.adhkarSettingsVoiceTitle,
+                  subtitle: context.l10n.adhkarSettingsVoiceSubtitle,
+                  onTap: () {
+                    Navigator.pop(context);
+                    getIt<TtsService>().openSystemTtsSettings();
+                  },
                 ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.record_voice_over_rounded,
-                      color: AppColors.green500,
-                      size: 24,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            context.l10n.adhkarSettingsVoiceTitle,
-                            style: GoogleFonts.cairo(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: isDark ? Colors.white : AppColors.black,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            context.l10n.adhkarSettingsVoiceSubtitle,
-                            style: GoogleFonts.inter(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w400,
-                              color: isDark
-                                  ? const Color(0xFF9CA3AF)
-                                  : AppColors.black,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      color: isDark ? Colors.white : const Color(0xFF111827),
-                    ),
-                  ],
-                ),
-              ),
+              ],
             ),
-
-            const SizedBox(height: 24),
-
-            // Notifications Section
-            Text(
-              context.l10n.notifications,
-              style: GoogleFonts.inter(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color:
-                    isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1A1A1A) : AppColors.black50,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
+            // Browsers can't schedule notifications.
+            if (!kIsWeb)
+              SettingsGroup(
+                title: context.l10n.adhkarRemindersTitle,
                 children: [
-                  const LeadingCircle.asset(
-                    'assets/icons/notification_bell.png',
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          context.l10n.adhkarRemindersTitle,
-                          style: GoogleFonts.cairo(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: isDark ? Colors.white : AppColors.black,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          context.l10n.adhkarRemindersSubtitle,
-                          style: GoogleFonts.inter(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w400,
-                            color: isDark
-                                ? const Color(0xFF9CA3AF)
-                                : AppColors.black,
-                          ),
-                        ),
-                      ],
+                  for (final (reminder, title, icon) in [
+                    (
+                      AdhkarReminder.morning,
+                      context.l10n.adhkarReminderMorning,
+                      Icons.wb_sunny_outlined,
                     ),
-                  ),
-                  AppSwitch(
-                    value: _notificationsEnabled,
-                    onChanged: (v) => setState(() => _notificationsEnabled = v),
-                  ),
+                    (
+                      AdhkarReminder.evening,
+                      context.l10n.adhkarReminderEvening,
+                      Icons.nights_stay_outlined,
+                    ),
+                  ])
+                    SettingsTile(
+                      leading: LeadingCircle(icon),
+                      title: title,
+                      subtitle: _reminders.timeOf(reminder).format(context),
+                      trailing: AppSwitch(
+                        value: _reminders.isOn(reminder),
+                        onChanged: (on) => on
+                            ? _turnOn(reminder, _reminders.timeOf(reminder))
+                            : _turnOff(reminder),
+                      ),
+                      onTap: () => _pickTime(reminder),
+                    ),
                 ],
               ),
-            ),
-            if (_notificationsEnabled) ...[
-              const SizedBox(height: 10),
-              InkWell(
-                onTap: _pickTime,
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                  decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF121212) : Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: isDark
-                          ? const Color(0xFF2A2A2A)
-                          : const Color(0xFFE5E7EB),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.access_time,
-                        size: 32,
-                        color: AppColors.black500,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              context.l10n.notificationTime,
-                              style: GoogleFonts.inter(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color:
-                                    isDark ? Colors.white : AppColors.black500,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              formatTime(_notificationTime),
-                              style: GoogleFonts.inter(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w500,
-                                color: isDark
-                                    ? const Color(0xFF9CA3AF)
-                                    : AppColors.black400,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Icon(
-                        Icons.chevron_right_rounded,
-                        color: isDark ? Colors.white : const Color(0xFF111827),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.green500,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                onPressed: () => Navigator.pop(context),
+            if (_notificationsBlocked)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 20),
                 child: Text(
-                  context.l10n.save,
+                  context.l10n.adhkarRemindersBlocked,
                   style: GoogleFonts.inter(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    fontSize: 13,
+                    color: theme.colorScheme.error,
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),

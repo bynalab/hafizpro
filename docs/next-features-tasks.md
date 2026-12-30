@@ -2,14 +2,14 @@
 
 What to build next, in order, with what each idea needs and what we leave out.
 
-**Status:** step 2 is done, apart from the Takbeer decision. Step 1 has a few small gaps, unticked below. Step 3 is next. **Last checked against the code:** 2026-12-30
+**Status:** step 2 is done, apart from the Takbeer decision. Step 1 has a few small gaps, unticked below. Step 3 is done, and step 4 is next. **Last checked against the code:** 2026-12-30
 
 | Step | Verdict | Status |
 |------|---------|--------|
 | 1. Reader fixes: Mushaf scroll, bismillah, flash | Do as asked | In progress |
 | 2. Simpler home screen | Do | Done |
-| 3. Grouped settings | Do | Next |
-| 4. Download from the surah card | Do, with a small icon | After 3 |
+| 3. Grouped settings | Do | Done |
+| 4. Download from the surah card | Do, with a small icon | Next |
 | 5. Share several verses, then part of a verse | Do, with limits | After 4 |
 | 6. Streak and badges | Do, but gentle and small | Last |
 
@@ -99,7 +99,10 @@ Settings was 12 rows in one list, in mixed order, and the reader's text settings
 - [x] Theme row: system, light, dark
 - [x] "Reading Preferences" opens the same sheet the reader uses, tall enough to show every option
 - [x] Translate the text that was English only: "Translation", the Adhkar settings sheet and the Quran Progress card
-- [ ] **Bug: Adhkar Reminders does nothing.** The switch and time aren't saved, and no reminder is scheduled. Make it work, or remove it
+- [x] Adhkar Reminders works: morning and evening each have a switch and a time, saved at once, and tapping a reminder opens the adhkar. Before, the switch did nothing
+- [x] They start off. A card on the Adhkar tab asks once: "Turn on" or "Not now"
+- [x] Opening the app in the same minute as the daily notification no longer brings a second one a minute later
+- [x] The daily notification survives restarting the phone. Before, it was cancelled until the app was next opened
 
 No search and no sub-pages: five short groups fit without them.
 

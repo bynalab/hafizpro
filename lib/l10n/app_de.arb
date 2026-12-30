@@ -428,7 +428,14 @@
   "adhkarSettingsVoiceTitle": "Stimme ändern",
   "adhkarSettingsVoiceSubtitle": "Systemeinstellungen öffnen, um die Vorlesestimme zu ändern",
   "adhkarRemindersTitle": "Adhkar-Erinnerungen",
-  "adhkarRemindersSubtitle": "An die täglichen Adhkar erinnern lassen",
+  "adhkarReminderMorning": "Morgen-Adhkar",
+  "adhkarReminderEvening": "Abend-Adhkar",
+  "adhkarReminderMessage": "Zeit für deine Adhkar",
+  "adhkarRemindersBlocked": "Benachrichtigungen sind für Hafiz Pro ausgeschaltet. Erlaube sie in den Einstellungen deines Telefons und versuche es erneut.",
+  "adhkarRemindersOfferTitle": "An deine Adhkar erinnern lassen?",
+  "adhkarRemindersOfferTimes": "Morgens um {morning}, abends um {evening}",
+  "turnOn": "Einschalten",
+  "notNow": "Nicht jetzt",
   "quranProgressTitle": "Koran-Fortschritt",
   "quranProgressVersesRead": "{read} von {total} Versen gelesen"
 }

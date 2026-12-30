@@ -49,8 +49,6 @@ import '../test_helper.dart';
 
 class MockQuranRepository extends Mock implements QuranRepository {}
 
-class MockNotificationService extends Mock implements NotificationService {}
-
 class MockAudioDownloadService extends Mock implements AudioDownloadService {}
 
 class FakeTarteelSelection extends Fake implements TarteelSelection {}
@@ -60,6 +58,7 @@ class MockSurahSource extends Mock implements SurahSource {}
 void main() {
   late AudioPlayer audioPlayer;
   late MockQuranRepository quran;
+  late MockNotificationService notifications;
   late AppRouter router;
 
   setUp(() {
@@ -91,6 +90,7 @@ void main() {
         .thenAnswer((_) async {});
     when(() => audio.setLoopMode(LoopMode.off)).thenAnswer((_) async {});
 
+    notifications = getIt<NotificationService>() as MockNotificationService;
     getIt.registerSingleton<ThemeController>(ThemeController());
 
     getIt.registerSingleton<RecitationVerificationService>(
@@ -109,6 +109,15 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
+  }
+
+  /// Phone-sized, with smaller text because the test font is extra wide.
+  void usePhoneSize(WidgetTester tester) {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 0.6;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   }
 
   Future<void> openHome(WidgetTester tester) async {
@@ -511,13 +520,7 @@ void main() {
     ]) {
       testWidgets('$card opens its own list and verse, back returns home',
           (tester) async {
-        // Phone-sized, with smaller text because the test font is extra wide.
-        tester.view.physicalSize = const Size(430, 932);
-        tester.view.devicePixelRatio = 1;
-        tester.platformDispatcher.textScaleFactorTestValue = 0.6;
-        addTearDown(tester.view.reset);
-        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-
+        usePhoneSize(tester);
         await openHome(tester);
         await tester.tap(find.byIcon(Icons.spa_outlined));
         await settle(tester);
@@ -547,6 +550,133 @@ void main() {
         expect(find.text(card), findsOneWidget);
       });
     }
+  });
+
+  group('adhkar reminders', () {
+    late Map<String, String> saved;
+
+    setUp(() {
+      saved = {};
+      final storage = GetIt.instance<IStorageService>() as MockIStorageService;
+      when(() => storage.getString(any(that: startsWith('adhkar_reminder'))))
+          .thenAnswer((call) => saved[call.positionalArguments.first]);
+      when(() => storage.setString(any(), any())).thenAnswer((call) async {
+        saved[call.positionalArguments.first as String] =
+            call.positionalArguments.last as String;
+        return true;
+      });
+
+      registerFallbackValue(const TimeOfDay(hour: 0, minute: 0));
+      when(
+        () => notifications.scheduleAdhkarReminder(
+          id: any(named: 'id'),
+          time: any(named: 'time'),
+          title: any(named: 'title'),
+          body: any(named: 'body'),
+          channelName: any(named: 'channelName'),
+          adhkarId: any(named: 'adhkarId'),
+        ),
+      ).thenAnswer((_) async {});
+    });
+
+    Future<void> openAdhkar(WidgetTester tester) async {
+      usePhoneSize(tester);
+      await openHome(tester);
+      await tester.tap(find.byIcon(Icons.spa_outlined));
+      await settle(tester);
+    }
+
+    Future<void> openSettings(WidgetTester tester) async {
+      await tester.tap(find.byIcon(Icons.settings).last);
+      await settle(tester);
+    }
+
+    Finder switchAt(int index) => find.byType(Switch).at(index);
+    bool isOn(WidgetTester tester, int index) =>
+        tester.widget<Switch>(switchAt(index)).value;
+
+    testWidgets('the switch is still on after closing the sheet',
+        (tester) async {
+      when(() => notifications.requestPermissions())
+          .thenAnswer((_) async => true);
+      await openAdhkar(tester);
+      await openSettings(tester);
+      expect(isOn(tester, 0), isFalse);
+
+      await tester.tap(switchAt(1));
+      await settle(tester);
+      await router.maybePop();
+      await settle(tester);
+      expect(find.byType(Switch), findsNothing);
+
+      // Turning one on also answers the card.
+      expect(find.text('Turn on'), findsNothing);
+
+      await openSettings(tester);
+      expect(isOn(tester, 0), isFalse);
+      expect(isOn(tester, 1), isTrue);
+    });
+
+    testWidgets('the card turns both on and goes away', (tester) async {
+      when(() => notifications.requestPermissions())
+          .thenAnswer((_) async => true);
+      await openAdhkar(tester);
+      expect(find.textContaining('6:00 AM'), findsOneWidget);
+
+      await tester.tap(find.text('Turn on'));
+      await settle(tester);
+      expect(find.text('Turn on'), findsNothing);
+      verify(() => notifications.requestPermissions()).called(1);
+
+      await openSettings(tester);
+      expect(isOn(tester, 0), isTrue);
+      expect(isOn(tester, 1), isTrue);
+    });
+
+    testWidgets('the card stays away after Not now', (tester) async {
+      await openAdhkar(tester);
+      await tester.tap(find.text('Not now'));
+      await settle(tester);
+      expect(find.text('Turn on'), findsNothing);
+
+      // As after a restart: a new page, the same storage.
+      await tester.pumpWidget(const SizedBox());
+      router = AppRouter(navigatorKey: appNavigatorKey);
+      await openAdhkar(tester);
+      expect(find.text('Turn on'), findsNothing);
+      verifyNever(() => notifications.requestPermissions());
+
+      await openSettings(tester);
+      expect(isOn(tester, 0), isFalse);
+      expect(isOn(tester, 1), isFalse);
+    });
+
+    testWidgets('the card says why when notifications are not allowed',
+        (tester) async {
+      when(() => notifications.requestPermissions())
+          .thenAnswer((_) async => false);
+      await openAdhkar(tester);
+      await tester.tap(find.text('Turn on'));
+      await settle(tester);
+
+      expect(find.textContaining('Notifications are off'), findsOneWidget);
+      expect(find.text('Not now'), findsOneWidget);
+      expect(saved, isEmpty);
+    });
+
+    testWidgets('says why when notifications are not allowed', (tester) async {
+      when(() => notifications.requestPermissions())
+          .thenAnswer((_) async => false);
+      await openAdhkar(tester);
+      await openSettings(tester);
+
+      await tester.tap(switchAt(0));
+      await settle(tester);
+
+      expect(isOn(tester, 0), isFalse);
+      expect(find.textContaining('Notifications are off'), findsOneWidget);
+      expect(saved, isEmpty);
+    });
   });
 
   testWidgets('coming back home asks for a review once it is due',
@@ -626,7 +756,6 @@ void main() {
       when(() => downloads.isSurahDownloaded(any(), any(), any(), any()))
           .thenAnswer((_) async => false);
       getIt.registerSingleton<AudioDownloadService>(downloads);
-      getIt.registerSingleton<NotificationService>(MockNotificationService());
       getIt.registerSingleton<SurahSource>(MockSurahSource());
     });
 
