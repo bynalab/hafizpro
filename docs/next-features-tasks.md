@@ -2,7 +2,7 @@
 
 What to build next, in order, with what each idea needs and what we leave out.
 
-**Status:** step 2 is done, apart from the Takbeer decision. Step 1 has a few small gaps, unticked below. Steps 3 to 5 are done. Step 6 is not for now: we finish the main app first. **Last checked against the code:** 2026-12-31
+**Status:** step 2 is done, apart from the Takbeer decision. Step 1 has a few small gaps, unticked below. Steps 3 to 5 are done. Step 6 is not for now: we finish the main app first. Steps 7 to 9 are planned, not started. **Last checked against the code:** 2026-12-31
 
 | Step | Verdict | Status |
 |------|---------|--------|
@@ -12,6 +12,11 @@ What to build next, in order, with what each idea needs and what we leave out.
 | 4. Download from the surah card | Do, with a small icon | Done |
 | 5. Share several verses, then part of a verse | Do, with limits | Done |
 | 6. Streak and badges | Not now | Kept below as a plan |
+| 7. Pages like a printed Quran | Do, after the release | Planned |
+| 8. Better Ayah Finder | Do, in two parts | Planned |
+| 9. Better recitation check in tests | Do, before step 8's download | Planned |
+
+Order for the new ones: the small fixes in 8 and 9 now, then the release, then 9, 7, and the on-phone recognition in 8 last.
 
 Test list for the whole app: [test-cases.md](test-cases.md). Small PRs, one per box group below.
 
@@ -27,7 +32,7 @@ Test list for the whole app: [test-cases.md](test-cases.md). Small PRs, one per 
 - [x] Changing the reader settings keeps the current verse. It used to go back to the start of the page or surah when nothing was playing
 - [x] Opens at the right verse when the app has just started. It used to land a few verses later, because the text shrinks when its font loads
 - [x] "Jump to verse" scrolls back to the verse that is already current
-- [ ] Mushaf shows each surah as one long page, because the Quran text in the app has no page numbers. Turning real Mushaf pages needs the page of all 6,236 verses
+- [ ] Mushaf shows each surah as one long page, because the Quran text in the app has no page numbers. Step 7 replaces it with real pages
 - [x] Focus on Android: a quick swipe that starts on the verse text turns the page. The selectable text used to take the swipe first. Checked by `test/features/quran/reader_layouts_test.dart`
 
 ### Reading progress counts everywhere
@@ -200,3 +205,122 @@ Eight to start, shown in Reading Insights:
 Not now: points, levels, leaderboards and "you're about to lose your streak" messages. They turn worship into a competition, and leaderboards also need accounts and a server.
 
 A tested verse means its audio finished playing. Tests have no right or wrong answer, so badges can't be about scores.
+
+---
+
+## 7. Pages like a printed Quran
+
+The 604 pages of the Madinah Mushaf: 15 lines each, the same words on every line as the printed copy, turned from right to left. People who memorise remember where a verse sits on the page, so the lines have to match exactly.
+
+**Verdict:** do it, and let it replace today's Mushaf layout, which is one long scroll per surah. List and Focus stay as they are.
+
+### What we use
+
+The Quran text already in the app, and the fonts already in the reader. Nothing is downloaded and no API is called.
+
+The one thing the app doesn't have is where each page and line ends. That's one small table, about 0.1 MB zipped, added to the Quran database once. It comes from [QUL](https://qul.tarteel.ai/resources/mushaf-layout/kfgqpc-v2-layout-1421h-print) and follows the 1421H Madinah print.
+
+Checked on 2026-12-31 against all 604 pages:
+
+- Every word of our text lands on a page once, in order. 83,617 of the 83,619 words compared are on the same page and line as on quran.com. 3 verses couldn't be compared
+- QUL splits four words differently from us: 15:7, 27:20, 36:22 and 37:130. The table has to allow for that, or every line after them is wrong
+- Pages 3, 440 and 582 were drawn with Amiri and Scheherazade New, and the lines fit
+
+The letters won't be shaped exactly like the printed copy. That needs 604 extra fonts, 208 MB in total, so we leave it out.
+
+### Before building
+
+- [ ] Read the licence of the page data and add the credit it asks for
+- [ ] Compare 10 pages with a printed 1421H copy, by someone who knows the Mushaf
+- [ ] Check two lines against the printed copy, where QUL and quran.com put one word on different lines: page 400, line 5 (29:33) and page 443, line 12 (36:52)
+
+### Pages
+
+- [ ] A test that every word of all 6,236 verses appears once, in order, over 604 pages
+- [ ] 15 lines that fill the screen width, with the short lines centred as in print
+- [ ] Surah title and bismillah on their own lines. Pages 1 and 2 have their own shape
+- [ ] One page can hold the end of one surah and the start of others, so the reader opens by page, not by surah
+- [ ] Surah name, juz and page number on every page
+- [ ] "Go to page"
+- [ ] Uses the font chosen in the reader settings, and fits the lines again when that font arrives
+- [ ] Light and dark
+- [ ] Text size is set by the page, so the size setting is hidden here. Landscape and small screens scroll up and down inside the page
+
+### What must keep working
+
+- [ ] The current verse is highlighted while it plays, and the page turns with it, also into the next surah
+- [ ] Opening a surah, juz, bookmark, link or "Continue reading" lands on the right page
+- [ ] Hold a verse for the menu: Play from here, share, bookmark. Selecting part of a verse to share still works
+- [ ] Reading progress counts the verses on a page
+- [ ] People who had Mushaf selected get the new pages
+
+---
+
+## 8. Better Ayah Finder
+
+It listens with the phone's own speech recognition, which is made for everyday Arabic, then compares the text with every verse.
+
+### Small fixes, now
+
+- [ ] Leaving the screen while listening turns the microphone off. Nothing in the code does this today
+- [ ] If the microphone is refused, or the phone has no speech recognition, say so. It keeps showing that it's listening
+- [ ] Remove the recording code nothing uses
+
+### Better matching
+
+The unmerged branch `feature/offline-ayah-recognition` already has a matcher made for the Quran. Right verse in first place, out of the same 150 verses, using typed text with invented mistakes, not real voices:
+
+| Recited | Today | That matcher |
+|---------|-------|--------------|
+| First 5 words | 142 | 137 |
+| First 5 words, one misheard | 93 | 135 |
+| 8 words from the middle, some misheard | 127 | 147 |
+| Whole verse, 1 in 5 words misheard | 150 | 148 |
+| Two verses together | 101 | 150 |
+
+- [ ] Move that matcher and its tests into the finder. The branch is too old to merge
+- [ ] Ordinary and Quran spelling match, such as الصلاة and ٱلصَّلَوٰةَ
+- [ ] Show one clear answer, or up to 5 possible ones, instead of up to 25
+- [ ] A verse found in several places, like 55:13, lists the places instead of guessing
+- [ ] When it isn't sure, say so and suggest reciting a little more
+
+### Recognition on the phone, last
+
+The same branch runs a speech model made for Arabic with full vowel marks. It works offline and the voice never leaves the phone. It's an optional 88 MB download, needs iOS 16 (the app supports 15 today), and has never run on a real phone.
+
+- [ ] Record about 30 recitations: different people, speeds and verse lengths, some with noise
+- [ ] Try the model and the phone's own recognition on the same recordings, on a real Android phone and an iPhone. Compare right answers, speed and memory
+- [ ] Build it only if it's clearly better. Then use it for step 9 too
+
+---
+
+## 9. Better recitation check in tests
+
+"Guess the next ayah" gives the whole recitation one score, and 90% counts as "Perfectly Correct". One mistake barely changes the score of a long verse. How often a wrong recitation still counts as perfect, out of 400 verses of each length, using typed text:
+
+| Verse length | One word left out | One word wrong |
+|--------------|-------------------|----------------|
+| 5 to 9 words | 44% | 6% |
+| 10 to 19 words | 98% | 72% |
+| 20 words or more | 100% | 100% |
+
+### Small fixes, now
+
+- [ ] Replace "Perfectly Correct" and "Incorrect" with wording that doesn't promise more than it knows, such as "Sounds right" and "Didn't match. Try again?"
+- [ ] Turn the microphone off when leaving, and say so when it's refused, as in step 8
+- [ ] When nothing was heard, say so. Nothing is shown today
+- [ ] The hint says "Tap to identify Ayah", which belongs to the finder
+- [ ] The live text is hard to read in dark mode
+- [ ] On the last verse of a surah, say there is no next verse before recording, not after
+
+### Word by word
+
+- [ ] Compare each word with the expected verse, using the same spelling rules as step 8
+- [ ] Show the verse with missed words and different words marked. The colours aren't the only sign
+- [ ] Reciting on into the next verse doesn't count against you
+- [ ] The bismillah and "A'udhu billah" before the verse are ignored
+- [ ] If a different verse was recited, say which one
+- [ ] If most of it wasn't understood, say "We couldn't hear that clearly", not that it was wrong
+- [ ] Buttons for Try again, Listen to the verse and Next
+
+It can only check words. It can't judge tajweed or vowel marks, and the screen says so. It stays "experimental" until it has been measured on the recordings from step 8. The results don't count towards scores or badges.
