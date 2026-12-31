@@ -43,7 +43,9 @@ void main() {
     final speech = MockRecitationService();
     when(() => speech.startListening(any())).thenAnswer((call) async {
       (call.positionalArguments.first as void Function(String))('heard');
+      return ListenStart.listening;
     });
+    when(speech.stopListening).thenAnswer((_) async {});
     getIt
       ..registerSingleton<QuranSearchService>(search)
       ..registerSingleton<RecitationVerificationService>(speech);
@@ -68,5 +70,35 @@ void main() {
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.text('112:1'), findsOneWidget);
+  });
+
+  testWidgets('turns the microphone off when leaving, and says when refused',
+      (tester) async {
+    final search = MockQuranSearchService();
+    when(search.init).thenAnswer((_) async {});
+    when(() => search.search(any())).thenReturn([]);
+    final speech = MockRecitationService();
+    when(() => speech.startListening(any()))
+        .thenAnswer((_) async => ListenStart.notAllowed);
+    when(speech.stopListening).thenAnswer((_) async {});
+    getIt
+      ..registerSingleton<QuranSearchService>(search)
+      ..registerSingleton<RecitationVerificationService>(speech);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AyahFinderPage(),
+      ),
+    );
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Tap to identify Ayah'), findsOneWidget);
+    expect(find.textContaining('Allow the microphone'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    verify(speech.stopListening).called(1);
   });
 }

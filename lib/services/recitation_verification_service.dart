@@ -1,10 +1,11 @@
 import 'package:flutter/foundation.dart';
-import 'package:record/record.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:string_similarity/string_similarity.dart';
 import 'package:hafiz_test/util/arabic_text_normalizer.dart';
-import 'package:path_provider/path_provider.dart';
+
+/// What happened when we tried to listen.
+enum ListenStart { listening, notAllowed, unavailable }
 
 enum RecitationResultType { correct, almostCorrect, incorrect }
 
@@ -27,10 +28,8 @@ class RecitationResult {
 /// hints, long [pauseFor]/[listenFor], and auto-resume on [SpeechToText.doneStatus]
 /// while the user session is active, merging final segments into one transcript.
 class RecitationVerificationService {
-  AudioRecorder? __recorder;
   SpeechToText? __speechToText;
 
-  AudioRecorder get _recorder => __recorder ??= AudioRecorder();
   SpeechToText get _speechToText => __speechToText ??= SpeechToText();
 
   bool _isInitialized = false;
@@ -146,54 +145,26 @@ class RecitationVerificationService {
     );
   }
 
-  Future<void> startRecording() async {
-    final hasPermission = await _recorder.hasPermission();
-    if (!hasPermission) {
-      debugPrint('Microphone permission denied');
-      return;
-    }
-
-    final dir = await getApplicationDocumentsDirectory();
-    final path =
-        '${dir.path}/recitation_${DateTime.now().millisecondsSinceEpoch}.m4a';
-
-    await _recorder.start(const RecordConfig(), path: path);
-    debugPrint('Recording started at $path');
-  }
-
-  Future<String?> stopRecordingAndGetText() async {
-    final path = await _recorder.stop();
-    debugPrint('Recording stopped at $path');
-
-    if (path == null) return null;
-
-    // Here we would ideally send the file to a cloud STT if local STT is not enough.
-    // For local STT using speech_to_text, it works in real-time.
-    // However, the user request says: "Convert the recorded Arabic recitation into text using speech-to-text."
-    // If we use the plugin, it usually listens while recording.
-    // We'll return the last recognized text from a temporary variable if using real-time,
-    // or implement a file-based STT if available.
-
-    // To keep it simple as requested, let's assume we use the plugin's real-time listening
-    // but the user wants it triggered by "Start/Stop" buttons.
-    return null; // Placeholder for now, will refine in integration
-  }
-
-  Future<void> startListening(Function(String) onResult) async {
-    await init();
-    if (!_isInitialized) return;
-
+  Future<ListenStart> startListening(Function(String) onResult) async {
     _onResultCallback = onResult;
     _committedSegments.clear();
     _continuousSession = true;
     _resumeChain = Future<void>.value();
 
     try {
-      await _beginListenSession();
+      await init();
+      if (!_isInitialized) {
+        _continuousSession = false;
+        return ListenStart.notAllowed;
+      }
+
+      // The screen may have closed while the phone asked for permission.
+      if (_continuousSession) await _beginListenSession();
+      return ListenStart.listening;
     } catch (e) {
       _continuousSession = false;
       debugPrint('Error starting listening: $e');
-      rethrow;
+      return ListenStart.unavailable;
     }
   }
 

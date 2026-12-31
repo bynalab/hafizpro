@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hafiz_test/util/arabic_text_normalizer.dart';
 import 'package:hafiz_test/services/recitation_verification_service.dart';
@@ -50,6 +53,50 @@ void main() {
     test('verify should score incorrect', () {
       final result = service.verify('بسم الله', 'الحمد لله');
       expect(result.type, RecitationResultType.incorrect);
+    });
+  });
+
+  group('Listening', () {
+    const channel = MethodChannel('plugin.csdcorp.com/speech_to_text');
+    final messenger =
+        TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
+    late List<String> calls;
+
+    void phoneAnswers(FutureOr<bool> Function() onInitialize) {
+      calls = [];
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call.method);
+        return call.method == 'initialize' ? await onInitialize() : true;
+      });
+    }
+
+    tearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    test('says why it cannot listen', () async {
+      phoneAnswers(() => false);
+      expect(
+        await RecitationVerificationService().startListening((_) {}),
+        ListenStart.notAllowed,
+      );
+
+      phoneAnswers(() => throw PlatformException(code: 'notAvailable'));
+      expect(
+        await RecitationVerificationService().startListening((_) {}),
+        ListenStart.unavailable,
+      );
+    });
+
+    test('stays off when the screen closed during the permission question',
+        () async {
+      final answer = Completer<bool>();
+      phoneAnswers(() => answer.future);
+      final service = RecitationVerificationService();
+      final start = service.startListening((_) {});
+      await service.stopListening();
+      answer.complete(true);
+      await start;
+
+      expect(calls, isNot(contains('listen')));
     });
   });
 }

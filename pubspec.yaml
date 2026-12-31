@@ -45,7 +45,6 @@ dependencies:
   package_info_plus: ^9.0.0
   hive: ^2.2.3
   hive_flutter: ^1.1.0
-  record: ^6.2.0
   speech_to_text: ^7.0.0
   string_similarity: ^2.0.0
   share_plus: ^10.1.4

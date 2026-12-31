@@ -927,7 +927,7 @@
   "@recitationYourRecitation": {
     "description": "Label above recognized Arabic text."
   },
-  "recitationResultPerfect": "MashaAllah! Perfectly Correct",
+  "recitationResultPerfect": "Sounds right, MashaAllah!",
   "@recitationResultPerfect": {
     "description": "Message when recitation matches fully."
   },
@@ -935,7 +935,23 @@
   "@recitationResultAlmost": {
     "description": "Message when recitation is close."
   },
-  "recitationResultIncorrect": "Incorrect. Please try again",
+  "recitationShowVerse": "Show verse",
+  "@recitationShowVerse": {
+    "description": "Button that shows the verse after a recitation that did not match."
+  },
+  "recitationNothingHeard": "We didn't hear anything. Try again",
+  "@recitationNothingHeard": {
+    "description": "Shown after recording when no speech was recognized."
+  },
+  "listeningNotAllowed": "Allow the microphone and speech recognition in your phone's settings to use this",
+  "@listeningNotAllowed": {
+    "description": "Shown when the microphone or speech recognition permission is refused."
+  },
+  "listeningUnavailable": "Speech recognition isn't available on this phone",
+  "@listeningUnavailable": {
+    "description": "Shown when the phone has no speech recognition."
+  },
+  "recitationResultIncorrect": "That didn't match. Please try again",
   "@recitationResultIncorrect": {
     "description": "Message when recitation does not match."
   },
