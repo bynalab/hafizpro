@@ -24,15 +24,20 @@ class VerseTextMenu extends StatelessWidget {
   /// its own play button.
   final VoidCallback? Function(TextSelection selection)? playFrom;
 
-  void _play(VoidCallback play) {
+  /// Also clears the selection, because the Mushaf doesn't follow the audio
+  /// while words are selected.
+  void _close() {
     text.hideToolbar();
-    // Otherwise the words stay selected over the highlighted verse.
     text.widget.focusNode.unfocus();
+  }
+
+  void _play(VoidCallback play) {
+    _close();
     play();
   }
 
   void _share(VerseExcerpt excerpt) {
-    text.hideToolbar();
+    _close();
     if (!excerpt.fitsInImage) {
       AppMessenger.showLocalizedSnackBar((l10n) => l10n.verseShareTooLong);
       return;

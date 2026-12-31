@@ -227,7 +227,9 @@ class ReaderAlternateLayoutCoordinator {
   void _animateMushafPage(int page, bool Function() isMounted) {
     void animate() {
       final c = mushafPageController;
-      if (c != null && c.hasClients) {
+      // Moving to the page that is already open closes the menu on selected
+      // words.
+      if (c != null && c.hasClients && c.page != page) {
         c.animateToPage(
           page,
           duration: _pageAnimDuration,

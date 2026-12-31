@@ -6,6 +6,7 @@ import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/mushaf_surah_layout.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/mushaf_verses_on_screen.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_mushaf_panel.dart';
+import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
 import 'package:visibility_detector/visibility_detector.dart';
@@ -40,6 +41,8 @@ void main() {
     double fontSize,
   ) =>
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: QuranMushafPanel(
             lines: lines,
@@ -177,6 +180,31 @@ void main() {
     final (top, bottom, height) = verseOnPage(tester, 10);
     expect(bottom - top, greaterThan(height));
     expect(top, closeTo(0, 1));
+  });
+
+  testWidgets('keeps the selected words while the audio moves on',
+      (tester) async {
+    // Text only loses its selection while the app is open.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    final current = ValueNotifier<int?>(0);
+    await openPanel(tester, current);
+    final (before, _, _) = verseOnPage(tester, 0);
+    await tester.longPressAt(const Offset(400, 200));
+    await tester.pumpAndSettle();
+    expect(find.text('Play from here'), findsOneWidget);
+
+    for (final index in [1, 15]) {
+      current.value = index;
+      await tester.pumpAndSettle();
+      expect(find.text('Play from here'), findsOneWidget);
+      expect(verseOnPage(tester, 0).$1, before);
+    }
+
+    await tester.tap(find.text('Play from here'));
+    await tester.pumpAndSettle();
+    current.value = 16;
+    await tester.pumpAndSettle();
+    expectFullyVisible(tester, 16);
   });
 
   testWidgets('does not move when the verse is already visible',

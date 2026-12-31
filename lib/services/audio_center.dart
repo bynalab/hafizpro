@@ -490,6 +490,12 @@ class AudioCenter extends Notifier<AudioState> {
 
     _switchToReading();
 
+    // A repeat only has its own verses loaded. Any other verse ends it.
+    final range = state.repeatRange;
+    if (range != null && (index + 1 < range.start || index + 1 > range.end)) {
+      return toggleSurah(surah, startIndex: index, forceReload: true);
+    }
+
     // If the surah is already loaded, just seek to the requested ayah index and
     // continue the playlist instead of re-toggling (which would pause/resume).
     if (state.isCurrentSurah(surah.number) && audioPlayer.sequence.isNotEmpty) {

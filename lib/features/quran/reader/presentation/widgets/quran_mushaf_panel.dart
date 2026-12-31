@@ -208,22 +208,13 @@ String _verseNumber(MushafVerseLine line) =>
 
 List<InlineSpan> _mushafVerseSpans({
   required List<MushafVerseLine> verses,
-  required int? playingIdx,
-  required ReadingPreferences prefs,
-  required Color textColor,
-  required bool dark,
+  required TextStyle style,
 }) {
-  final baseStyle = _mushafArabicTextStyle(prefs, textColor);
-  final highlight =
-      const Color(0xFF78B7C6).withValues(alpha: dark ? 0.18 : 0.12);
-
   return [
     for (final (i, verse) in verses.indexed) ...[
-      if (i > 0) TextSpan(text: _verseGap, style: baseStyle),
+      if (i > 0) TextSpan(text: _verseGap, style: style),
       TextSpan(
-        style: baseStyle.copyWith(
-          backgroundColor: playingIdx == verse.playingIndex ? highlight : null,
-        ),
+        style: style,
         children: [
           TextSpan(text: _verseText(verse)),
           TextSpan(
@@ -246,6 +237,33 @@ List<TextSelection> _verseSelections(List<MushafVerseLine> verses) {
     start = end + _verseGap.length;
   }
   return selections;
+}
+
+/// Paints the highlight behind the current verse. Styling the text instead would
+/// clear the words people have selected each time the verse changes.
+class _VerseHighlightPainter extends CustomPainter {
+  _VerseHighlightPainter({
+    required this.currentVerse,
+    required this.boxesOf,
+    required this.color,
+  }) : super(repaint: currentVerse);
+
+  final ValueListenable<int?> currentVerse;
+
+  /// Where a verse is, one box or more for each line.
+  final Iterable<Rect> Function(int? verse) boxesOf;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    for (final box in boxesOf(currentVerse.value)) {
+      canvas.drawRect(box, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_VerseHighlightPainter oldDelegate) => true;
 }
 
 class _MushafSurahBoundaryHeader extends StatelessWidget {
@@ -466,6 +484,9 @@ class _MushafAyahBlockState extends State<_MushafAyahBlock> {
     final text = _findEditable(_textKey.currentContext?.findRenderObject());
     if (index < 0 || text == null) return;
 
+    // Keeps the words people are selecting in view.
+    if (text.selection?.isCollapsed == false) return;
+
     final verse = _verseRect(text, _selections[index]);
     if (verse != null) _scrollPageTo(context, text, rect: verse);
   }
@@ -568,6 +589,17 @@ class _MushafAyahBlockState extends State<_MushafAyahBlock> {
     return () => widget.onPlayFrom(widget.verses[verse].playingIndex);
   }
 
+  Iterable<Rect> _boxesOf(int? current) {
+    final index =
+        widget.verses.indexWhere((verse) => verse.playingIndex == current);
+    final text = _findEditable(_textKey.currentContext?.findRenderObject());
+    if (index < 0 || text == null) return const [];
+
+    return text
+        .getBoxesForSelection(_selections[index])
+        .map((box) => box.toRect());
+  }
+
   Rect? _verseRect(RenderEditable text, TextSelection verse) {
     final boxes = text.getBoxesForSelection(verse);
     if (boxes.isEmpty) return null;
@@ -602,17 +634,19 @@ class _MushafAyahBlockState extends State<_MushafAyahBlock> {
               (widget.progressController, widget.verses.first.playingIndex),
             ),
             onVisibilityChanged: _updateProgress,
-            child: ValueListenableBuilder(
-              valueListenable: widget.playingIndexNotifier,
-              builder: (context, playingIdx, _) => SelectableText.rich(
+            child: CustomPaint(
+              painter: _VerseHighlightPainter(
+                currentVerse: widget.playingIndexNotifier,
+                boxesOf: _boxesOf,
+                color: const Color(0xFF78B7C6)
+                    .withValues(alpha: widget.dark ? 0.18 : 0.12),
+              ),
+              child: SelectableText.rich(
                 key: _textKey,
                 TextSpan(
                   children: _mushafVerseSpans(
                     verses: widget.verses,
-                    playingIdx: playingIdx,
-                    prefs: prefs,
-                    textColor: widget.textColor,
-                    dark: widget.dark,
+                    style: baseStyle,
                   ),
                 ),
                 textAlign: TextAlign.justify,
