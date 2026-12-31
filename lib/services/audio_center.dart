@@ -300,12 +300,6 @@ class AudioCenter extends Notifier<AudioState> {
 
   int get readingPlaylistIndexOffset => _readingPlaylistIndexOffset;
 
-  /// Whether the player is on the bismillah track added before verse 1.
-  bool get isAtBismillah =>
-      state.playbackOwner == PlaybackOwner.reading &&
-      _readingPlaylistIndexOffset == 1 &&
-      audioPlayer.currentIndex == 0;
-
   /// Plays [start] through [end] (inclusive ayah indexes) on loop.
   ///
   /// `LoopMode.all` repeats whatever playlist is loaded, so this is the same
@@ -514,6 +508,11 @@ class AudioCenter extends Notifier<AudioState> {
   int _juzTrackOf(int verseIndex) => _juzTracks.lastIndexWhere(
         (track) => !track.isBismillah && track.verseIndex <= verseIndex,
       );
+
+  /// Whether the loaded juz is at the track that contains a verse.
+  bool isAtJuzVerse(int verseIndex) =>
+      state.juzPosition ==
+      _juzTracks.elementAtOrNull(max(0, _juzTrackOf(verseIndex)));
 
   /// Plays from a verse, counted from the start of the juz, and carries on.
   Future<void> playJuzFromVerse(JuzModel juz, int verseIndex) async {

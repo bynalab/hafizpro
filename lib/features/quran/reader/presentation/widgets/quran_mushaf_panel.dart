@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hafiz_test/extension/quran_extension.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/mushaf_surah_layout.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/mushaf_verses_on_screen.dart';
@@ -33,6 +34,7 @@ class QuranMushafPanel extends StatelessWidget {
     required this.onPageChanged,
     required this.playingIndexNotifier,
     required this.currentBismillah,
+    required this.onPlayFrom,
     required this.dark,
     required this.contentBottomInset,
     this.readingProgressController,
@@ -53,6 +55,9 @@ class QuranMushafPanel extends StatelessWidget {
 
   /// The verse that the bismillah being recited comes before.
   final ValueListenable<int?> currentBismillah;
+
+  /// Plays from the verse picked in the menu on selected text.
+  final ValueChanged<int> onPlayFrom;
   final bool dark;
 
   /// Clears [BottomAudioControls] when visible; 0 when hidden (see
@@ -107,6 +112,7 @@ class QuranMushafPanel extends StatelessWidget {
                         dark: dark,
                         playingIndexNotifier: playingIndexNotifier,
                         currentBismillah: currentBismillah,
+                        onPlayFrom: onPlayFrom,
                         readingProgressController: readingProgressController,
                         showSurahBoundaries: showSurahBoundaries,
                       ),
@@ -391,6 +397,7 @@ class _MushafAyahBlock extends StatefulWidget {
     required this.versesOnScreen,
     required this.progressController,
     required this.playingIndexNotifier,
+    required this.onPlayFrom,
     required this.prefs,
     required this.textColor,
     required this.dark,
@@ -400,6 +407,7 @@ class _MushafAyahBlock extends StatefulWidget {
   final MushafVersesOnScreen versesOnScreen;
   final ReadingProgressController? progressController;
   final ValueNotifier<int?> playingIndexNotifier;
+  final ValueChanged<int> onPlayFrom;
   final ReadingPreferences prefs;
   final Color textColor;
   final bool dark;
@@ -549,6 +557,17 @@ class _MushafAyahBlockState extends State<_MushafAyahBlock> {
     );
   }
 
+  /// Plays from the verse that [selection] starts in. Null when the reciter has
+  /// one file per surah, because that can't start at a verse.
+  VoidCallback? _playFrom(TextSelection selection) {
+    if (widget.verses.first.surah.isSurahLevelAudio) return null;
+
+    final verse =
+        _selections.indexWhere((verse) => verse.end > selection.start);
+    if (verse < 0) return null;
+    return () => widget.onPlayFrom(widget.verses[verse].playingIndex);
+  }
+
   Rect? _verseRect(RenderEditable text, TextSelection verse) {
     final boxes = text.getBoxesForSelection(verse);
     if (boxes.isEmpty) return null;
@@ -608,8 +627,11 @@ class _MushafAyahBlockState extends State<_MushafAyahBlock> {
                   leadingDistribution: TextLeadingDistribution.even,
                   forceStrutHeight: true,
                 ),
-                contextMenuBuilder: (_, text) =>
-                    VerseTextMenu(text: text, excerptOf: _excerptOf),
+                contextMenuBuilder: (_, text) => VerseTextMenu(
+                  text: text,
+                  excerptOf: _excerptOf,
+                  playFrom: _playFrom,
+                ),
               ),
             ),
           ),
@@ -628,6 +650,7 @@ class _MushafSlicePage extends StatelessWidget {
     required this.dark,
     required this.playingIndexNotifier,
     required this.currentBismillah,
+    required this.onPlayFrom,
     required this.readingProgressController,
     required this.showSurahBoundaries,
   });
@@ -639,6 +662,7 @@ class _MushafSlicePage extends StatelessWidget {
   final bool dark;
   final ValueNotifier<int?> playingIndexNotifier;
   final ValueListenable<int?> currentBismillah;
+  final ValueChanged<int> onPlayFrom;
   final ReadingProgressController? readingProgressController;
   final bool showSurahBoundaries;
 
@@ -658,6 +682,7 @@ class _MushafSlicePage extends StatelessWidget {
         versesOnScreen: versesOnScreen,
         progressController: readingProgressController,
         playingIndexNotifier: playingIndexNotifier,
+        onPlayFrom: onPlayFrom,
         prefs: prefs,
         textColor: textColor,
         dark: dark,
@@ -727,6 +752,7 @@ class _MushafSlicePage extends StatelessWidget {
                 versesOnScreen: versesOnScreen,
                 progressController: readingProgressController,
                 playingIndexNotifier: playingIndexNotifier,
+                onPlayFrom: onPlayFrom,
                 prefs: prefs,
                 textColor: textColor,
                 dark: dark,

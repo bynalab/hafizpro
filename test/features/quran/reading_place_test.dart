@@ -155,7 +155,7 @@ void main() {
                 const Offset(200, 130), const Offset(400, 0), 1500);
           } else {
             await tester.dragFrom(
-                const Offset(400, 500), const Offset(0, -400));
+                const Offset(400, 420), const Offset(0, -400));
           }
           await settle(tester);
           final (savedSurah, ayah, _) = (await leave(tester))!;

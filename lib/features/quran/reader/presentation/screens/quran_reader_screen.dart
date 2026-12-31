@@ -359,8 +359,6 @@ class _QuranViewState extends ConsumerState<QuranView> {
   @override
   Widget build(BuildContext context) {
     ref.listen(audioCenterProvider, (_, audio) => _onAudioChanged(audio));
-    final audioUiState =
-        ref.watch(audioCenterProvider.select((audio) => audio.uiState));
     final isCurrentSurah = ref.watch(
       audioCenterProvider
           .select((audio) => audio.isCurrentSurah(widget.surah.number)),
@@ -368,6 +366,10 @@ class _QuranViewState extends ConsumerState<QuranView> {
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final readerPrefs = ReadingPreferences.fromStorage(_storage);
+    final audioUiState = BottomAudioControls.stateIn(
+      readerPrefs.readerViewMode,
+      ref.watch(audioCenterProvider.select((audio) => audio.uiState)),
+    );
     final surahNumber = widget.surah.number;
     final surah = viewModel.surah;
 
@@ -465,6 +467,7 @@ class _QuranViewState extends ConsumerState<QuranView> {
                         ],
                       ),
                       BottomAudioControls(
+                        uiState: audioUiState,
                         playingIndexListenable: viewModel.playingIndexNotifier,
                         titleBuilder: (index) {
                           final surah = viewModel.surah;

@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/audio_play_pause_button.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/audio_bar_expanded.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/audio_bar_collapsed.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +23,7 @@ import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/services/audio_services.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/services/storage/shared_prefs_storage_service.dart';
+import 'package:hafiz_test/util/internet_checker.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
@@ -42,6 +46,7 @@ void main() {
   /// The playlist and track the fake player has loaded.
   late List<AudioSource> playlist;
   int? track;
+  late bool isPlaying;
 
   setUpAll(() {
     registerFallbackValue(Duration.zero);
@@ -57,6 +62,7 @@ void main() {
     addTearDown(tracks.close);
     playlist = [];
     track = null;
+    isPlaying = true;
 
     final player = MockAudioPlayer();
     when(() => player.playerStateStream)
@@ -74,7 +80,7 @@ void main() {
     when(() => player.loopMode).thenReturn(LoopMode.off);
     when(() => player.speed).thenReturn(1);
     when(() => player.duration).thenReturn(null);
-    when(() => player.playing).thenReturn(true);
+    when(() => player.playing).thenAnswer((_) => isPlaying);
     when(() => player.currentIndex).thenAnswer((_) => track);
     when(() => player.sequence)
         .thenAnswer((_) => playlist.whereType<IndexedAudioSource>().toList());
@@ -90,6 +96,8 @@ void main() {
       playlist = call.positionalArguments.first as List<AudioSource>;
     });
     when(() => services.pause(audioName: any(named: 'audioName')))
+        .thenAnswer((_) async {});
+    when(() => services.stop(audioName: any(named: 'audioName')))
         .thenAnswer((_) async {});
     when(() => services.play(audioName: any(named: 'audioName')))
         .thenAnswer((_) async {});
@@ -162,6 +170,74 @@ void main() {
 
       goToTrack(0);
       expectBismillah(reader);
+    });
+
+    test('play starts from the verse that was opened', () async {
+      final reader = await openSurah(78);
+      reader.playingIndexNotifier.goTo(19);
+      await reader.togglePlayPause();
+
+      expect(track, 19);
+      expectVerse(reader, 19);
+    });
+
+    test('play starts from the verse opened while other audio plays', () async {
+      await audio.toggleSurah(findSurahByNumber(79));
+      final reader = await openSurah(78);
+      reader.playingIndexNotifier.goTo(19);
+      goToTrack(5);
+      await reader.togglePlayPause();
+
+      expect(track, 19);
+      expectVerse(reader, 19);
+    });
+
+    test('play starts from a verse opened while paused at another', () async {
+      final reader = await openSurah(78);
+      await reader.togglePlayPause();
+      goToTrack(4);
+      isPlaying = false;
+      reader.playingIndexNotifier.goTo(19);
+      await reader.togglePlayPause();
+
+      // The bismillah is the first track.
+      expect(track, 20);
+      expectVerse(reader, 19);
+    });
+
+    test('play carries on when paused at the same verse', () async {
+      final reader = await openSurah(78);
+      await reader.togglePlayPause();
+      goToTrack(4);
+      isPlaying = false;
+      final player = audio.audioPlayer;
+      clearInteractions(player);
+      await reader.togglePlayPause();
+
+      verifyNever(() => player.seek(any(), index: any(named: 'index')));
+    });
+
+    test('play starts from the beginning after the audio was closed', () async {
+      final reader = await openSurah(78);
+      await reader.togglePlayPause();
+      goToTrack(4);
+      await audio.stop();
+      expect(reader.playingIndexNotifier.value, isNull);
+
+      await reader.togglePlayPause();
+      expect(track, 0);
+      expectBismillah(reader);
+    });
+
+    test('keeps the opened verse when its audio fails to load', () async {
+      final reader = await openSurah(78);
+      reader.playingIndexNotifier.goTo(19);
+      when(() => quran.getSurah(78, forPlayback: true))
+          .thenThrow(NoInternetException());
+      await reader.togglePlayPause();
+
+      expect(reader.playingIndexNotifier.value, 19);
+      expect(reader.isPlaylist, isFalse);
     });
 
     test('opening a surah while its bismillah plays', () async {
@@ -410,6 +486,131 @@ void main() {
 
       expectPosition(nazi + 5, isBismillah: false);
     });
+
+    for (final (name, reader, firstVerse) in [
+      (
+        'surah',
+        QuranView(surah: findSurahByNumber(78), initialAyahNumber: 20),
+        '/78/20.mp3',
+      ),
+      (
+        'juz',
+        JuzQuranView(juz: juz30, initialSurahNumber: 79, initialAyahNumber: 20),
+        '/79/20.mp3',
+      ),
+    ]) {
+      testWidgets('the Mushaf has a play button from the start, in a $name',
+          (tester) async {
+        when(() => quran.getSurahs(any())).thenAnswer(
+          (call) async => [
+            for (final number in call.positionalArguments.first as List<int>)
+              await quran.getSurah(number),
+          ],
+        );
+        await setQuranReaderViewModePreference(
+          storage,
+          QuranReaderViewMode.mushaf,
+        );
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: reader,
+            ),
+          ),
+        );
+        for (var i = 0; i < 6; i++) {
+          await tester.pump(const Duration(seconds: 1));
+        }
+        expect(find.byType(AudioBarCollapsed), findsOneWidget);
+
+        await tester.tap(find.byType(AudioPlayPauseButton));
+        await tester.pump(const Duration(seconds: 1));
+
+        expect((playlist[track!] as UriAudioSource).uri.path, firstVerse);
+        expect(find.byType(AudioBarExpanded), findsOneWidget);
+      });
+    }
+
+    for (final (name, reader, beginning, chosenVerse) in [
+      (
+        'surah',
+        QuranView(surah: findSurahByNumber(78)),
+        '/1/1.mp3',
+        RegExp(r'/78/(\d+)\.mp3'),
+      ),
+      (
+        'juz',
+        JuzQuranView(juz: juz30),
+        '/1/1.mp3',
+        RegExp(r'/78/(\d+)\.mp3'),
+      ),
+    ]) {
+      Future<void> openAndScroll(WidgetTester tester) async {
+        when(() => quran.getSurahs(any())).thenAnswer(
+          (call) async => [
+            for (final number in call.positionalArguments.first as List<int>)
+              await quran.getSurah(number),
+          ],
+        );
+        await setQuranReaderViewModePreference(
+          storage,
+          QuranReaderViewMode.mushaf,
+        );
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: reader,
+            ),
+          ),
+        );
+        for (var i = 0; i < 6; i++) {
+          await tester.pump(const Duration(seconds: 1));
+        }
+        await tester.dragFrom(const Offset(400, 420), const Offset(0, -350));
+        await tester.pump(const Duration(seconds: 1));
+      }
+
+      String playing() => (playlist[track!] as UriAudioSource).uri.path;
+
+      testWidgets('scrolling does not change where a $name starts',
+          (tester) async {
+        await openAndScroll(tester);
+        await tester.tap(find.byType(AudioPlayPauseButton));
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(playing(), beginning);
+
+        // Nor does the verse it was closed at.
+        goToTrack(9);
+        await audio.stop();
+        await tester.pump(const Duration(seconds: 1));
+        await tester.tap(find.byType(AudioPlayPauseButton));
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(playing(), beginning);
+      });
+
+      testWidgets('"Play from here" plays the held verse in a $name',
+          (tester) async {
+        await openAndScroll(tester);
+        await tester.longPressAt(const Offset(400, 300));
+        await tester.pump(const Duration(seconds: 1));
+        await tester.tap(find.text('Play from here'));
+        await tester.pump(const Duration(seconds: 1));
+
+        final verse = int.parse(chosenVerse.firstMatch(playing())!.group(1)!);
+        expect(verse, greaterThan(1));
+        expect(find.text('Play from here'), findsNothing);
+        expect(find.byType(AudioBarExpanded), findsOneWidget);
+        expect(find.textContaining(': $verse'), findsWidgets);
+      });
+    }
 
     test('only the verses play when its audio is missing', () async {
       when(() => quran.getSurah(1, forPlayback: true))

@@ -46,6 +46,7 @@ void main() {
     when(() => player.currentIndexStream)
         .thenAnswer((_) => const Stream.empty());
     when(() => player.playing).thenReturn(true);
+    when(() => player.sequence).thenReturn(const []);
     when(() => player.seek(any(), index: any(named: 'index')))
         .thenAnswer((_) async {});
     when(() => player.setLoopMode(any())).thenAnswer((_) async {});

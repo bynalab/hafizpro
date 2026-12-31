@@ -50,6 +50,7 @@ class JuzReaderViewModel {
     required bool scrollList,
   }) {
     if (position == null) {
+      playingIndexNotifier.value = null;
       currentBismillahNotifier.value = null;
       return;
     }
@@ -127,6 +128,22 @@ class JuzReaderViewModel {
     return null;
   }
 
+  /// Starts at the highlighted verse if there is one, otherwise at the start of
+  /// the juz.
+  Future<void> togglePlayPause(JuzModel juz) async {
+    final verse = playingIndexNotifier.value;
+
+    // Paused at one verse, then opened at another.
+    if (!audioPlayer.playing &&
+        verse != null &&
+        audioCenter.current.isCurrentJuz(juzNumber) &&
+        !audioCenter.isAtJuzVerse(verse)) {
+      return playFrom(juz, verse);
+    }
+
+    await audioCenter.toggleJuz(juz, startIndex: verse ?? 0);
+  }
+
   Future<void> onAyahPlayPressed(JuzModel juz, int globalIndex) async {
     if (globalIndex < 0) return;
 
@@ -137,6 +154,11 @@ class JuzReaderViewModel {
       return audioPlayer.playing ? audioPlayer.pause() : audioPlayer.play();
     }
 
+    await playFrom(juz, globalIndex);
+  }
+
+  /// Plays a verse and carries on to the next ones.
+  Future<void> playFrom(JuzModel juz, int globalIndex) async {
     playingIndexNotifier.value = globalIndex;
     if (globalIndex >= _globalAyahIndexToEntryIndex.length) return;
 
