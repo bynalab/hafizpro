@@ -1,111 +1,100 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/features/settings/data/settings_repository.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/notification_service.dart';
-import 'package:hafiz_test/theme/theme_controller.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
-class SettingsController extends ChangeNotifier {
-  final SettingsRepository _settings;
-  final ThemeController _theme;
-  final NotificationService _notifications;
+final settingsProvider =
+    NotifierProvider.autoDispose<SettingsController, SettingsState>(
+        SettingsController.new);
 
-  SettingsController(
-    this._settings, {
-    ThemeController? theme,
-    NotificationService? notifications,
-  })  : _theme = theme ?? getIt<ThemeController>(),
-        _notifications = notifications ?? getIt<NotificationService>();
+final appVersionProvider = FutureProvider<String>((ref) async {
+  final info = await PackageInfo.fromPlatform();
+  return '${info.version}+${info.buildNumber}';
+});
 
-  bool autoPlay = true;
-  bool keepScreenAwake = false;
-  String translationId = 'en_khattab';
-  late ThemeMode themeMode;
+/// What the Settings screen shows. The reciter, theme and language have their
+/// own providers, because the rest of the app needs them too.
+@immutable
+class SettingsState {
+  const SettingsState({
+    required this.autoPlay,
+    required this.keepScreenAwake,
+    required this.translationId,
+    required this.notificationsEnabled,
+    required this.notificationTime,
+    required this.progressTrackingMode,
+  });
 
-  bool notificationsEnabled = true;
-  TimeOfDay notificationTime = const TimeOfDay(hour: 9, minute: 0);
-  String progressTrackingMode = 'smart';
-  String appVersion = '';
+  final bool autoPlay;
+  final bool keepScreenAwake;
+  final String translationId;
+  final bool notificationsEnabled;
+  final TimeOfDay notificationTime;
+  final String progressTrackingMode;
 
-  Future<void> load() async {
-    // Everything before the first `await` is ready for the first frame.
-    autoPlay = _settings.autoPlay;
-    keepScreenAwake = _settings.keepScreenAwake;
-    translationId = _settings.translationId;
-    themeMode = ThemeMode.values.byName(_theme.mode);
-
-    notificationsEnabled = _settings.notificationsEnabled;
-    notificationTime = _settings.notificationTime;
-    progressTrackingMode = _settings.progressTrackingMode;
-
-    if (keepScreenAwake) {
-      try {
-        await WakelockPlus.enable();
-      } catch (e) {
-        debugPrint('Failed to enable Wakelock: $e');
-      }
-    }
-
-    final packageInfo = await PackageInfo.fromPlatform();
-    if (_disposed) return;
-
-    appVersion = '${packageInfo.version}+${packageInfo.buildNumber}';
-    notifyListeners();
+  SettingsState copyWith({
+    bool? autoPlay,
+    bool? keepScreenAwake,
+    String? translationId,
+    bool? notificationsEnabled,
+    TimeOfDay? notificationTime,
+    String? progressTrackingMode,
+  }) {
+    return SettingsState(
+      autoPlay: autoPlay ?? this.autoPlay,
+      keepScreenAwake: keepScreenAwake ?? this.keepScreenAwake,
+      translationId: translationId ?? this.translationId,
+      notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+      notificationTime: notificationTime ?? this.notificationTime,
+      progressTrackingMode: progressTrackingMode ?? this.progressTrackingMode,
+    );
   }
+}
 
-  bool _disposed = false;
+class SettingsController extends Notifier<SettingsState> {
+  late SettingsRepository _settings;
+  final _notifications = getIt<NotificationService>();
 
   @override
-  void dispose() {
-    _disposed = true;
-    super.dispose();
+  SettingsState build() {
+    _settings = ref.watch(settingsRepositoryProvider);
+    return SettingsState(
+      autoPlay: _settings.autoPlay,
+      keepScreenAwake: _settings.keepScreenAwake,
+      translationId: _settings.translationId,
+      notificationsEnabled: _settings.notificationsEnabled,
+      notificationTime: _settings.notificationTime,
+      progressTrackingMode: _settings.progressTrackingMode,
+    );
   }
 
   Future<void> setAutoPlay(bool value) async {
-    final oldValue = autoPlay;
-    autoPlay = value;
-    notifyListeners();
-
-    AnalyticsService.trackSettingsChanged('autoplay', oldValue, value);
+    AnalyticsService.trackSettingsChanged('autoplay', state.autoPlay, value);
+    state = state.copyWith(autoPlay: value);
     await _settings.setAutoPlay(value);
   }
 
   Future<void> setKeepScreenAwake(bool value) async {
-    final oldValue = keepScreenAwake;
-    keepScreenAwake = value;
-    notifyListeners();
+    AnalyticsService.trackSettingsChanged(
+        'keep_screen_awake', state.keepScreenAwake, value);
+    state = state.copyWith(keepScreenAwake: value);
+    await _settings.setKeepScreenAwake(value);
 
     try {
-      if (value) {
-        await WakelockPlus.enable();
-      } else {
-        await WakelockPlus.disable();
-      }
+      await WakelockPlus.toggle(enable: value);
     } catch (e) {
       debugPrint('Failed to set wakelock: $e');
     }
-
-    AnalyticsService.trackSettingsChanged('keep_screen_awake', oldValue, value);
-    await _settings.setKeepScreenAwake(value);
-  }
-
-  Future<void> setThemeMode(ThemeMode mode) async {
-    final oldValue = themeMode;
-    themeMode = mode;
-    notifyListeners();
-
-    AnalyticsService.trackSettingsChanged('theme', oldValue.name, mode.name);
-    await _theme.setMode(mode.name);
   }
 
   Future<void> setTranslationId(String id) async {
-    final oldValue = translationId;
-    translationId = id;
-    notifyListeners();
-
-    AnalyticsService.trackSettingsChanged('translation_id', oldValue, id);
+    AnalyticsService.trackSettingsChanged(
+        'translation_id', state.translationId, id);
+    state = state.copyWith(translationId: id);
     await _settings.setTranslationId(id);
   }
 
@@ -113,10 +102,10 @@ class SettingsController extends ChangeNotifier {
     required bool enabled,
     required TimeOfDay time,
   }) async {
-    notificationsEnabled = enabled;
-    notificationTime = time;
-    notifyListeners();
-
+    state = state.copyWith(
+      notificationsEnabled: enabled,
+      notificationTime: time,
+    );
     await _settings.setNotifications(enabled: enabled, time: time);
 
     try {
@@ -131,17 +120,12 @@ class SettingsController extends ChangeNotifier {
   }
 
   Future<void> setProgressTrackingMode(String mode) async {
-    final oldValue = progressTrackingMode;
-    progressTrackingMode = mode;
-    notifyListeners();
-
     AnalyticsService.trackSettingsChanged(
-        'progress_tracking_mode', oldValue, mode);
+        'progress_tracking_mode', state.progressTrackingMode, mode);
+    state = state.copyWith(progressTrackingMode: mode);
     await _settings.setProgressTrackingMode(mode);
   }
 
   /// Trigger an immediate test notification for the user.
-  Future<void> testNotification() async {
-    await _notifications.showTestNotification();
-  }
+  Future<void> testNotification() => _notifications.showTestNotification();
 }

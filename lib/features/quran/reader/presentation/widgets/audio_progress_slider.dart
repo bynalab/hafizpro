@@ -1,25 +1,24 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/core/constants/app_colors.dart';
 
-class AudioProgressSlider extends StatelessWidget {
+class AudioProgressSlider extends ConsumerWidget {
   const AudioProgressSlider({
     super.key,
-    required this.audioCenter,
     required this.isContextActive,
     required this.onBar,
     required this.isDark,
   });
 
-  final AudioCenter audioCenter;
   final bool isContextActive;
   final Color onBar;
   final bool isDark;
 
   @override
-  Widget build(BuildContext context) {
-    final audioPlayer = audioCenter.audioPlayer;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final audioPlayer = ref.read(audioCenterProvider.notifier).audioPlayer;
     return StreamBuilder<Duration>(
       stream: isContextActive
           ? audioPlayer.positionStream

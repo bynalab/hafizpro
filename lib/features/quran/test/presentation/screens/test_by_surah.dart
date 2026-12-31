@@ -2,7 +2,6 @@ import 'dart:math';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/data/surah_list.dart';
@@ -70,7 +69,7 @@ class _TestPage extends ConsumerState<TestBySurah> {
   @override
   void initState() {
     super.initState();
-    _audioCenter = ref.read(audioCenterProvider);
+    _audioCenter = ref.read(audioCenterProvider.notifier);
     _quran = ref.read(quranRepositoryProvider);
     _settings = ref.read(settingsRepositoryProvider);
 

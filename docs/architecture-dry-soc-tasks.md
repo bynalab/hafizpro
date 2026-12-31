@@ -114,6 +114,7 @@ Screens get data from a repository through a Riverpod provider instead of callin
 - [x] **Quran:** `features/quran/data/quran_repository.dart` replaces `SurahServices`. Used by the readers, the test screens and `AudioCenter`. `AyahServices` is gone: picking test verses is in `lib/util/test_random_ayah.dart`
 - [x] **Test by juz starts offline.** It picks a verse from the juz's surah and verse ranges, then loads only that surah, instead of downloading the whole juz
 - [x] **Settings:** `features/settings/data/settings_repository.dart`. Autoplay, reciter, language, translation, tracking mode, keep awake and notifications. Font and layout stay in `ReadingPreferences`, theme in `ThemeController`
+- [x] **No more `ChangeNotifier`.** Audio, Takbeer, theme, language and settings are Riverpod `Notifier`s. Widgets watch only what they show, so `audioCenter` is no longer passed down through the readers. Fixes Takbeer, which stopped as soon as it started
 
 ---
 
@@ -159,7 +160,7 @@ Checked in the code. Merged into `dev`.
 | Reader screens and widgets | `lib/features/quran/reader/presentation/` |
 | Reader providers | `lib/features/quran/reader/providers/reader_service_providers.dart` |
 | Surah view model | `lib/features/quran/reader/presentation/quran_viewmodel.dart` |
-| Audio provider | `lib/providers/audio_providers.dart` |
+| Audio provider and its state | `lib/services/audio_center.dart`, `lib/services/audio_state.dart` |
 | Routes | `lib/routes/app_router.dart` |
 | Reader navigation helpers | `lib/routes/reader_navigation.dart` |
 | Service registration | `lib/core/di/locator.dart` |

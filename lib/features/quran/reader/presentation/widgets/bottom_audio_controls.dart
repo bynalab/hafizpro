@@ -1,9 +1,9 @@
+import 'package:hafiz_test/services/audio_state.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/audio_bar_collapsed.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/audio_bar_expanded.dart';
-import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 
 class BottomAudioControls extends ConsumerWidget {
@@ -69,15 +69,15 @@ class BottomAudioControls extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final audioCenter = ref.watch(audioCenterProvider);
+    final uiState =
+        ref.watch(audioCenterProvider.select((audio) => audio.uiState));
 
-    if (audioCenter.uiState == AudioPlayerUiState.hidden) {
+    if (uiState == AudioPlayerUiState.hidden) {
       return const SizedBox.shrink();
     }
 
-    if (audioCenter.uiState == AudioPlayerUiState.collapsed) {
+    if (uiState == AudioPlayerUiState.collapsed) {
       return AudioBarCollapsed(
-        audioCenter: audioCenter,
         playingIndexListenable: playingIndexListenable,
         titleBuilder: titleBuilder,
         isContextActive: isContextActive,
@@ -86,7 +86,6 @@ class BottomAudioControls extends ConsumerWidget {
     }
 
     return AudioBarExpanded(
-      audioCenter: audioCenter,
       playingIndexListenable: playingIndexListenable,
       titleBuilder: titleBuilder,
       isContextActive: isContextActive,

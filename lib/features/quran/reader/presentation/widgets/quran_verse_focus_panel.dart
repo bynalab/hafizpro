@@ -15,7 +15,6 @@ import 'package:hafiz_test/features/quran/reader/presentation/widgets/page_swipe
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_adjacent_reader_nav_bar.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/verse_read_detector.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/verse_share_sheet.dart';
-import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:hafiz_test/util/bismillah.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
@@ -36,14 +35,10 @@ class QuranVerseFocusPanel extends StatelessWidget {
     required this.onControlPressed,
     required this.playingIndexNotifier,
     required this.currentBismillah,
-    required this.isPlayingNotifier,
-    required this.audioCenter,
     required this.dark,
     required this.bottomPadding,
     this.readingProgressController,
     this.onBookmarkUpdated,
-    this.loadingMatchSurahNumber,
-    this.loadingMatchJuzNumber,
     this.bookmarkViewContext = BookmarkViewContext.surah,
     this.juzNumber,
     this.onPreviousNav,
@@ -61,14 +56,10 @@ class QuranVerseFocusPanel extends StatelessWidget {
 
   /// The verse that the bismillah being recited comes before.
   final ValueListenable<int?> currentBismillah;
-  final ValueNotifier<bool> isPlayingNotifier;
-  final AudioCenter audioCenter;
   final bool dark;
   final double bottomPadding;
   final ReadingProgressController? readingProgressController;
   final VoidCallback? onBookmarkUpdated;
-  final int? loadingMatchSurahNumber;
-  final int? loadingMatchJuzNumber;
   final BookmarkViewContext bookmarkViewContext;
   final int? juzNumber;
 
@@ -115,13 +106,9 @@ class QuranVerseFocusPanel extends StatelessWidget {
                           dark: dark,
                           playingIndexNotifier: playingIndexNotifier,
                           currentBismillah: currentBismillah,
-                          isPlayingNotifier: isPlayingNotifier,
-                          audioCenter: audioCenter,
                           onControlPressed: onControlPressed,
                           readingProgressController: readingProgressController,
                           onBookmarkUpdated: onBookmarkUpdated,
-                          loadingMatchSurahNumber: loadingMatchSurahNumber,
-                          loadingMatchJuzNumber: loadingMatchJuzNumber,
                           bookmarkViewContext: bookmarkViewContext,
                           juzNumber: juzNumber,
                         ),
@@ -191,13 +178,9 @@ class _AyahFocusPage extends ConsumerWidget {
     required this.dark,
     required this.playingIndexNotifier,
     required this.currentBismillah,
-    required this.isPlayingNotifier,
-    required this.audioCenter,
     required this.onControlPressed,
     required this.readingProgressController,
     required this.onBookmarkUpdated,
-    required this.loadingMatchSurahNumber,
-    required this.loadingMatchJuzNumber,
     required this.bookmarkViewContext,
     required this.juzNumber,
   });
@@ -209,13 +192,9 @@ class _AyahFocusPage extends ConsumerWidget {
 
   /// The verse that the bismillah being recited comes before.
   final ValueListenable<int?> currentBismillah;
-  final ValueNotifier<bool> isPlayingNotifier;
-  final AudioCenter audioCenter;
   final void Function(int playingIndex) onControlPressed;
   final ReadingProgressController? readingProgressController;
   final VoidCallback? onBookmarkUpdated;
-  final int? loadingMatchSurahNumber;
-  final int? loadingMatchJuzNumber;
   final BookmarkViewContext bookmarkViewContext;
   final int? juzNumber;
 
@@ -258,10 +237,7 @@ class _AyahFocusPage extends ConsumerWidget {
             surah: surah,
             ayah: displayAyah,
             playingIndexNotifier: playingIndexNotifier,
-            isPlayingNotifier: isPlayingNotifier,
-            audioCenter: audioCenter,
-            loadingMatchSurahNumber: loadingMatchSurahNumber,
-            loadingMatchJuzNumber: loadingMatchJuzNumber,
+            juzNumber: juzNumber,
             prefs: prefs,
             isCompleted: isCompleted,
             backgroundColor: backgroundColor,

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:hafiz_test/services/audio_state.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,7 +10,6 @@ import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_sca
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_surah_title_center.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_top_bar.dart';
 import 'package:hafiz_test/features/quran/reader/providers/reader_service_providers.dart';
-import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_resume_banner.dart';
 import 'package:hafiz_test/core/di/locator.dart';
 import 'package:hafiz_test/features/quran/data/reading_place_repository.dart';
@@ -199,7 +199,8 @@ class _QuranViewState extends ConsumerState<QuranView> {
 
         final reciter = TarteelAudio.reciterForId(_settings.reciterId);
         if (reciter?.isSurahBySurah == true &&
-            viewModel.audioCenter.uiState == AudioPlayerUiState.hidden) {
+            viewModel.audioCenter.current.uiState ==
+                AudioPlayerUiState.hidden) {
           viewModel.audioCenter.setUiState(AudioPlayerUiState.expanded);
         }
       }
@@ -219,14 +220,14 @@ class _QuranViewState extends ConsumerState<QuranView> {
     });
   }
 
-  void _onAudioCenterChanged() {
+  void _onAudioChanged(AudioState audio) {
     if (!mounted) return;
 
     // Only auto-switch screens when AudioCenter is in reading mode and has
     // moved playback to a different surah (auto-advance at end of playlist).
-    if (viewModel.audioCenter.playbackOwner != PlaybackOwner.reading) return;
+    if (audio.playbackOwner != PlaybackOwner.reading) return;
 
-    final currentSurahNumer = viewModel.audioCenter.currentSurahNumber;
+    final currentSurahNumer = audio.currentSurahNumber;
     if (currentSurahNumer == null || currentSurahNumer == widget.surah.number) {
       return;
     }
@@ -357,8 +358,13 @@ class _QuranViewState extends ConsumerState<QuranView> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(audioCenterProvider, (_, __) => _onAudioCenterChanged());
-    final audioUiState = ref.watch(audioCenterProvider).uiState;
+    ref.listen(audioCenterProvider, (_, audio) => _onAudioChanged(audio));
+    final audioUiState =
+        ref.watch(audioCenterProvider.select((audio) => audio.uiState));
+    final isCurrentSurah = ref.watch(
+      audioCenterProvider
+          .select((audio) => audio.isCurrentSurah(widget.surah.number)),
+    );
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final readerPrefs = ReadingPreferences.fromStorage(_storage);
@@ -473,10 +479,7 @@ class _QuranViewState extends ConsumerState<QuranView> {
                               ? surah.englishName
                               : '${surah.englishName}: ${current.numberInSurah}';
                         },
-                        isContextActive: viewModel.surah == null
-                            ? false
-                            : viewModel.audioCenter
-                                .isCurrentSurah(viewModel.surah!.number),
+                        isContextActive: surah != null && isCurrentSurah,
                         onRepeatSelectedVerses: viewModel.surah == null ||
                                 viewModel.surah!.isSurahLevelAudio
                             ? null

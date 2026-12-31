@@ -10,7 +10,7 @@ import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_mush
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_verse_focus_panel.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_layout_loader.dart';
 import 'package:hafiz_test/model/surah.model.dart';
-import 'package:hafiz_test/services/audio_center.dart';
+import 'package:hafiz_test/services/audio_state.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
 
@@ -98,13 +98,10 @@ class SurahReaderBody extends StatelessWidget {
           onControlPressed: viewModel.onAyahControlPressed,
           playingIndexNotifier: viewModel.playingIndexNotifier,
           currentBismillah: viewModel.currentBismillahNotifier,
-          isPlayingNotifier: viewModel.isPlayingNotifier,
-          audioCenter: viewModel.audioCenter,
           dark: isDark,
           bottomPadding: bottomPadding,
           readingProgressController: progressController,
           onBookmarkUpdated: onChanged,
-          loadingMatchSurahNumber: surah.number,
           onPreviousNav: onPreviousSurah,
           previousNavLabel: previousLabel,
           onNextNav: onNextSurah,
@@ -117,8 +114,6 @@ class SurahReaderBody extends StatelessWidget {
           showBismillah: showBismillah,
           playingIndexNotifier: viewModel.playingIndexNotifier,
           currentBismillah: viewModel.currentBismillahNotifier,
-          isPlayingNotifier: viewModel.isPlayingNotifier,
-          audioCenter: viewModel.audioCenter,
           scrollController: viewModel.itemScrollController,
           itemPositionsListener: viewModel.itemPositionsListener,
           onControlPressed: viewModel.onAyahControlPressed,

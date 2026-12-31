@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hafiz_test/features/settings/data/settings_repository.dart';
-import 'package:hafiz_test/providers/audio_providers.dart';
+import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 
 final reciterProvider =
@@ -17,6 +17,8 @@ class ReciterController extends Notifier<String> {
     AnalyticsService.trackSettingsChanged('reciter', state, id);
     state = id;
     await ref.read(settingsRepositoryProvider).setReciterId(id);
-    if (updatePlayer) await ref.read(audioCenterProvider).onReciterChanged();
+    if (updatePlayer) {
+      await ref.read(audioCenterProvider.notifier).onReciterChanged();
+    }
   }
 }

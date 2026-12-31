@@ -19,7 +19,6 @@ import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/services/audio_services.dart';
 import 'package:hafiz_test/services/notification_service.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
-import 'package:hafiz_test/theme/theme_controller.dart';
 import 'package:hafiz_test/util/app_messenger.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
@@ -64,7 +63,6 @@ void main() {
     notifications = getIt<NotificationService>() as MockNotificationService;
     when(() => notifications.takeLaunchAdhkarId()).thenReturn(null);
 
-    getIt.registerSingleton<ThemeController>(ThemeController());
     router = AppRouter(navigatorKey: appNavigatorKey);
   });
 

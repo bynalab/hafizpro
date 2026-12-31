@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:hafiz_test/services/audio_state.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,7 +18,6 @@ import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_top
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/reading_progress_toast.dart';
 import 'package:hafiz_test/features/quran/reader/providers/reader_service_providers.dart';
 import 'package:hafiz_test/routes/reader_navigation.dart';
-import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/data/juz_list.dart';
 import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/core/di/locator.dart';
@@ -161,7 +161,7 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
 
       final reciter = TarteelAudio.reciterForId(_settings.reciterId);
       if (reciter?.isSurahBySurah == true &&
-          _audioCenter.uiState == AudioPlayerUiState.hidden) {
+          _audioCenter.current.uiState == AudioPlayerUiState.hidden) {
         _audioCenter.setUiState(AudioPlayerUiState.expanded);
       }
 
@@ -213,7 +213,7 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
     super.initState();
 
     _viewModel = ref.read(juzReaderViewModelProvider(widget.juz.number));
-    _audioCenter = ref.read(audioCenterProvider);
+    _audioCenter = ref.read(audioCenterProvider.notifier);
     _quran = ref.read(quranRepositoryProvider);
     _places = ref.read(readingPlaceRepositoryProvider);
     _shortVisit = Timer(
@@ -234,12 +234,14 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
       (_, __) {},
     );
 
-    _viewModel.initiateListeners();
     _viewModel.playingIndexNotifier
         .addListener(_onPlayingIndexChangedForReader);
     _viewModel.currentBismillahNotifier
         .addListener(_onPlayingIndexChangedForReader);
-    _audioCenter.juzPositionNotifier.addListener(_onJuzAudioIndexChanged);
+    ref.listenManual(
+      audioCenterProvider.select((audio) => audio.juzPosition),
+      (_, position) => _onJuzAudioMoved(position),
+    );
     _load();
   }
 
@@ -281,17 +283,16 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
         .removeListener(_onPlayingIndexChangedForReader);
     viewModel.itemPositionsListener.itemPositions
         .removeListener(_onPositionsChanged);
-    _audioCenter.juzPositionNotifier.removeListener(_onJuzAudioIndexChanged);
     _viewModelSubscription?.close();
     _layout.dispose();
     super.dispose();
   }
 
-  void _onJuzAudioIndexChanged() {
+  void _onJuzAudioMoved(JuzPosition? position) {
     if (!mounted) return;
-    if (!_audioCenter.isCurrentJuz(widget.juz.number)) return;
+    if (!_audioCenter.current.isCurrentJuz(widget.juz.number)) return;
 
-    _showPosition(_audioCenter.juzPositionNotifier.value, animated: true);
+    _showPosition(position, animated: true);
   }
 
   void _showPosition(JuzPosition? position, {required bool animated}) {
@@ -354,7 +355,12 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
 
   @override
   Widget build(BuildContext context) {
-    final audioUiState = ref.watch(audioCenterProvider).uiState;
+    final audioUiState =
+        ref.watch(audioCenterProvider.select((audio) => audio.uiState));
+    final isCurrentJuz = ref.watch(
+      audioCenterProvider
+          .select((audio) => audio.isCurrentJuz(widget.juz.number)),
+    );
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final prefs = ReadingPreferences.fromStorage(_storage);
@@ -437,8 +443,7 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
                       BottomAudioControls(
                         playingIndexListenable: viewModel.playingIndexNotifier,
                         titleBuilder: _titleForGlobalIndex,
-                        isContextActive:
-                            _audioCenter.isCurrentJuz(widget.juz.number),
+                        isContextActive: isCurrentJuz,
                         onTogglePlayPause: () async {
                           await _audioCenter.toggleJuz(
                             widget.juz,

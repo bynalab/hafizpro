@@ -1,3 +1,4 @@
+import 'package:hafiz_test/services/audio_center.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,13 +10,9 @@ import 'package:hafiz_test/features/quran/reader/presentation/widgets/share_imag
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/verse_share_image.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
-import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
-import 'package:mocktail/mocktail.dart';
 
 import '../../test_helper.dart';
-
-class MockAudioCenter extends Mock implements AudioCenter {}
 
 void main() {
   final surah = findSurahByNumber(112);
@@ -141,12 +138,11 @@ void main() {
 
     Future<void> pumpCard(WidgetTester tester) async {
       final playing = ValueNotifier<int?>(null);
-      final isPlaying = ValueNotifier(false);
       addTearDown(playing.dispose);
-      addTearDown(isPlaying.dispose);
 
       await tester.pumpWidget(
         ProviderScope(
+          overrides: [audioCenterProvider.overrideWith(FakeAudioCenter.new)],
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -161,8 +157,6 @@ void main() {
                 ),
                 index: 0,
                 playingIndexNotifier: playing,
-                isPlayingNotifier: isPlaying,
-                audioCenter: MockAudioCenter(),
                 prefs: const ReadingPreferences(
                   showTranslation: true,
                   showTransliteration: true,

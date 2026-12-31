@@ -1,3 +1,5 @@
+import 'package:hafiz_test/services/audio_state.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -10,10 +12,9 @@ import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:just_audio/just_audio.dart';
 
-class AudioBarExpanded extends StatelessWidget {
+class AudioBarExpanded extends ConsumerWidget {
   const AudioBarExpanded({
     super.key,
-    required this.audioCenter,
     required this.playingIndexListenable,
     required this.titleBuilder,
     required this.isContextActive,
@@ -21,7 +22,6 @@ class AudioBarExpanded extends StatelessWidget {
     required this.onRepeatSelectedVerses,
   });
 
-  final AudioCenter audioCenter;
   final ValueListenable<int?> playingIndexListenable;
   final String Function(int? index) titleBuilder;
   final bool isContextActive;
@@ -29,7 +29,7 @@ class AudioBarExpanded extends StatelessWidget {
   final Future<void> Function()? onRepeatSelectedVerses;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final barBg = isDark ? const Color(0xFF1D353B) : const Color(0xFF78B7C6);
     final onBar = isDark ? Colors.white : AppColors.black500;
@@ -51,7 +51,9 @@ class AudioBarExpanded extends StatelessWidget {
                 alignment: Alignment.topRight,
                 child: GestureDetector(
                   onTap: () {
-                    audioCenter.setUiState(AudioPlayerUiState.collapsed);
+                    ref
+                        .read(audioCenterProvider.notifier)
+                        .setUiState(AudioPlayerUiState.collapsed);
                   },
                   behavior: HitTestBehavior.opaque,
                   child: Container(
@@ -97,14 +99,12 @@ class AudioBarExpanded extends StatelessWidget {
                         ),
                         const SizedBox(height: 16),
                         AudioProgressSlider(
-                          audioCenter: audioCenter,
                           isContextActive: isContextActive,
                           onBar: onBar,
                           isDark: isDark,
                         ),
                         const SizedBox(height: 16),
                         _MainControls(
-                          audioCenter: audioCenter,
                           isContextActive: isContextActive,
                           onBar: onBar,
                           mutedOnBar: mutedOnBar,
@@ -125,9 +125,8 @@ class AudioBarExpanded extends StatelessWidget {
   }
 }
 
-class _MainControls extends StatelessWidget {
+class _MainControls extends ConsumerWidget {
   const _MainControls({
-    required this.audioCenter,
     required this.isContextActive,
     required this.onBar,
     required this.mutedOnBar,
@@ -136,7 +135,6 @@ class _MainControls extends StatelessWidget {
     required this.onRepeatSelectedVerses,
   });
 
-  final AudioCenter audioCenter;
   final bool isContextActive;
   final Color onBar;
   final Color mutedOnBar;
@@ -145,8 +143,8 @@ class _MainControls extends StatelessWidget {
   final Future<void> Function()? onRepeatSelectedVerses;
 
   @override
-  Widget build(BuildContext context) {
-    final audioPlayer = audioCenter.audioPlayer;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final audioPlayer = ref.read(audioCenterProvider.notifier).audioPlayer;
     return StreamBuilder<SequenceState?>(
       stream: audioPlayer.sequenceStateStream,
       builder: (context, _) {
@@ -177,7 +175,6 @@ class _MainControls extends StatelessWidget {
                 ),
               ),
               AudioPlayPauseButton(
-                audioCenter: audioCenter,
                 isContextActive: isContextActive,
                 onBar: onBar,
                 isCollapsed: false,
@@ -201,7 +198,6 @@ class _MainControls extends StatelessWidget {
                 ),
               ),
               AudioLoopButton(
-                audioCenter: audioCenter,
                 onBar: onBar,
                 mutedOnBar: mutedOnBar,
                 isDark: isDark,

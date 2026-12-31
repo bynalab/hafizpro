@@ -9,6 +9,8 @@ const _hosts = [
   'https://audio-cdn.tarteel.ai/quran/alafasy/001001.mp3',
 ];
 
+class NoInternetException implements Exception {}
+
 Future<bool> hasInternetConnection() async {
   try {
     final result = await Connectivity().checkConnectivity();

@@ -17,9 +17,9 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
-class MockQuranRepository extends Mock implements QuranRepository {}
+import '../../test_helper.dart';
 
-class MockAudioServices extends Mock implements AudioServices {}
+class MockQuranRepository extends Mock implements QuranRepository {}
 
 void main() {
   final getIt = GetIt.instance;

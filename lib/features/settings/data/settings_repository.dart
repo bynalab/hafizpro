@@ -10,8 +10,7 @@ final settingsRepositoryProvider = Provider<SettingsRepository>(
 
 /// What people pick in Settings.
 ///
-/// How verses look (font, layout) is in `ReadingPreferences`, and the theme is
-/// in `ThemeController`.
+/// How verses look (font, layout) is in `ReadingPreferences`.
 class SettingsRepository {
   const SettingsRepository(this._storage);
 
@@ -32,6 +31,12 @@ class SettingsRepository {
   String get reciterId => _storage.getReciterId();
 
   Future<void> setReciterId(String id) => _storage.setReciterId(id);
+
+  /// Follows the phone unless changed.
+  ThemeMode get themeMode =>
+      ThemeMode.values.asNameMap()[_storage.getThemeMode()] ?? ThemeMode.system;
+
+  Future<void> setThemeMode(ThemeMode mode) => _storage.setThemeMode(mode.name);
 
   bool get keepScreenAwake => _storage.getBool(_keepScreenAwakeKey) ?? false;
 

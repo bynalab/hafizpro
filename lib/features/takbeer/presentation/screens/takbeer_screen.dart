@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hafiz_test/features/takbeer/data/takbeer_audio_service.dart';
+import 'package:hafiz_test/features/takbeer/presentation/controllers/takbeer_controller.dart';
 import 'package:hafiz_test/features/takbeer/presentation/takbeer_colors.dart';
 import 'package:hafiz_test/features/takbeer/presentation/widgets/takbeer_arabic_text.dart';
 import 'package:hafiz_test/features/takbeer/presentation/widgets/takbeer_hint.dart';
@@ -11,7 +11,6 @@ import 'package:hafiz_test/features/takbeer/presentation/widgets/takbeer_ornamen
 import 'package:hafiz_test/features/takbeer/presentation/widgets/takbeer_play_button.dart';
 import 'package:hafiz_test/features/takbeer/presentation/widgets/takbeer_top_bar.dart';
 import 'package:hafiz_test/features/takbeer/presentation/widgets/takbeer_transliteration.dart';
-import 'package:hafiz_test/providers/audio_providers.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Screen
@@ -27,8 +26,6 @@ class TakbeerScreen extends ConsumerStatefulWidget {
 
 class _TakbeerScreenState extends ConsumerState<TakbeerScreen>
     with TickerProviderStateMixin {
-  final TakbeerAudioService _svc = TakbeerAudioService.instance;
-
   // ── Animation controllers ─────────────────────────────────────────────────
   late final AnimationController _bgSpinCtrl;
   late final AnimationController _fadeCtrl;
@@ -43,8 +40,6 @@ class _TakbeerScreenState extends ConsumerState<TakbeerScreen>
   @override
   void initState() {
     super.initState();
-
-    _svc.addListener(_onService);
 
     // Background star rotates one full turn every 90 seconds.
     _bgSpinCtrl = AnimationController(
@@ -85,17 +80,11 @@ class _TakbeerScreenState extends ConsumerState<TakbeerScreen>
     );
 
     // Sync animations to current play state (e.g. if audio was already running).
-    _syncAnimations();
+    _syncAnimations(ref.read(takbeerProvider).isPlaying);
   }
 
-  void _onService() {
-    if (!mounted) return;
-    setState(() {});
-    _syncAnimations();
-  }
-
-  void _syncAnimations() {
-    if (_svc.isPlaying) {
+  void _syncAnimations(bool isPlaying) {
+    if (isPlaying) {
       if (!_pulseCtrl.isAnimating) _pulseCtrl.repeat(reverse: true);
       if (!_rippleCtrl.isAnimating) _rippleCtrl.repeat();
     } else {
@@ -110,14 +99,11 @@ class _TakbeerScreenState extends ConsumerState<TakbeerScreen>
 
   @override
   void dispose() {
-    _svc.removeListener(_onService);
     _bgSpinCtrl.dispose();
     _fadeCtrl.dispose();
     _floatCtrl.dispose();
     _pulseCtrl.dispose();
     _rippleCtrl.dispose();
-    // NOTE: _svc (and its player) are NOT disposed — it's a singleton that
-    // keeps playing while the user navigates back to the dashboard.
     super.dispose();
   }
 
@@ -125,6 +111,12 @@ class _TakbeerScreenState extends ConsumerState<TakbeerScreen>
 
   @override
   Widget build(BuildContext context) {
+    final (:isPlaying, :isLoading) = ref.watch(takbeerProvider);
+    ref.listen(
+      takbeerProvider.select((takbeer) => takbeer.isPlaying),
+      (_, isPlaying) => _syncAnimations(isPlaying),
+    );
+
     return Scaffold(
       backgroundColor: TakbeerColors.background,
       body: Stack(
@@ -201,14 +193,14 @@ class _TakbeerScreenState extends ConsumerState<TakbeerScreen>
                     ),
                   ),
                   TakbeerPlayButton(
-                    isPlaying: _svc.isPlaying,
-                    isLoading: _svc.isLoading,
+                    isPlaying: isPlaying,
+                    isLoading: isLoading,
                     pulse: _pulseAnim,
                     ripple: _rippleCtrl,
-                    onTap: () => _svc.toggle(ref.read(audioCenterProvider)),
+                    onTap: ref.read(takbeerProvider.notifier).toggle,
                   ),
                   const SizedBox(height: 16),
-                  TakbeerHint(isPlaying: _svc.isPlaying),
+                  TakbeerHint(isPlaying: isPlaying),
                   const SizedBox(height: 36),
                 ],
               )),

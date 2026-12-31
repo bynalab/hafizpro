@@ -5,9 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:hafiz_test/features/takbeer/data/takbeer_audio_service.dart';
+import 'package:hafiz_test/features/takbeer/presentation/controllers/takbeer_controller.dart';
 import 'package:hafiz_test/features/takbeer/presentation/screens/takbeer_screen.dart';
-import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/core/constants/dashboard_palette.dart';
 
@@ -28,8 +27,6 @@ class TakbeerCard extends ConsumerStatefulWidget {
 
 class _TakbeerCardState extends ConsumerState<TakbeerCard>
     with SingleTickerProviderStateMixin {
-  final _svc = TakbeerAudioService.instance;
-
   // Subtle pulse on the crescent badge while playing.
   late final AnimationController _pulseCtrl;
   late final Animation<double> _pulseAnim;
@@ -37,8 +34,6 @@ class _TakbeerCardState extends ConsumerState<TakbeerCard>
   @override
   void initState() {
     super.initState();
-    _svc.addListener(_onService);
-
     _pulseCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1300),
@@ -46,19 +41,17 @@ class _TakbeerCardState extends ConsumerState<TakbeerCard>
     _pulseAnim = Tween<double>(begin: 0.93, end: 1.07).animate(
       CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut),
     );
+    if (ref.read(takbeerProvider).isPlaying) _pulseCtrl.repeat(reverse: true);
   }
 
   @override
   void dispose() {
-    _svc.removeListener(_onService);
     _pulseCtrl.dispose();
     super.dispose();
   }
 
-  void _onService() {
-    if (!mounted) return;
-    setState(() {});
-    if (_svc.isPlaying) {
+  void _pulseWhile(bool isPlaying) {
+    if (isPlaying) {
       if (!_pulseCtrl.isAnimating) _pulseCtrl.repeat(reverse: true);
     } else {
       _pulseCtrl
@@ -72,8 +65,11 @@ class _TakbeerCardState extends ConsumerState<TakbeerCard>
   @override
   Widget build(BuildContext context) {
     final isDark = DashboardPalette.isDark(context);
-    final isPlaying = _svc.isPlaying;
-    final isLoading = _svc.isLoading;
+    final (:isPlaying, :isLoading) = ref.watch(takbeerProvider);
+    ref.listen(
+      takbeerProvider.select((takbeer) => takbeer.isPlaying),
+      (_, isPlaying) => _pulseWhile(isPlaying),
+    );
 
     // Gold shades that work in both modes.
     final goldBorder =
@@ -179,7 +175,7 @@ class _TakbeerCardState extends ConsumerState<TakbeerCard>
 
                     // ── Right: gold play button (absorbs taps) ────────────
                     GestureDetector(
-                      onTap: () => _svc.toggle(ref.read(audioCenterProvider)),
+                      onTap: ref.read(takbeerProvider.notifier).toggle,
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 300),
                         width: 40,

@@ -9,7 +9,7 @@ import 'package:hafiz_test/util/platform_config.dart';
 import 'package:hafiz_test/features/adhkar/presentation/screens/adhkar_home_page.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/rating_service.dart';
-import 'package:hafiz_test/providers/audio_providers.dart';
+import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:hafiz_test/core/di/locator.dart';
@@ -90,8 +90,8 @@ class _MainMenuShellState extends ConsumerState<MainMenuShell>
 
   @override
   Widget build(BuildContext context) {
-    final audioCenter = ref.watch(audioCenterProvider);
-    final hasPlayer = audioCenter.hasOpenPlayer;
+    final hasPlayer =
+        ref.watch(audioCenterProvider.select((audio) => audio.hasOpenPlayer));
     final bottomSpace = _bottomMargin +
         BottomPillNav.height +
         (hasPlayer ? NowPlayingBar.height + _barGap : 0) +
@@ -182,7 +182,7 @@ class _MainMenuShellState extends ConsumerState<MainMenuShell>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (hasPlayer) ...[
-                      NowPlayingBar(audioCenter: audioCenter),
+                      const NowPlayingBar(),
                       const SizedBox(height: _barGap),
                     ],
                     BottomPillNav(

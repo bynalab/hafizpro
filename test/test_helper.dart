@@ -1,5 +1,8 @@
 import 'dart:io';
 
+import 'package:just_audio/just_audio.dart';
+import 'package:hafiz_test/services/audio_center.dart';
+import 'package:hafiz_test/services/audio_state.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,7 +25,27 @@ class MockIStorageService extends Mock implements IStorageService {
 
 class MockNetworkServices extends Mock implements NetworkServices {}
 
-class MockAudioServices extends Mock implements AudioServices {}
+class MockAudioServices extends Mock implements AudioServices {
+  @override
+  bool get isTakbeerActive => false;
+}
+
+/// Shows [initial] without a real player.
+class FakeAudioCenter extends AudioCenter {
+  FakeAudioCenter({this.initial = const AudioState(), this.player});
+
+  final AudioState initial;
+  final AudioPlayer? player;
+
+  @override
+  AudioState build() => initial;
+
+  @override
+  AudioPlayer get audioPlayer => player!;
+
+  @override
+  Future<void> onReciterChanged() async {}
+}
 
 class MockNotificationService extends Mock implements NotificationService {}
 

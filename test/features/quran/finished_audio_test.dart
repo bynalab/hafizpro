@@ -8,7 +8,6 @@ import 'package:hafiz_test/features/quran/data/quran_repository.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/quran_viewmodel.dart';
 import 'package:hafiz_test/features/quran/reader/providers/reader_service_providers.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
-import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/services/audio_services.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
@@ -80,7 +79,7 @@ void main() {
     addTearDown(container.dispose);
     reader =
         container.listen(quranReaderViewModelProvider(2), (_, __) {}).read();
-    audioCenter = container.read(audioCenterProvider);
+    audioCenter = container.read(audioCenterProvider.notifier);
     await reader.initialize(2);
     reader.initiateListeners();
   });
@@ -99,14 +98,14 @@ void main() {
     }
 
     await report(ProcessingState.buffering, 100);
-    expect(audioCenter.isStalled, isFalse);
+    expect(audioCenter.current.isStalled, isFalse);
     await report(ProcessingState.ready, 600);
-    expect(audioCenter.isStalled, isFalse);
+    expect(audioCenter.current.isStalled, isFalse);
 
     await report(ProcessingState.buffering, 600);
-    expect(audioCenter.isStalled, isTrue);
+    expect(audioCenter.current.isStalled, isTrue);
     await report(ProcessingState.ready, 10);
-    expect(audioCenter.isStalled, isFalse);
+    expect(audioCenter.current.isStalled, isFalse);
   });
 
   test('audio that fails is paused, so it can be started again', () {
@@ -122,7 +121,7 @@ void main() {
     await finishPlaying();
 
     expect(storage.getInt('surahs_listened'), 1);
-    expect(audioCenter.currentSurahNumber, 3);
+    expect(audioCenter.current.currentSurahNumber, 3);
   });
 
   test('repeating a few verses marks nothing and is not a finished surah',
@@ -133,5 +132,35 @@ void main() {
 
     expect(storage.getSurahReadCount(2), 0);
     expect(storage.getInt('surahs_listened'), isNull);
+  });
+
+  test('a range from verse 1 is shown, and the surah goes on after it',
+      () async {
+    await audioCenter.playRepeatingAyahs(reader.surah!, 0, 2);
+    expect(audioCenter.current.repeatRange, (start: 1, end: 3));
+
+    await finishPlaying();
+    expect(audioCenter.current.repeatRange, isNull);
+    expect(audioCenter.current.currentSurahNumber, 2);
+  });
+
+  test('a test hides the surah that was open, and closing it brings it back',
+      () async {
+    final services = GetIt.instance<AudioServices>();
+    final player = audioCenter.audioPlayer;
+    when(() => player.currentIndex).thenReturn(5);
+    when(() => player.position).thenReturn(const Duration(seconds: 4));
+    when(() => services.stop(trackEvent: false)).thenAnswer((_) async {});
+    when(() => services.seek(any(), index: any(named: 'index')))
+        .thenAnswer((_) async {});
+    await audioCenter.toggleSurah(reader.surah!);
+
+    audioCenter.beginTestSession();
+    expect(audioCenter.current.hasOpenPlayer, isFalse);
+
+    await audioCenter.endTestSession();
+    expect(audioCenter.current.currentSurahNumber, 2);
+    expect(audioCenter.current.isPlaying, isFalse);
+    verify(() => services.seek(const Duration(seconds: 4), index: 5)).called(1);
   });
 }

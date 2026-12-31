@@ -23,7 +23,6 @@ import 'package:hafiz_test/features/home/presentation/widgets/bottom_pill_nav.da
 import 'package:hafiz_test/features/home/presentation/widgets/continue_last_test_card.dart';
 import 'package:hafiz_test/features/home/presentation/widgets/now_playing_bar.dart';
 import 'package:hafiz_test/features/home/presentation/widgets/pill_nav_item.dart';
-import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/shared/widgets/juz_card.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
@@ -40,6 +39,7 @@ import 'package:hafiz_test/services/surah_source.dart';
 import 'package:hafiz_test/features/quran/test/presentation/screens/test_by_surah.dart';
 import 'package:hafiz_test/util/app_messenger.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
+import 'package:hafiz_test/features/settings/presentation/screens/settings_screen.dart';
 import 'package:hafiz_test/theme/theme_controller.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
@@ -87,7 +87,6 @@ void main() {
     when(() => audio.setLoopMode(LoopMode.off)).thenAnswer((_) async {});
 
     notifications = getIt<NotificationService>() as MockNotificationService;
-    getIt.registerSingleton<ThemeController>(ThemeController());
 
     getIt.registerSingleton<RecitationVerificationService>(
       RecitationVerificationService(),
@@ -340,10 +339,14 @@ void main() {
   });
 
   group('player bar', () {
-    AudioCenter openPlayer(WidgetTester tester) =>
-        ProviderScope.containerOf(tester.element(find.byType(MainMenu)))
-            .read(audioCenterProvider)
-          ..setCurrentSurah(findSurahByNumber(2));
+    AudioCenter openPlayer(WidgetTester tester) {
+      final center =
+          ProviderScope.containerOf(tester.element(find.byType(MainMenu)))
+              .read(audioCenterProvider.notifier);
+      center.state =
+          center.state.withAudio(surahNumber: 2, surahName: 'Al-Baqara');
+      return center;
+    }
 
     testWidgets('stays on every tab and opens what is playing', (tester) async {
       await openHome(tester);
@@ -376,7 +379,7 @@ void main() {
       expect(find.byType(NowPlayingBar), findsNothing);
       verify(() => audio.stop(audioName: 'Al-Baqara')).called(1);
       // Otherwise playing it again would resume it without the bar.
-      expect(center.currentSurahNumber, isNull);
+      expect(center.current.currentSurahNumber, isNull);
     });
   });
 
@@ -819,7 +822,10 @@ void main() {
       await tester.tap(find.text('Dark'));
       await settle(tester);
 
-      expect(GetIt.instance<ThemeController>().mode, 'dark');
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(SettingsScreen)),
+      );
+      expect(container.read(themeProvider), ThemeMode.dark);
       expect(find.text('Dark'), findsOneWidget);
       verify(() => storage.setThemeMode('dark')).called(1);
     });

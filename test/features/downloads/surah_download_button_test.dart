@@ -7,7 +7,6 @@ import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/features/downloads/presentation/widgets/download_reciter_card.dart';
 import 'package:hafiz_test/features/downloads/presentation/widgets/surah_download_button.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
-import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/services/audio_download_service.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
@@ -15,8 +14,6 @@ import 'package:hafiz_test/util/app_messenger.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../test_helper.dart';
-
-class MockAudioCenter extends Mock implements AudioCenter {}
 
 void main() {
   const alafasy = 'ar.alafasy';
@@ -55,11 +52,8 @@ void main() {
   });
 
   Widget app(Widget child) {
-    final audio = MockAudioCenter();
-    when(audio.onReciterChanged).thenAnswer((_) async {});
-
     return ProviderScope(
-      overrides: [audioCenterProvider.overrideWith((_) => audio)],
+      overrides: [audioCenterProvider.overrideWith(FakeAudioCenter.new)],
       child: MaterialApp(
         navigatorKey: appNavigatorKey,
         scaffoldMessengerKey: appScaffoldMessengerKey,

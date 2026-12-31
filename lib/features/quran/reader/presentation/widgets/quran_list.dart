@@ -14,7 +14,6 @@ import 'package:hafiz_test/features/quran/reader/presentation/widgets/bismillah_
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_adjacent_reader_nav_bar.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/verse_read_detector.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/verse_share_sheet.dart';
-import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:hafiz_test/util/bismillah.dart';
@@ -29,7 +28,6 @@ class QuranAyahList extends ConsumerWidget {
   final bool showBismillah;
   final ValueNotifier<int?> playingIndexNotifier;
   final ValueListenable<int?> currentBismillah;
-  final ValueNotifier<bool> isPlayingNotifier;
   final ItemScrollController scrollController;
   final ItemPositionsListener itemPositionsListener;
   final void Function(int index) onControlPressed;
@@ -40,7 +38,6 @@ class QuranAyahList extends ConsumerWidget {
   final double bottomPadding;
   final VoidCallback? onPreviousSurah;
   final VoidCallback? onNextSurah;
-  final AudioCenter audioCenter;
 
   const QuranAyahList({
     super.key,
@@ -48,8 +45,6 @@ class QuranAyahList extends ConsumerWidget {
     required this.showBismillah,
     required this.playingIndexNotifier,
     required this.currentBismillah,
-    required this.isPlayingNotifier,
-    required this.audioCenter,
     required this.scrollController,
     required this.itemPositionsListener,
     required this.onControlPressed,
@@ -137,9 +132,6 @@ class QuranAyahList extends ConsumerWidget {
               surah: surah,
               ayah: ayah.copyWith(text: displayText),
               playingIndexNotifier: playingIndexNotifier,
-              isPlayingNotifier: isPlayingNotifier,
-              audioCenter: audioCenter,
-              loadingMatchSurahNumber: surah.number,
               prefs: prefs,
               isCompleted: isCompleted,
               backgroundColor: isDark

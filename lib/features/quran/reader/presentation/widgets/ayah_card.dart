@@ -1,5 +1,6 @@
 import 'dart:ui' show BoxWidthStyle;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -11,13 +12,12 @@ import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:hafiz_test/util/quran_arabic_display.dart';
 
-class AyahCard extends StatelessWidget {
+class AyahCard extends ConsumerWidget {
   /// The surah of [ayah].
   final Surah surah;
   final Ayah ayah;
   final int index;
   final ValueNotifier<int?> playingIndexNotifier;
-  final ValueNotifier<bool> isPlayingNotifier;
   final void Function(int)? onPlayPressed;
   final Color backgroundColor;
   final ReadingPreferences prefs;
@@ -36,11 +36,8 @@ class AyahCard extends StatelessWidget {
   /// Scales translation / transliteration body text (e.g. focus mode long ayat).
   final double secondaryTextScale;
 
-  final AudioCenter audioCenter;
-
-  /// Set one of these so the play button shows a spinner while [audioCenter] loads.
-  final int? loadingMatchSurahNumber;
-  final int? loadingMatchJuzNumber;
+  /// Set in a juz, where the play button follows the juz instead of the surah.
+  final int? juzNumber;
 
   /// Verse-focus layout: no outer padding, no outer card border or fill.
   final bool focusMode;
@@ -59,8 +56,6 @@ class AyahCard extends StatelessWidget {
     required this.ayah,
     required this.index,
     required this.playingIndexNotifier,
-    required this.isPlayingNotifier,
-    required this.audioCenter,
     this.backgroundColor = Colors.white,
     this.onPlayPressed,
     required this.prefs,
@@ -72,33 +67,27 @@ class AyahCard extends StatelessWidget {
     this.onShare,
     this.verseShareTooltip,
     this.secondaryTextScale = 1.0,
-    this.loadingMatchSurahNumber,
-    this.loadingMatchJuzNumber,
+    this.juzNumber,
     this.focusMode = false,
   });
 
   @override
-  Widget build(BuildContext context) {
-    final juz = loadingMatchJuzNumber;
-    final surahN = loadingMatchSurahNumber;
-    final watchAudioCenter = juz != null || surahN != null;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final (isAudioPlaying, isAudioLoading) = ref.watch(
+      audioCenterProvider.select((audio) {
+        final isCurrent = switch (juzNumber) {
+          final juzNumber? => audio.isCurrentJuz(juzNumber),
+          null => audio.isCurrentSurah(surah.number),
+        };
+        return (isCurrent && audio.isPlaying, isCurrent && audio.isLoading);
+      }),
+    );
 
-    return AnimatedBuilder(
-      animation: Listenable.merge([
-        playingIndexNotifier,
-        isPlayingNotifier,
-        if (watchAudioCenter) audioCenter,
-      ]),
-      builder: (context, _) {
-        final playingIdx = playingIndexNotifier.value;
-        final isPlaying = isPlayingNotifier.value;
-        final isActive = playingIdx == index && isPlaying;
-        final isPlayLoading = watchAudioCenter &&
-            audioCenter.isLoading &&
-            playingIdx == index &&
-            (juz != null
-                ? audioCenter.isCurrentJuz(juz)
-                : surahN != null && audioCenter.isCurrentSurah(surahN));
+    return ValueListenableBuilder(
+      valueListenable: playingIndexNotifier,
+      builder: (context, playingIndex, _) {
+        final isActive = isAudioPlaying && playingIndex == index;
+        final isPlayLoading = isAudioLoading && playingIndex == index;
 
         final isDarkCard = _isDarkColor(backgroundColor);
         final textColor = isDarkCard ? Colors.white : AppColors.black500;
@@ -282,8 +271,8 @@ class AyahCard extends StatelessWidget {
                   textAlign: TextAlign.right,
                   textDirection: TextDirection.rtl,
                   style: _getArabicStyle(),
-// Otherwise Flutter highlights Arabic up to the end of the line, even
-// when the selection stops before it.
+                  // Otherwise Flutter highlights Arabic up to the end of the line, even
+                  // when the selection stops before it.
                   selectionWidthStyle: BoxWidthStyle.tight,
                   contextMenuBuilder: (_, text) => VerseTextMenu(
                     text: text,
