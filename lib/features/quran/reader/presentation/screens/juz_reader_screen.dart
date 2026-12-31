@@ -64,7 +64,7 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
   late final AppLifecycleListener _lifecycle;
 
   /// Running while the reader hasn't been open long enough to count as reading.
-  final _shortVisit = Timer(ReadingPlaceRepository.shortestVisit, () {});
+  late final Timer _shortVisit;
   late final SettingsRepository _settings;
 
   JuzReaderViewModel get viewModel => _viewModel;
@@ -216,6 +216,10 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
     _audioCenter = ref.read(audioCenterProvider);
     _quran = ref.read(quranRepositoryProvider);
     _places = ref.read(readingPlaceRepositoryProvider);
+    _shortVisit = Timer(
+      ReadingPlaceRepository.shortestVisit(widget.juz.ayahCount),
+      () {},
+    );
     _progress = ref.read(readingProgressRepositoryProvider);
     _lifecycle = AppLifecycleListener(
       onInactive: () {

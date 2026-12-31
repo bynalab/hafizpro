@@ -38,6 +38,8 @@ Manual tests for the whole app as it works today. **Written from the code:** 202
 - [ ] **2.14 Bookmarks button:** opens the bookmarks, also when there are none
 - [ ] **2.15 ★ Wrong surah:** with a place saved, open another surah and go back within 10 seconds → the card still shows the old place
 - [ ] **2.16 ★ Close Continue reading:** read in another surah for longer, go back, tap the X → the place before it returns. With none left, the card disappears
+- [ ] **2.17 Very short surah:** open Al-Kawthar, read it, go back after about 5 seconds → the card shows it
+- [ ] **2.18 Messages on home:** read something and go back → the message is above the bottom menu, and the tabs still work
 
 ## 3. Search
 
@@ -56,13 +58,14 @@ Run in **List, Focus and Mushaf**, for a surah and for a juz.
 - [ ] **4.2 ★ Change layout:** each layout opens on the same verse
 - [ ] **4.3 ★ Next and previous:** surah 1 has no previous, 114 has no next. The same for juz 1 and 30
 - [ ] **4.4 ★ Back:** one press returns home, even after several next or previous taps
-- [ ] **4.5 Jump to verse:** tap the title, pick a verse → it opens there
+- [ ] **4.5 Jump to verse:** tap the title, pick a verse → it opens there. Scroll away and pick the same verse → it goes back to it
 - [ ] **4.6 Bismillah:** in List, Focus and Mushaf, shown above every surah except 1 and 9
 - [ ] **4.7 Surah change inside a juz (juz 30):** each surah has a title, and verse numbers restart
 - [ ] **4.8 Font size and font:** smallest and largest, all three fonts → nothing is cut off
 - [ ] **4.9 Translation and transliteration:** each turns on and off, and the choice is kept
 - [ ] **4.10 Long surah:** scroll Al-Baqara from top to bottom → smooth, no crash
 - [ ] **4.11 Rotate the phone:** the same verse stays in view
+- [ ] **4.12 ★ Quick swipe in Focus:** swipe fast on the verse text → the page turns. Holding a word still selects it, and the handles still move
 
 ## 5. Reader: audio
 
@@ -232,4 +235,4 @@ Need the store and website setup first.
 
 ## What the automatic tests already cover
 
-`flutter test` runs 291 checks: opening and moving between readers, links, progress and Undo, bookmarks, saved settings, reader layouts, repeat and finished audio, downloads, rating rules, and the Quran and juz data. They don't cover real audio, the microphone, notifications, or how screens look, so check those by hand.
+`flutter test` runs 298 checks: opening and moving between readers, links, progress and Undo, bookmarks, saved settings, reader layouts, repeat and finished audio, downloads, rating rules, and the Quran and juz data. They don't cover real audio, the microphone, notifications, or how screens look, so check those by hand.

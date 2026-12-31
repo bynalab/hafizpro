@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hafiz_test/core/di/locator.dart';
@@ -14,8 +15,10 @@ final readingPlaceRepositoryProvider = Provider<ReadingPlaceRepository>(
 class ReadingPlaceRepository {
   const ReadingPlaceRepository(this._storage);
 
-  /// Leaving a reader sooner than this doesn't count as reading.
-  static const shortestVisit = Duration(seconds: 10);
+  /// Leaving a reader sooner than this doesn't count as reading. Shorter for a
+  /// surah that takes less time to read.
+  static Duration shortestVisit(int verseCount) =>
+      Duration(milliseconds: min(10000, verseCount * 1500));
 
   static const _key = 'reading_places';
   static const _maxPlaces = 5;

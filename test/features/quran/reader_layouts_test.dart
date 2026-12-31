@@ -9,6 +9,7 @@ import 'package:hafiz_test/features/quran/data/quran_repository.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/screens/juz_reader_screen.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/screens/quran_reader_screen.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_mushaf_panel.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_surah_title_center.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_top_bar.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
@@ -16,6 +17,7 @@ import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/services/audio_services.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
 import 'package:hafiz_test/services/storage/shared_prefs_storage_service.dart';
+import 'package:hafiz_test/shared/widgets/verse_picker_bottom_sheet.dart';
 import 'package:hafiz_test/util/bismillah.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
 import 'package:just_audio/just_audio.dart';
@@ -129,6 +131,96 @@ void main() {
     expect(find.text(findSurahByNumber(112).englishName), findsWidgets);
     expect(find.text(Bismillah.glyph), findsWidgets);
     expect(verse('verse 78:1'), findsNothing);
+  });
+
+  for (final mode in QuranReaderViewMode.values) {
+    testWidgets(
+        '"Jump to verse" goes back to the current verse in ${mode.name} layout',
+        (tester) async {
+      await openReader(
+        tester,
+        QuranView(surah: findSurahByNumber(78), initialAyahNumber: 20),
+        mode,
+      );
+      final isMushaf = mode == QuranReaderViewMode.mushaf;
+      final verse20 = verse('verse 78:20 ');
+      double position() => isMushaf
+          ? Scrollable.of(tester.element(find.byType(SelectableText)))
+              .position
+              .pixels
+          : tester.getTopLeft(verse20).dy;
+      final before = position();
+
+      // Far enough for the verse to leave the screen.
+      if (mode == QuranReaderViewMode.verseFocus) {
+        await tester.flingFrom(
+            const Offset(200, 130), const Offset(400, 0), 1500);
+      } else {
+        for (var i = 0; i < 2; i++) {
+          await tester.dragFrom(const Offset(400, 120), const Offset(0, 420));
+        }
+      }
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      if (isMushaf) {
+        expect(position(), lessThan(before - 600));
+      } else {
+        expect(verse20, findsNothing);
+      }
+
+      tester
+          .widget<ReaderSurahTitleCenter>(find.byType(ReaderSurahTitleCenter))
+          .onTap();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      tester
+          .widget<VersePickerBottomSheet>(find.byType(VersePickerBottomSheet))
+          .onVerseSelected(19);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(position(), closeTo(before, 1));
+    });
+  }
+
+  testWidgets('a quick swipe on the verse text turns the page in Focus',
+      (tester) async {
+    await openReader(
+      tester,
+      QuranView(surah: findSurahByNumber(78), initialAyahNumber: 20),
+      QuranReaderViewMode.verseFocus,
+    );
+
+    // So quick that the first move is already a swipe.
+    final swipe =
+        await tester.startGesture(tester.getCenter(verse('verse 78:20 ')));
+    for (var i = 1; i <= 3; i++) {
+      await swipe.moveBy(
+        const Offset(60, 0),
+        timeStamp: Duration(milliseconds: i * 10),
+      );
+    }
+    await swipe.up(timeStamp: const Duration(milliseconds: 40));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(verse('verse 78:21 '), findsOneWidget);
+    expect(verse('verse 78:20 '), findsNothing);
+  });
+
+  testWidgets('holding the verse text in Focus still selects it',
+      (tester) async {
+    await openReader(
+      tester,
+      QuranView(surah: findSurahByNumber(78), initialAyahNumber: 20),
+      QuranReaderViewMode.verseFocus,
+    );
+
+    await tester.longPress(verse('verse 78:20 '));
+    await tester.pump();
+
+    final text = tester.state<EditableTextState>(find.byType(EditableText));
+    expect(text.textEditingValue.selection.isCollapsed, isFalse);
   });
 
   testWidgets('changing the reader settings keeps the current verse',

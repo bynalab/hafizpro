@@ -19,6 +19,7 @@ import 'package:hafiz_test/features/quran/reader/presentation/widgets/reading_pr
 import 'package:hafiz_test/features/quran/test/presentation/screens/test_by_juz.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/features/home/presentation/screens/main_menu.dart';
+import 'package:hafiz_test/features/home/presentation/widgets/bottom_pill_nav.dart';
 import 'package:hafiz_test/features/home/presentation/widgets/continue_last_test_card.dart';
 import 'package:hafiz_test/features/home/presentation/widgets/now_playing_bar.dart';
 import 'package:hafiz_test/features/home/presentation/widgets/pill_nav_item.dart';
@@ -821,6 +822,19 @@ void main() {
       expect(GetIt.instance<ThemeController>().mode, 'dark');
       expect(find.text('Dark'), findsOneWidget);
       verify(() => storage.setThemeMode('dark')).called(1);
+    });
+
+    testWidgets('messages on home stay above the menu', (tester) async {
+      usePhoneSize(tester);
+      await openHome(tester);
+
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+
+      final message = tester.getRect(find.text('Press back again to exit'));
+      final menu = tester.getRect(find.byType(BottomPillNav));
+      expect(message.bottom, lessThan(menu.top));
+      expect(menu.bottom, lessThan(932));
     });
 
     testWidgets('Rate Us opens the store page without asking for stars',

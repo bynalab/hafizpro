@@ -84,7 +84,7 @@ void main() {
   Future<void> open(
     WidgetTester tester,
     Widget reader, {
-    Duration stay = ReadingPlaceRepository.shortestVisit,
+    Duration stay = const Duration(seconds: 10),
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -195,6 +195,15 @@ void main() {
       await open(tester, reader, stay: const Duration(seconds: 3));
       expect(await leave(tester), (2, 142, null));
     }
+  });
+
+  testWidgets('a very short surah needs less time', (tester) async {
+    const stay = Duration(seconds: 3);
+    await open(tester, surah(17), stay: stay);
+    expect(await leave(tester), isNull);
+
+    await open(tester, QuranView(surah: findSurahByNumber(108)), stay: stay);
+    expect(await leave(tester), (108, 1, null));
   });
 
   testWidgets('leaving before the verses load keeps the old place',

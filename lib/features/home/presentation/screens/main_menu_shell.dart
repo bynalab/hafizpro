@@ -95,7 +95,8 @@ class _MainMenuShellState extends ConsumerState<MainMenuShell>
     final bottomSpace = _bottomMargin +
         BottomPillNav.height +
         (hasPlayer ? NowPlayingBar.height + _barGap : 0) +
-        12;
+        12 +
+        MediaQuery.viewPaddingOf(context).bottom;
 
     return PopScope(
       canPop: false,
@@ -143,52 +144,56 @@ class _MainMenuShellState extends ConsumerState<MainMenuShell>
         backgroundColor: Theme.of(context).brightness == Brightness.dark
             ? const Color(0xFF0B0B0B)
             : Colors.white,
+        // The pages show behind the menu. As the Scaffold's own menu, messages
+        // appear above it.
+        extendBody: true,
         body: SafeArea(
-          child: Stack(
+          bottom: false,
+          child: IndexedStack(
+            index: _tabIndex,
             children: [
-              IndexedStack(
-                index: _tabIndex,
-                children: [
-                  QuranDashboardPage(
-                    segmentIndex: _quranSegment,
-                    onSegmentChanged: (i) => setState(() => _quranSegment = i),
-                    searchController: _searchController,
-                    query: _query,
-                    onOpenSettings: _openSettings,
-                    bottomSpace: bottomSpace,
-                  ),
-                  TestMenuPage(
-                    onOpenSettings: _openSettings,
-                    bottomSpace: bottomSpace,
-                  ),
-                  if (PlatformConfig.showOnAllPlatforms)
-                    AdhkarHomePage(bottomSpace: bottomSpace),
-                ],
+              QuranDashboardPage(
+                segmentIndex: _quranSegment,
+                onSegmentChanged: (i) => setState(() => _quranSegment = i),
+                searchController: _searchController,
+                query: _query,
+                onOpenSettings: _openSettings,
+                bottomSpace: bottomSpace,
               ),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, _bottomMargin),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 400),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (hasPlayer) ...[
-                          NowPlayingBar(audioCenter: audioCenter),
-                          const SizedBox(height: _barGap),
-                        ],
-                        BottomPillNav(
-                          index: _tabIndex,
-                          showAdhkar: PlatformConfig.showOnAllPlatforms,
-                          onChanged: (i) => setState(() => _tabIndex = i),
-                        ),
-                      ],
+              TestMenuPage(
+                onOpenSettings: _openSettings,
+                bottomSpace: bottomSpace,
+              ),
+              if (PlatformConfig.showOnAllPlatforms)
+                AdhkarHomePage(bottomSpace: bottomSpace),
+            ],
+          ),
+        ),
+        bottomNavigationBar: SafeArea(
+          top: false,
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            heightFactor: 1,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, _bottomMargin),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 400),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (hasPlayer) ...[
+                      NowPlayingBar(audioCenter: audioCenter),
+                      const SizedBox(height: _barGap),
+                    ],
+                    BottomPillNav(
+                      index: _tabIndex,
+                      showAdhkar: PlatformConfig.showOnAllPlatforms,
+                      onChanged: (i) => setState(() => _tabIndex = i),
                     ),
-                  ),
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),

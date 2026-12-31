@@ -2,7 +2,7 @@
 
 What to build next, in order, with what each idea needs and what we leave out.
 
-**Status:** step 2 is done, apart from the Takbeer decision. Step 1 has a few small gaps, unticked below. Steps 3 to 5 are done. Step 6 is not for now: we finish the main app first. **Last checked against the code:** 2026-12-30
+**Status:** step 2 is done, apart from the Takbeer decision. Step 1 has a few small gaps, unticked below. Steps 3 to 5 are done. Step 6 is not for now: we finish the main app first. **Last checked against the code:** 2026-12-31
 
 | Step | Verdict | Status |
 |------|---------|--------|
@@ -26,9 +26,9 @@ Test list for the whole app: [test-cases.md](test-cases.md). Small PRs, one per 
 - [x] Works in the surah and juz readers, at every font size, and after changing the font size. Checked by `test/features/quran/mushaf_scroll_test.dart`
 - [x] Changing the reader settings keeps the current verse. It used to go back to the start of the page or surah when nothing was playing
 - [x] Opens at the right verse when the app has just started. It used to land a few verses later, because the text shrinks when its font loads
-- [ ] Choosing the verse that is already current in "Jump to verse" doesn't scroll back to it
+- [x] "Jump to verse" scrolls back to the verse that is already current
 - [ ] Mushaf shows each surah as one long page, because the Quran text in the app has no page numbers. Turning real Mushaf pages needs the page of all 6,236 verses
-- [ ] Focus on Android: a quick flick that starts on the verse text doesn't turn the page. The selectable text takes the swipe first
+- [x] Focus on Android: a quick swipe that starts on the verse text turns the page. The selectable text used to take the swipe first. Checked by `test/features/quran/reader_layouts_test.dart`
 
 ### Reading progress counts everywhere
 
@@ -84,7 +84,8 @@ Result: search, progress, continue reading, then the surah and juz list.
 - [x] Save the last verse open in the surah and juz readers, and use it for "Continue reading". Saved when you leave the reader or the app, in all three layouts. Checked by `test/features/quran/reading_place_test.dart`
 - [x] The other changes in the table. Checked by `test/routes/reader_navigation_test.dart`
 - [x] The player bar shows on all three tabs and has a close button, so a paused surah doesn't cover the list for good.
-- [x] A place counts only after 10 seconds in the reader, so opening the wrong surah doesn't replace it
+- [x] A place counts only after 10 seconds in the reader, so opening the wrong surah doesn't replace it. Less for surahs under 7 verses: 1.5 seconds a verse
+- [x] Messages on home show above the bottom menu and the player bar. They used to cover the tabs for a few seconds
 - [x] "Continue reading" can be closed. That brings back the place before it, from the last 5. Going back to an earlier verse of the same surah keeps the later place too
 - [x] Bookmarks can be opened without having one. It used to need a bookmark first
 - [ ] The Takbeer card is switched off in code and nothing else in the app opens that screen. Decide: show it only around Eid, or delete it
