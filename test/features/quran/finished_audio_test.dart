@@ -145,6 +145,18 @@ void main() {
     expect(audioCenter.current.currentSurahNumber, 2);
   });
 
+  test('playing a verse outside a repeat ends it', () async {
+    await audioCenter.playRepeatingAyahs(reader.surah!, 0, 1);
+    await reader.playFrom(1);
+    expect(audioCenter.current.repeatRange, (start: 1, end: 2));
+
+    await reader.playFrom(15);
+    expect(audioCenter.current.repeatRange, isNull);
+    expect(audioCenter.current.currentSurahNumber, 2);
+    final player = audioCenter.audioPlayer;
+    verify(() => player.seek(Duration.zero, index: 15)).called(1);
+  });
+
   test('a test hides the surah that was open, and closing it brings it back',
       () async {
     final services = GetIt.instance<AudioServices>();

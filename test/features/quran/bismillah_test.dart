@@ -596,6 +596,27 @@ void main() {
         expect(playing(), beginning);
       });
 
+      testWidgets('the audio moving on keeps the selected words in a $name',
+          (tester) async {
+        tester.binding
+            .handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await openAndScroll(tester);
+        await tester.tap(find.byType(AudioPlayPauseButton));
+        // The page goes back to the start.
+        for (var i = 0; i < 3; i++) {
+          await tester.pump(const Duration(seconds: 1));
+        }
+        await tester.longPressAt(const Offset(400, 300));
+        await tester.pump(const Duration(seconds: 1));
+
+        for (final next in [2, 3, 4]) {
+          goToTrack(next);
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+          expect(find.text('Play from here'), findsOneWidget);
+        }
+      });
+
       testWidgets('"Play from here" plays the held verse in a $name',
           (tester) async {
         await openAndScroll(tester);
