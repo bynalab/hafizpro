@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/current_verse_notifier.dart';
 import 'package:hafiz_test/extension/quran_extension.dart';
 import 'package:hafiz_test/features/quran/data/quran_repository.dart';
 import 'package:hafiz_test/model/surah.model.dart';
@@ -39,7 +40,7 @@ class QuranViewModel {
   bool _wasAudioLoading = false;
 
   /// The current verse. Null while the bismillah before verse 1 is current.
-  final playingIndexNotifier = ValueNotifier<int?>(null);
+  final playingIndexNotifier = CurrentVerseNotifier();
 
   /// 0 while the bismillah before verse 1 is current, otherwise null.
   final currentBismillahNotifier = ValueNotifier<int?>(null);

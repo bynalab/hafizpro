@@ -11,6 +11,7 @@ import 'package:hafiz_test/features/quran/reader/presentation/verse_focus_item.d
 import 'package:hafiz_test/features/quran/reader/presentation/reading_progress_controller.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/ayah_card.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/bismillah_line.dart';
+import 'package:hafiz_test/features/quran/reader/presentation/widgets/page_swipe_area.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_adjacent_reader_nav_bar.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/verse_read_detector.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/verse_share_sheet.dart';
@@ -95,35 +96,38 @@ class QuranVerseFocusPanel extends StatelessWidget {
             Expanded(
               child: Directionality(
                 textDirection: TextDirection.rtl,
-                child: PageView.builder(
+                child: PageSwipeArea(
                   controller: pageController,
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(
-                    parent: AlwaysScrollableScrollPhysics(),
+                  child: PageView.builder(
+                    controller: pageController,
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(
+                      parent: AlwaysScrollableScrollPhysics(),
+                    ),
+                    itemCount: items.length,
+                    onPageChanged: _onPageChanged,
+                    itemBuilder: (context, index) {
+                      return Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: _AyahFocusPage(
+                          item: items[index],
+                          prefs: prefs,
+                          dark: dark,
+                          playingIndexNotifier: playingIndexNotifier,
+                          currentBismillah: currentBismillah,
+                          isPlayingNotifier: isPlayingNotifier,
+                          audioCenter: audioCenter,
+                          onControlPressed: onControlPressed,
+                          readingProgressController: readingProgressController,
+                          onBookmarkUpdated: onBookmarkUpdated,
+                          loadingMatchSurahNumber: loadingMatchSurahNumber,
+                          loadingMatchJuzNumber: loadingMatchJuzNumber,
+                          bookmarkViewContext: bookmarkViewContext,
+                          juzNumber: juzNumber,
+                        ),
+                      );
+                    },
                   ),
-                  itemCount: items.length,
-                  onPageChanged: _onPageChanged,
-                  itemBuilder: (context, index) {
-                    return Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: _AyahFocusPage(
-                        item: items[index],
-                        prefs: prefs,
-                        dark: dark,
-                        playingIndexNotifier: playingIndexNotifier,
-                        currentBismillah: currentBismillah,
-                        isPlayingNotifier: isPlayingNotifier,
-                        audioCenter: audioCenter,
-                        onControlPressed: onControlPressed,
-                        readingProgressController: readingProgressController,
-                        onBookmarkUpdated: onBookmarkUpdated,
-                        loadingMatchSurahNumber: loadingMatchSurahNumber,
-                        loadingMatchJuzNumber: loadingMatchJuzNumber,
-                        bookmarkViewContext: bookmarkViewContext,
-                        juzNumber: juzNumber,
-                      ),
-                    );
-                  },
                 ),
               ),
             ),

@@ -18,7 +18,6 @@ import 'package:hafiz_test/data/surah_list.dart';
 import 'package:hafiz_test/model/reading_place.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/shared/widgets/error.dart';
-import 'package:hafiz_test/features/quran/reader/presentation/mushaf_surah_layout.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/bottom_audio_controls.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/repeat_verses_sheet.dart';
 import 'package:hafiz_test/extension/quran_extension.dart';
@@ -62,7 +61,7 @@ class _QuranViewState extends ConsumerState<QuranView> {
   late final AppLifecycleListener _lifecycle;
 
   /// Running while the reader hasn't been open long enough to count as reading.
-  final _shortVisit = Timer(ReadingPlaceRepository.shortestVisit, () {});
+  late final Timer _shortVisit;
   late final SettingsRepository _settings;
 
   bool _isAutoSwitching = false;
@@ -141,6 +140,10 @@ class _QuranViewState extends ConsumerState<QuranView> {
     _viewModel = ref.read(quranReaderViewModelProvider(widget.surah.number));
     _progress = ref.read(readingProgressRepositoryProvider);
     _places = ref.read(readingPlaceRepositoryProvider);
+    _shortVisit = Timer(
+      ReadingPlaceRepository.shortestVisit(widget.surah.numberOfAyahs),
+      () {},
+    );
     _lifecycle = AppLifecycleListener(
       onInactive: () {
         _progressController?.saveInBackground();
@@ -325,37 +328,7 @@ class _QuranViewState extends ConsumerState<QuranView> {
     final fromAyah = (viewModel.playingIndexNotifier.value ?? 0) + 1;
     final toAyah = ayahIndex + 1;
 
-    viewModel.playingIndexNotifier.value = ayahIndex;
-
-    final mode = ReadingPreferences.fromStorage(_storage).readerViewMode;
-    if (mode == QuranReaderViewMode.verseFocus) {
-      final max = surahVm.ayahs.length - 1;
-      final p = ayahIndex.clamp(0, max);
-      final c = _layout.focusPageController;
-      if (c != null && c.hasClients) {
-        c.animateToPage(
-          p,
-          duration: const Duration(milliseconds: 280),
-          curve: Curves.easeOutCubic,
-        );
-      }
-      setState(() => _layout.focusPageIndex = p);
-    } else if (mode == QuranReaderViewMode.mushaf) {
-      final slices = buildMushafSlicesForSurah(surahVm.ayahs);
-      if (slices.isEmpty) return;
-      final p = mushafSliceIndexForAyahIndex(slices, ayahIndex);
-      final c = _layout.mushafPageController;
-      if (c != null && c.hasClients) {
-        c.animateToPage(
-          p,
-          duration: const Duration(milliseconds: 280),
-          curve: Curves.easeOutCubic,
-        );
-      }
-      setState(() => _layout.mushafPageIndex = p);
-    } else {
-      _scrollWithRetry(ayahIndex, animated: true);
-    }
+    viewModel.playingIndexNotifier.goTo(ayahIndex);
 
     AnalyticsService.trackEvent('Reading Navigation', properties: {
       'action': 'jump',
@@ -373,24 +346,7 @@ class _QuranViewState extends ConsumerState<QuranView> {
   }
 
   void _resumeReading(int ayahNumber) {
-    final targetIdx = ayahNumber - 1;
-    viewModel.playingIndexNotifier.value = targetIdx;
-    final mode = ReadingPreferences.fromStorage(_storage).readerViewMode;
-    if (mode == QuranReaderViewMode.verseFocus) {
-      final max = viewModel.surah!.ayahs.length - 1;
-      final p = targetIdx.clamp(0, max);
-      _layout.focusPageController?.jumpToPage(p);
-      setState(() => _layout.focusPageIndex = p);
-    } else if (mode == QuranReaderViewMode.mushaf) {
-      final slices = buildMushafSlicesForSurah(viewModel.surah!.ayahs);
-      if (slices.isNotEmpty) {
-        final p = mushafSliceIndexForAyahIndex(slices, targetIdx);
-        _layout.mushafPageController?.jumpToPage(p);
-        setState(() => _layout.mushafPageIndex = p);
-      }
-    } else if (mode == QuranReaderViewMode.normal) {
-      _scrollWithRetry(targetIdx, animated: true);
-    }
+    viewModel.playingIndexNotifier.goTo(ayahNumber - 1);
     _dismissResumeBanner();
   }
 
