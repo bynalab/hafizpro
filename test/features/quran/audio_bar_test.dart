@@ -32,6 +32,7 @@ void main() {
 
     when(() => center.audioPlayer).thenReturn(player);
     when(() => center.isLoading).thenReturn(false);
+    when(() => center.isStalled).thenReturn(false);
     when(() => center.repeatingAyahRange).thenReturn(null);
     when(() => player.positionStream).thenAnswer((_) => const Stream.empty());
     when(() => player.sequenceStateStream)
@@ -90,6 +91,17 @@ void main() {
     verify(() => player.seekToNext()).called(1);
     await tester.pump();
     expect(find.text('1.5x'), findsOneWidget);
+  });
+
+  testWidgets('shows a loader while audio waits, and can still be paused',
+      (tester) async {
+    when(() => center.isStalled).thenReturn(true);
+    var toggles = 0;
+    await pumpBar(tester, expandedBar(onToggle: () => toggles++));
+
+    expect(find.byIcon(Icons.pause), findsNothing);
+    await tester.tap(find.byType(CircularProgressIndicator));
+    expect(toggles, 1);
   });
 
   // 2.5x can only come from the test screen, which shares the player.

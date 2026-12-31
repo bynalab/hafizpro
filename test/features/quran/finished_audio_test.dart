@@ -29,6 +29,7 @@ void main() {
 
   late IStorageService storage;
   late StreamController<PlayerState> states;
+  late StreamController<PlayerException> errors;
   late QuranViewModel reader;
   late AudioCenter audioCenter;
 
@@ -37,9 +38,12 @@ void main() {
     storage = await openTestStorage();
     states = StreamController<PlayerState>.broadcast();
     addTearDown(states.close);
+    errors = StreamController<PlayerException>.broadcast(sync: true);
+    addTearDown(errors.close);
 
     final player = MockAudioPlayer();
     when(() => player.playerStateStream).thenAnswer((_) => states.stream);
+    when(() => player.errorStream).thenAnswer((_) => errors.stream);
     when(() => player.currentIndexStream)
         .thenAnswer((_) => const Stream.empty());
     when(() => player.playing).thenReturn(true);
@@ -51,6 +55,8 @@ void main() {
     when(() => audio.audioPlayer).thenReturn(player);
     when(() => audio.setPlaylistAudio(any())).thenAnswer((_) async {});
     when(() => audio.play(audioName: any(named: 'audioName')))
+        .thenAnswer((_) async {});
+    when(() => audio.pause(audioName: any(named: 'audioName')))
         .thenAnswer((_) async {});
 
     final quran = MockQuranRepository();
@@ -85,6 +91,30 @@ void main() {
     states.add(PlayerState(false, ProcessingState.completed));
     await Future<void>.delayed(const Duration(milliseconds: 50));
   }
+
+  test('audio counts as stalled only after waiting a moment', () async {
+    Future<void> report(ProcessingState state, int milliseconds) async {
+      states.add(PlayerState(true, state));
+      await Future<void>.delayed(Duration(milliseconds: milliseconds));
+    }
+
+    await report(ProcessingState.buffering, 100);
+    expect(audioCenter.isStalled, isFalse);
+    await report(ProcessingState.ready, 600);
+    expect(audioCenter.isStalled, isFalse);
+
+    await report(ProcessingState.buffering, 600);
+    expect(audioCenter.isStalled, isTrue);
+    await report(ProcessingState.ready, 10);
+    expect(audioCenter.isStalled, isFalse);
+  });
+
+  test('audio that fails is paused, so it can be started again', () {
+    errors.add(PlayerException(0, 'timeout', 0));
+
+    verify(() => GetIt.instance<AudioServices>()
+        .pause(audioName: any(named: 'audioName'))).called(1);
+  });
 
   test('a surah that plays to its end counts as listened, and the next starts',
       () async {

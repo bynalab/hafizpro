@@ -136,11 +136,19 @@ class _PlayerControls extends StatelessWidget {
               color: color,
               iconSize: 28,
               onPressed: audioCenter.isPlaying ? player.pause : player.play,
-              icon: Icon(
-                audioCenter.isPlaying
-                    ? Icons.pause_rounded
-                    : Icons.play_arrow_rounded,
-              ),
+              icon: audioCenter.isPlaying && audioCenter.isStalled
+                  ? SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: color,
+                      ),
+                    )
+                  : Icon(
+                      audioCenter.isPlaying
+                          ? Icons.pause_rounded
+                          : Icons.play_arrow_rounded,
+                    ),
             ),
             IconButton(
               visualDensity: VisualDensity.compact,

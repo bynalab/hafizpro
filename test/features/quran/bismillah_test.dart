@@ -63,6 +63,7 @@ void main() {
     when(() => player.playerStateStream)
         .thenAnswer((_) => const Stream.empty());
     when(() => player.currentIndexStream).thenAnswer((_) => tracks.stream);
+    when(() => player.errorStream).thenAnswer((_) => const Stream.empty());
     when(() => player.positionStream).thenAnswer((_) => const Stream.empty());
     when(() => player.durationStream).thenAnswer((_) => const Stream.empty());
     when(() => player.loopModeStream).thenAnswer((_) => const Stream.empty());
@@ -307,6 +308,25 @@ void main() {
 
       expectPosition(nazi + 5, isBismillah: false);
     });
+
+    for (final (name, open) in [
+      ('surah', () => audio.toggleSurah(findSurahByNumber(78))),
+      ('juz', () => audio.toggleJuz(juz30)),
+    ]) {
+      test('changing reciter while a $name is paused stays paused', () async {
+        await open();
+        final services = GetIt.instance<AudioServices>();
+        final player = audio.audioPlayer;
+        when(() => player.playing).thenReturn(false);
+        clearInteractions(services);
+
+        await audio.onReciterChanged();
+
+        verify(() => services.setPlaylistAudio(any())).called(1);
+        verifyNever(() => services.play(audioName: any(named: 'audioName')));
+        expect(audio.isPlaying, isFalse);
+      });
+    }
 
     group('with one audio file per surah', () {
       setUp(() {
