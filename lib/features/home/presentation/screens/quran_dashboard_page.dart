@@ -1,3 +1,4 @@
+import 'package:hafiz_test/model/surah.model.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -13,7 +14,7 @@ import 'package:hafiz_test/features/settings/presentation/controllers/reciter_co
 import 'package:hafiz_test/model/juz.model.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/routes/reader_navigation.dart';
-import 'package:hafiz_test/providers/audio_providers.dart';
+import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 // import 'package:hafiz_test/features/quran/lists/presentation/screens/surah_list_screen.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
@@ -57,7 +58,6 @@ class _QuranDashboardPageState extends ConsumerState<QuranDashboardPage> {
 
   @override
   Widget build(BuildContext context) {
-    final audioCenter = ref.watch(audioCenterProvider);
     final surahSearch = resolveSurahDashboardSearch(widget.query);
     final displaySurahs =
         widget.segmentIndex == 0 ? surahSearch.surahs : surahList;
@@ -66,7 +66,6 @@ class _QuranDashboardPageState extends ConsumerState<QuranDashboardPage> {
     final progress = ref.watch(readingProgressRepositoryProvider);
     final places = ref.watch(readingPlaceRepositoryProvider);
     final place = places.get();
-    final reciterId = ref.watch(reciterProvider);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -155,7 +154,7 @@ class _QuranDashboardPageState extends ConsumerState<QuranDashboardPage> {
               itemBuilder: (context, i) {
                 final surah = displaySurahs[i];
 
-                return SurahCard(
+                return _PlayableSurahCard(
                   surah: surah,
                   onTap: () {
                     AnalyticsService.trackSurahSelected(
@@ -168,19 +167,6 @@ class _QuranDashboardPageState extends ConsumerState<QuranDashboardPage> {
                       initialAyahNumber: surahSearch.initialAyahNumber,
                     );
                   },
-                  onPlay: () async {
-                    await audioCenter.toggleSurah(surah);
-                  },
-                  isPlaying: audioCenter.isCurrentSurah(surah.number) &&
-                      audioCenter.isPlaying,
-                  isLoading: audioCenter.isCurrentSurah(surah.number) &&
-                      audioCenter.isLoading,
-                  action: kIsWeb
-                      ? null
-                      : SurahDownloadButton(
-                          surah: surah,
-                          reciterId: reciterId,
-                        ),
                 );
               },
             )
@@ -192,20 +178,12 @@ class _QuranDashboardPageState extends ConsumerState<QuranDashboardPage> {
                 final JuzModel juz = displayJuz[i];
                 final juzNumber = juz.number;
 
-                return JuzCard(
+                return _PlayableJuzCard(
                   juz: juz,
                   onTap: () {
                     AnalyticsService.trackJuzSelected(juzNumber);
                     context.pushJuzReader(juz);
                   },
-                  onPlay: () async {
-                    AnalyticsService.trackJuzSelected(juzNumber);
-                    await audioCenter.toggleJuz(juz);
-                  },
-                  isPlaying: audioCenter.isCurrentJuz(juzNumber) &&
-                      audioCenter.isPlaying,
-                  isLoading: audioCenter.isCurrentJuz(juzNumber) &&
-                      audioCenter.isLoading,
                 );
               },
             ),
@@ -214,6 +192,67 @@ class _QuranDashboardPageState extends ConsumerState<QuranDashboardPage> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Only this card rebuilds when its surah starts or stops.
+class _PlayableSurahCard extends ConsumerWidget {
+  const _PlayableSurahCard({required this.surah, required this.onTap});
+
+  final Surah surah;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final (isPlaying, isLoading) = ref.watch(
+      audioCenterProvider.select((audio) {
+        final isCurrent = audio.isCurrentSurah(surah.number);
+        return (isCurrent && audio.isPlaying, isCurrent && audio.isLoading);
+      }),
+    );
+
+    return SurahCard(
+      surah: surah,
+      onTap: onTap,
+      onPlay: () => ref.read(audioCenterProvider.notifier).toggleSurah(surah),
+      isPlaying: isPlaying,
+      isLoading: isLoading,
+      action: kIsWeb
+          ? null
+          : SurahDownloadButton(
+              surah: surah,
+              reciterId: ref.watch(reciterProvider),
+            ),
+    );
+  }
+}
+
+/// Only this card rebuilds when its juz starts or stops.
+class _PlayableJuzCard extends ConsumerWidget {
+  const _PlayableJuzCard({required this.juz, required this.onTap});
+
+  final JuzModel juz;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final (isPlaying, isLoading) = ref.watch(
+      audioCenterProvider.select((audio) {
+        final isCurrent = audio.isCurrentJuz(juz.number);
+        return (isCurrent && audio.isPlaying, isCurrent && audio.isLoading);
+      }),
+    );
+
+    return JuzCard(
+      juz: juz,
+      onTap: onTap,
+      onPlay: () {
+        AnalyticsService.trackJuzSelected(juz.number);
+        ref.read(audioCenterProvider.notifier).toggleJuz(juz);
+      },
+      isPlaying: isPlaying,
+      isLoading: isLoading,
     );
   }
 }

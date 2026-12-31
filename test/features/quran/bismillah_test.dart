@@ -16,7 +16,6 @@ import 'package:hafiz_test/features/quran/reader/presentation/widgets/bottom_aud
 import 'package:hafiz_test/features/quran/reader/providers/reader_service_providers.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
-import 'package:hafiz_test/providers/audio_providers.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/services/audio_services.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
@@ -119,7 +118,7 @@ void main() {
       overrides: [quranRepositoryProvider.overrideWithValue(quran)],
     );
     addTearDown(container.dispose);
-    audio = container.read(audioCenterProvider);
+    audio = container.read(audioCenterProvider.notifier);
   });
 
   tearDown(GetIt.instance.reset);
@@ -236,7 +235,7 @@ void main() {
 
     void expectPosition(int verseIndex, {required bool isBismillah}) {
       expect(
-        audio.juzPositionNotifier.value,
+        audio.current.juzPosition,
         (verseIndex: verseIndex, isBismillah: isBismillah),
       );
     }
@@ -296,7 +295,7 @@ void main() {
       await audio.playJuzFromVerse(juz30, nazi + 5);
 
       expectPosition(nazi + 5, isBismillah: false);
-      expect(audio.isPlaying, isTrue);
+      expect(audio.current.isPlaying, isTrue);
     });
 
     test('changing reciter stays on the same verse', () async {
@@ -324,7 +323,7 @@ void main() {
 
         verify(() => services.setPlaylistAudio(any())).called(1);
         verifyNever(() => services.play(audioName: any(named: 'audioName')));
-        expect(audio.isPlaying, isFalse);
+        expect(audio.current.isPlaying, isFalse);
       });
     }
 

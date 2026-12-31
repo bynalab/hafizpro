@@ -11,7 +11,6 @@ import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/util/app_messenger.dart';
 import 'package:hafiz_test/services/audio_services.dart';
 import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
-import 'package:hafiz_test/theme/theme_controller.dart';
 import 'package:just_audio/just_audio.dart';
 import 'test_helper.dart';
 
@@ -37,8 +36,6 @@ void main() {
     when(() => storage.getProgressTrackingMode()).thenReturn('off');
     when(() => storage.getCompletionPercentage()).thenReturn(0);
     when(() => storage.getTotalReadCount()).thenReturn(0);
-
-    GetIt.instance.registerSingleton<ThemeController>(ThemeController());
 
     testAudioPlayer = AudioPlayer();
     final audio = GetIt.instance<AudioServices>() as MockAudioServices;

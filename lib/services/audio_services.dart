@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:hafiz_test/features/takbeer/data/takbeer_audio_service.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/core/constants/app_constants.dart';
 
@@ -15,6 +15,18 @@ class AudioServices {
 
   bool isPlaybackBlocked = false;
 
+  static const takbeerId = 'takbeer';
+
+  /// Whether the player has the Takbeer loaded instead of the Quran.
+  bool get isTakbeerActive {
+    final tag = audioPlayer.sequenceState.currentSource?.tag;
+    return tag is MediaItem && tag.id == takbeerId;
+  }
+
+  Future<void> stopTakbeer() async {
+    if (isTakbeerActive) await stop(trackEvent: false);
+  }
+
   Future<void> setAudioSource(AudioSource audioSource,
       {bool preload = true}) async {
     try {
@@ -24,7 +36,7 @@ class AudioServices {
         return;
       }
 
-      await TakbeerAudioService.instance.pause();
+      await stopTakbeer();
       await audioPlayer.setLoopMode(LoopMode.off);
       await audioPlayer.setAudioSource(audioSource, preload: preload);
     } catch (e) {
@@ -51,7 +63,7 @@ class AudioServices {
   Future<void> setPlaylistAudio(List<AudioSource> audioSources) async {
     try {
       await stop(trackEvent: false);
-      await TakbeerAudioService.instance.pause();
+      await stopTakbeer();
       await audioPlayer.setLoopMode(LoopMode.off);
       await audioPlayer.setAudioSources(audioSources);
     } catch (e) {
@@ -71,7 +83,7 @@ class AudioServices {
         await seek(Duration.zero, index: 0);
       }
 
-      await TakbeerAudioService.instance.pause();
+      await stopTakbeer();
       await audioPlayer.play();
 
       // Track audio play with context

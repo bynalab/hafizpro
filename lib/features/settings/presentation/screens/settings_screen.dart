@@ -10,6 +10,7 @@ import 'package:hafiz_test/services/analytics_service.dart';
 import 'package:hafiz_test/services/rating_service.dart';
 import 'package:hafiz_test/features/adhkar/data/adhkar_reminders.dart';
 import 'package:hafiz_test/features/settings/data/settings_repository.dart';
+import 'package:hafiz_test/features/settings/presentation/controllers/language_controller.dart';
 import 'package:hafiz_test/features/settings/presentation/controllers/reciter_controller.dart';
 import 'package:hafiz_test/features/settings/presentation/controllers/settings_controller.dart';
 import 'package:hafiz_test/features/settings/presentation/widgets/notifications_sheet.dart';
@@ -25,8 +26,8 @@ import 'package:hafiz_test/model/translation.model.dart';
 import 'package:hafiz_test/services/quran_db.dart';
 import 'package:hafiz_test/routes/app_router.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
+import 'package:hafiz_test/theme/theme_controller.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
-import 'package:hafiz_test/util/locale_notifier.dart';
 import 'package:hafiz_test/shared/widgets/app_switch.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -41,33 +42,17 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   late final SettingsRepository _settings;
   late final AdhkarReminders _reminders;
-  late final SettingsController controller;
 
   static const String _whatsAppFeedbackGroupUrl =
       'https://chat.whatsapp.com/EuF6FS3qL9TElJSNQBHEdp';
-
-  void _onControllerChanged() {
-    if (!mounted) return;
-    setState(() {});
-  }
 
   @override
   void initState() {
     super.initState();
     _settings = ref.read(settingsRepositoryProvider);
     _reminders = ref.read(adhkarRemindersProvider);
-    controller = SettingsController(_settings);
 
     AnalyticsService.trackScreenView('Settings');
-    controller.addListener(_onControllerChanged);
-    controller.load();
-  }
-
-  @override
-  void dispose() {
-    controller.removeListener(_onControllerChanged);
-    controller.dispose();
-    super.dispose();
   }
 
   Future<void> _launchInBrowser(String url, String linkName) async {
@@ -170,10 +155,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
-  String get notificationSubtitle {
-    if (controller.notificationsEnabled) {
+  String _notificationSubtitle(SettingsState settings) {
+    if (settings.notificationsEnabled) {
       return context.l10n.notificationSubtitleEnabled(
-          controller.notificationTime.format(context));
+          settings.notificationTime.format(context));
     }
 
     return context.l10n.notificationSubtitleDisabled;
@@ -279,13 +264,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     if (selected == null) return;
 
-    await _settings.setLanguageCode(selected);
-    appLocale.value = Locale(selected);
+    await ref.read(languageProvider.notifier).choose(selected);
     await _reminders.scheduleAll();
   }
 
   @override
   Widget build(BuildContext context) {
+    final settings = ref.watch(settingsProvider);
+    final controller = ref.read(settingsProvider.notifier);
+    final themeMode = ref.watch(themeProvider);
+    final appVersion = ref.watch(appVersionProvider).value;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final reciterName = reciters
         .firstWhereOrNull((r) => r.identifier == ref.watch(reciterProvider))
@@ -351,17 +339,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     await const ReadingPreferencesSheet()
                         .openBottomSheet(context);
                     // The translation can be changed there too.
-                    if (mounted) await controller.load();
+                    if (mounted) ref.invalidate(settingsProvider);
                   },
                 ),
                 FutureBuilder<TranslationInfo?>(
                   future: getIt.isRegistered<QuranDb>()
-                      ? getIt<QuranDb>()
-                          .getTranslation(controller.translationId)
+                      ? getIt<QuranDb>().getTranslation(settings.translationId)
                       : Future.value(null),
                   builder: (context, snapshot) {
                     final subtitleName =
-                        snapshot.data?.name ?? controller.translationId;
+                        snapshot.data?.name ?? settings.translationId;
 
                     return SettingsTile(
                       leading: const LeadingCircle(Icons.translate_rounded),
@@ -369,7 +356,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       subtitle: subtitleName,
                       onTap: () async {
                         final selected = await TranslationPickerSheet(
-                          selected: controller.translationId,
+                          selected: settings.translationId,
                         ).openBottomSheet(context);
                         if (selected != null) {
                           await controller.setTranslationId(selected.id);
@@ -381,11 +368,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 SettingsTile(
                   leading: const LeadingCircle(Icons.track_changes_rounded),
                   title: context.l10n.progressTrackingTitle,
-                  subtitle: _progressTrackingModeLabel(
-                      controller.progressTrackingMode),
+                  subtitle:
+                      _progressTrackingModeLabel(settings.progressTrackingMode),
                   onTap: () async {
                     final selected = await ProgressTrackingSheet(
-                      initialMode: controller.progressTrackingMode,
+                      initialMode: settings.progressTrackingMode,
                       isDark: isDark,
                     ).openBottomSheet(context);
                     if (selected != null) {
@@ -400,7 +387,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   title: context.l10n.settingsKeepScreenAwakeTitle,
                   subtitle: context.l10n.settingsKeepScreenAwakeSubtitle,
                   trailing: AppSwitch(
-                    value: controller.keepScreenAwake,
+                    value: settings.keepScreenAwake,
                     onChanged: controller.setKeepScreenAwake,
                   ),
                 ),
@@ -453,7 +440,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   title: context.l10n.settingsAutoPlayTitle,
                   subtitle: context.l10n.settingsAutoPlaySubtitle,
                   trailing: AppSwitch(
-                    value: controller.autoPlay,
+                    value: settings.autoPlay,
                     onChanged: controller.setAutoPlay,
                   ),
                 ),
@@ -474,13 +461,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 SettingsTile(
                   leading: const LeadingCircle(Icons.brightness_6_rounded),
                   title: context.l10n.theme,
-                  subtitle: _themeModeLabel(controller.themeMode),
+                  subtitle: _themeModeLabel(themeMode),
                   onTap: () async {
                     final selected = await ThemePickerSheet(
-                      selected: controller.themeMode,
+                      selected: themeMode,
                     ).openBottomSheet(context);
                     if (selected != null) {
-                      await controller.setThemeMode(selected);
+                      await ref.read(themeProvider.notifier).choose(selected);
                     }
                   },
                 ),
@@ -489,11 +476,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     'assets/icons/notification_bell.png',
                   ),
                   title: context.l10n.notifications,
-                  subtitle: notificationSubtitle,
+                  subtitle: _notificationSubtitle(settings),
                   onTap: () async {
                     final result = await NotificationsSheet(
-                      initialEnabled: controller.notificationsEnabled,
-                      initialTime: controller.notificationTime,
+                      initialEnabled: settings.notificationsEnabled,
+                      initialTime: settings.notificationTime,
                       onTestNotification: controller.testNotification,
                     ).openBottomSheet(context);
                     if (result == null) return;
@@ -580,9 +567,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
             ),
-            if (controller.appVersion.isNotEmpty) ...[
+            if (appVersion != null) ...[
               Text(
-                'v${controller.appVersion}',
+                'v$appVersion',
                 style: GoogleFonts.inter(
                   fontSize: 12,
                   color: isDark ? Colors.grey[400] : Colors.grey[600],

@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/l10n/app_localizations.dart';
@@ -5,32 +6,32 @@ import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/util/app_messenger.dart';
 import 'package:just_audio/just_audio.dart';
 
-class AudioLoopButton extends StatelessWidget {
+class AudioLoopButton extends ConsumerWidget {
   const AudioLoopButton({
     super.key,
-    required this.audioCenter,
     required this.onBar,
     required this.mutedOnBar,
     required this.isDark,
     required this.onRepeatSelectedVerses,
   });
 
-  final AudioCenter audioCenter;
   final Color onBar;
   final Color mutedOnBar;
   final bool isDark;
   final Future<void> Function()? onRepeatSelectedVerses;
 
   @override
-  Widget build(BuildContext context) {
-    final audioPlayer = audioCenter.audioPlayer;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final audioPlayer = ref.read(audioCenterProvider.notifier).audioPlayer;
+    final range =
+        ref.watch(audioCenterProvider.select((audio) => audio.repeatRange));
+
     return StreamBuilder<LoopMode>(
       stream: audioPlayer.loopModeStream,
       builder: (context, snap) {
         final loopMode = snap.data ?? LoopMode.off;
         final isLooping = loopMode != LoopMode.off;
         final isLoopingOne = loopMode == LoopMode.one;
-        final range = audioCenter.repeatingAyahRange;
 
         return Tooltip(
           message: range != null && loopMode == LoopMode.all

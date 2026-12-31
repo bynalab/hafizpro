@@ -11,7 +11,7 @@ import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_mush
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/quran_verse_focus_panel.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/reader_layout_loader.dart';
 import 'package:hafiz_test/model/bookmark.model.dart';
-import 'package:hafiz_test/services/audio_center.dart';
+import 'package:hafiz_test/services/audio_state.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
 import 'package:hafiz_test/util/reading_preferences.dart';
 
@@ -121,13 +121,10 @@ class JuzReaderBody extends StatelessWidget {
           onControlPressed: onPlayPressed,
           playingIndexNotifier: viewModel.playingIndexNotifier,
           currentBismillah: viewModel.currentBismillahNotifier,
-          isPlayingNotifier: viewModel.isPlayingNotifier,
-          audioCenter: viewModel.audioCenter,
           dark: isDark,
           bottomPadding: bottomPadding,
           readingProgressController: progressController,
           onBookmarkUpdated: onChanged,
-          loadingMatchJuzNumber: juzNumber,
           bookmarkViewContext: BookmarkViewContext.juz,
           juzNumber: juzNumber,
           onPreviousNav: onPreviousJuz,

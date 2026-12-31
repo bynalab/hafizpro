@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hafiz_test/services/audio_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -10,12 +12,11 @@ import 'package:hafiz_test/services/audio_center.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockAudioCenter extends Mock implements AudioCenter {}
+import '../../test_helper.dart';
 
 class MockAudioPlayer extends Mock implements AudioPlayer {}
 
 void main() {
-  late MockAudioCenter center;
   late MockAudioPlayer player;
   late ValueNotifier<int?> playingIndex;
   late StreamController<double> speeds;
@@ -23,17 +24,12 @@ void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
   setUp(() {
-    center = MockAudioCenter();
     player = MockAudioPlayer();
     playingIndex = ValueNotifier(null);
     addTearDown(playingIndex.dispose);
     speeds = StreamController.broadcast();
     addTearDown(speeds.close);
 
-    when(() => center.audioPlayer).thenReturn(player);
-    when(() => center.isLoading).thenReturn(false);
-    when(() => center.isStalled).thenReturn(false);
-    when(() => center.repeatingAyahRange).thenReturn(null);
     when(() => player.positionStream).thenAnswer((_) => const Stream.empty());
     when(() => player.sequenceStateStream)
         .thenAnswer((_) => const Stream.empty());
@@ -53,15 +49,24 @@ void main() {
     });
   });
 
-  Future<void> pumpBar(WidgetTester tester, Widget bar) async {
+  Future<AudioCenter> pumpBar(
+    WidgetTester tester,
+    Widget bar, {
+    AudioState audio = const AudioState(),
+  }) async {
+    final center = FakeAudioCenter(initial: audio, player: player);
     await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: bar),
+      ProviderScope(
+        overrides: [audioCenterProvider.overrideWith(() => center)],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: bar),
+        ),
       ),
     );
     await tester.pump();
+    return center;
   }
 
   AudioBarExpanded expandedBar({
@@ -69,7 +74,6 @@ void main() {
     VoidCallback? onToggle,
   }) {
     return AudioBarExpanded(
-      audioCenter: center,
       playingIndexListenable: playingIndex,
       titleBuilder: (index) => 'Verse ${index ?? '-'}',
       isContextActive: isContextActive,
@@ -95,9 +99,12 @@ void main() {
 
   testWidgets('shows a loader while audio waits, and can still be paused',
       (tester) async {
-    when(() => center.isStalled).thenReturn(true);
     var toggles = 0;
-    await pumpBar(tester, expandedBar(onToggle: () => toggles++));
+    await pumpBar(
+      tester,
+      expandedBar(onToggle: () => toggles++),
+      audio: const AudioState(isStalled: true),
+    );
 
     expect(find.byIcon(Icons.pause), findsNothing);
     await tester.tap(find.byType(CircularProgressIndicator));
@@ -127,8 +134,11 @@ void main() {
   });
 
   testWidgets('shows the verse range being repeated', (tester) async {
-    when(() => center.repeatingAyahRange).thenReturn((start: 3, end: 7));
-    await pumpBar(tester, expandedBar());
+    await pumpBar(
+      tester,
+      expandedBar(),
+      audio: const AudioState(repeatRange: (start: 3, end: 7)),
+    );
 
     expect(find.text('3-7'), findsOneWidget);
   });
@@ -144,10 +154,9 @@ void main() {
 
   testWidgets('collapsed bar plays, and expands when tapped', (tester) async {
     var toggles = 0;
-    await pumpBar(
+    final center = await pumpBar(
       tester,
       AudioBarCollapsed(
-        audioCenter: center,
         playingIndexListenable: playingIndex,
         titleBuilder: (_) => 'Al-Faatiha',
         isContextActive: true,
@@ -157,9 +166,9 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.pause_rounded));
     expect(toggles, 1);
-    verifyNever(() => center.setUiState(AudioPlayerUiState.expanded));
+    expect(center.current.uiState, AudioPlayerUiState.hidden);
 
     await tester.tap(find.text('Al-Faatiha'));
-    verify(() => center.setUiState(AudioPlayerUiState.expanded)).called(1);
+    expect(center.current.uiState, AudioPlayerUiState.expanded);
   });
 }

@@ -1,3 +1,5 @@
+import 'package:hafiz_test/services/audio_state.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -6,25 +8,23 @@ import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/core/constants/app_colors.dart';
 
-class AudioBarCollapsed extends StatelessWidget {
+class AudioBarCollapsed extends ConsumerWidget {
   const AudioBarCollapsed({
     super.key,
-    required this.audioCenter,
     required this.playingIndexListenable,
     required this.titleBuilder,
     required this.isContextActive,
     required this.onTogglePlayPause,
   });
 
-  final AudioCenter audioCenter;
   final ValueListenable<int?> playingIndexListenable;
   final String Function(int? index) titleBuilder;
   final bool isContextActive;
   final Future<void> Function() onTogglePlayPause;
 
   @override
-  Widget build(BuildContext context) {
-    final audioPlayer = audioCenter.audioPlayer;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final audioPlayer = ref.read(audioCenterProvider.notifier).audioPlayer;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final barBg = isDark ? const Color(0xFF1D353B) : const Color(0xFF78B7C6);
     final onBar = isDark ? Colors.white : AppColors.black500;
@@ -35,7 +35,9 @@ class AudioBarCollapsed extends StatelessWidget {
         message: AppLocalizations.of(context)!.audioPlayerTapToExpandSemantics,
         child: GestureDetector(
           onTap: () {
-            audioCenter.setUiState(AudioPlayerUiState.expanded);
+            ref
+                .read(audioCenterProvider.notifier)
+                .setUiState(AudioPlayerUiState.expanded);
           },
           child: Container(
             width: double.infinity,
@@ -110,7 +112,6 @@ class AudioBarCollapsed extends StatelessWidget {
                             ),
                             const SizedBox(width: 12),
                             AudioPlayPauseButton(
-                              audioCenter: audioCenter,
                               isContextActive: isContextActive,
                               onBar: onBar,
                               isCollapsed: true,

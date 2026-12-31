@@ -108,9 +108,7 @@ class JuzAyahList extends ConsumerWidget {
                 surah: surah,
                 ayah: ayah.copyWith(text: displayArabic),
                 playingIndexNotifier: viewModel.playingIndexNotifier,
-                isPlayingNotifier: viewModel.isPlayingNotifier,
-                audioCenter: viewModel.audioCenter,
-                loadingMatchJuzNumber: juzNumber,
+                juzNumber: juzNumber,
                 prefs: prefs,
                 backgroundColor: isDark
                     ? (isEven

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:hafiz_test/services/audio_state.dart';
 import 'package:flutter/material.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/juz_entry.dart';
 import 'package:hafiz_test/model/juz.model.dart';
@@ -34,28 +35,13 @@ class JuzReaderViewModel {
 
   /// The verse that the current bismillah comes before.
   final currentBismillahNotifier = ValueNotifier<int?>(null);
-  final isPlayingNotifier = ValueNotifier<bool>(false);
 
   List<int> _globalAyahIndexToEntryIndex = const [];
-
-  StreamSubscription<PlayerState>? _playerStateSub;
 
   AudioPlayer get audioPlayer => audioCenter.audioPlayer;
 
   void setEntryIndexMap(List<int> globalAyahIndexToEntryIndex) {
     _globalAyahIndexToEntryIndex = globalAyahIndexToEntryIndex;
-  }
-
-  void initiateListeners() {
-    _playerStateSub = audioPlayer.playerStateStream.listen((state) {
-      if (!audioCenter.isCurrentJuz(juzNumber)) {
-        if (isPlayingNotifier.value != false) {
-          isPlayingNotifier.value = false;
-        }
-        return;
-      }
-      isPlayingNotifier.value = state.playing;
-    });
   }
 
   void showPosition(
@@ -113,8 +99,8 @@ class JuzReaderViewModel {
     );
     if (fromArgs != null) return (verseIndex: fromArgs, isBismillah: false);
 
-    if (audioCenter.isCurrentJuz(juzNumber)) {
-      return audioCenter.juzPositionNotifier.value;
+    if (audioCenter.current.isCurrentJuz(juzNumber)) {
+      return audioCenter.current.juzPosition;
     }
 
     return null;
@@ -147,26 +133,18 @@ class JuzReaderViewModel {
     final current = playingIndexNotifier.value;
 
     if (current == globalIndex &&
-        audioCenter.playbackOwner == PlaybackOwner.juz) {
-      if (audioPlayer.playing) {
-        await audioPlayer.pause();
-        isPlayingNotifier.value = false;
-      } else {
-        await audioPlayer.play();
-        isPlayingNotifier.value = true;
-      }
-      return;
+        audioCenter.current.playbackOwner == PlaybackOwner.juz) {
+      return audioPlayer.playing ? audioPlayer.pause() : audioPlayer.play();
     }
 
     playingIndexNotifier.value = globalIndex;
     if (globalIndex >= _globalAyahIndexToEntryIndex.length) return;
 
-    isPlayingNotifier.value = true;
     await audioCenter.playJuzFromVerse(juz, globalIndex);
     if (_isDisposed) return;
 
     // One file per surah plays from the surah's start, not from the verse.
-    final position = audioCenter.juzPositionNotifier.value;
+    final position = audioCenter.current.juzPosition;
     if (position != null && position.verseIndex != globalIndex) {
       showPosition(position, animated: true, scrollList: true);
     }
@@ -174,9 +152,7 @@ class JuzReaderViewModel {
 
   void dispose() {
     _isDisposed = true;
-    _playerStateSub?.cancel();
     playingIndexNotifier.dispose();
     currentBismillahNotifier.dispose();
-    isPlayingNotifier.dispose();
   }
 }

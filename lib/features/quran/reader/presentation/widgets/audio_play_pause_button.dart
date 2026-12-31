@@ -1,34 +1,37 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:hafiz_test/services/audio_center.dart';
 import 'package:just_audio/just_audio.dart';
 
-class AudioPlayPauseButton extends StatelessWidget {
+class AudioPlayPauseButton extends ConsumerWidget {
   const AudioPlayPauseButton({
     super.key,
-    required this.audioCenter,
     required this.isContextActive,
     required this.onBar,
     required this.isCollapsed,
     required this.onTogglePlayPause,
   });
 
-  final AudioCenter audioCenter;
   final bool isContextActive;
   final Color onBar;
   final bool isCollapsed;
   final Future<void> Function() onTogglePlayPause;
 
   @override
-  Widget build(BuildContext context) {
-    final audioPlayer = audioCenter.audioPlayer;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final audioPlayer = ref.read(audioCenterProvider.notifier).audioPlayer;
+    final (isAudioLoading, isStalled) = ref.watch(
+      audioCenterProvider.select((audio) => (audio.isLoading, audio.isStalled)),
+    );
+
     return StreamBuilder<PlayerState>(
       stream: audioPlayer.playerStateStream,
       builder: (context, snap) {
         final isActuallyPlaying = snap.data?.playing ?? false;
         final playing = isContextActive && isActuallyPlaying;
-        final isLoading = isContextActive && audioCenter.isLoading;
+        final isLoading = isContextActive && isAudioLoading;
         // Pausing still works while it waits for the internet.
-        final showLoader = isLoading || (playing && audioCenter.isStalled);
+        final showLoader = isLoading || (playing && isStalled);
 
         if (isCollapsed) {
           return GestureDetector(

@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hafiz_test/features/quran/data/quran_repository.dart';
-import 'package:hafiz_test/providers/audio_providers.dart';
+import 'package:hafiz_test/services/audio_center.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/juz_reader_view_model.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/quran_viewmodel.dart';
 
@@ -13,13 +13,12 @@ import 'package:hafiz_test/features/quran/reader/presentation/quran_viewmodel.da
 final quranReaderViewModelProvider =
     Provider.autoDispose.family<QuranViewModel, int>(
   (ref, surahNumber) {
-    // Inject with [ref.read]: [audioCenterProvider] notifies on every playback
-    // UI tick. Watching here would dispose/recreate [QuranViewModel] and leave
-    // the reader stuck on "Loading Surah..." while audio plays.
+    // Watching the audio here would make a new view model each time it changes.
     final viewModel = QuranViewModel(
-      audioCenter: ref.read(audioCenterProvider),
+      audioCenter: ref.read(audioCenterProvider.notifier),
       quran: ref.read(quranRepositoryProvider),
     );
+    ref.listen(audioCenterProvider, viewModel.onAudioChanged);
     ref.onDispose(viewModel.dispose);
     return viewModel;
   },
@@ -31,7 +30,7 @@ final juzReaderViewModelProvider =
   (ref, juzNumber) {
     final viewModel = JuzReaderViewModel(
       juzNumber: juzNumber,
-      audioCenter: ref.read(audioCenterProvider),
+      audioCenter: ref.read(audioCenterProvider.notifier),
     );
     ref.onDispose(viewModel.dispose);
     return viewModel;

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:hafiz_test/services/audio_state.dart';
 import 'package:flutter/material.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/current_verse_notifier.dart';
 import 'package:hafiz_test/extension/quran_extension.dart';
@@ -37,14 +38,12 @@ class QuranViewModel {
 
   StreamSubscription<PlayerState>? _playerStateSub;
   StreamSubscription<int?>? _currentIndexSub;
-  bool _wasAudioLoading = false;
 
   /// The current verse. Null while the bismillah before verse 1 is current.
   final playingIndexNotifier = CurrentVerseNotifier();
 
   /// 0 while the bismillah before verse 1 is current, otherwise null.
   final currentBismillahNotifier = ValueNotifier<int?>(null);
-  final isPlayingNotifier = ValueNotifier<bool>(false);
 
   static const Set<int> _noBismillahPreSurahs = {1, 9};
 
@@ -67,16 +66,13 @@ class QuranViewModel {
 
       // Only reflect existing playback state if the currently playing surah
       // matches the surah being viewed.
-      if (audioCenter.isCurrentSurah(surahNumber)) {
-        if (audioCenter.isLoading) {
+      if (audioCenter.current.isCurrentSurah(surahNumber)) {
+        if (audioCenter.current.isLoading) {
           isPlaylist = true;
           _showSurahStart();
-          isPlayingNotifier.value = false;
         } else {
           final seqLen = audioPlayer.sequence.length;
           isPlaylist = seqLen > 1;
-
-          isPlayingNotifier.value = audioPlayer.playing;
 
           if (isPlaylist) {
             final idx = audioPlayer.currentIndex;
@@ -92,7 +88,6 @@ class QuranViewModel {
         }
       } else {
         isPlaylist = false;
-        isPlayingNotifier.value = false;
       }
 
       hasError = false;
@@ -122,18 +117,15 @@ class QuranViewModel {
     }
   }
 
-  void _onAudioCenterChanged() {
-    final wasLoading = _wasAudioLoading;
-    _wasAudioLoading = audioCenter.isLoading;
-
+  void onAudioChanged(AudioState? previous, AudioState audio) {
     final number = surah?.number;
-    if (number == null || !audioCenter.isCurrentSurah(number)) {
+    if (number == null || !audio.isCurrentSurah(number)) {
       currentBismillahNotifier.value = null;
       return;
     }
 
     // Track changes are ignored while loading, so catch up once it is done.
-    if (!wasLoading || audioCenter.isLoading) return;
+    if (previous?.isLoading != true || audio.isLoading) return;
     if (audioCenter.isAtBismillah) {
       _showBismillah();
     } else if (currentBismillahNotifier.value != null) {
@@ -143,22 +135,12 @@ class QuranViewModel {
   }
 
   void initiateListeners() {
-    _wasAudioLoading = audioCenter.isLoading;
-    audioCenter.addListener(_onAudioCenterChanged);
-
     _playerStateSub = audioPlayer.playerStateStream.listen((state) {
       final currentSurah = surah;
       if (currentSurah == null) return;
 
-      final matches = audioCenter.isCurrentSurah(currentSurah.number);
-      if (!matches) {
-        if (isPlayingNotifier.value != false) {
-          isPlayingNotifier.value = false;
-        }
-        return;
-      }
-
-      isPlayingNotifier.value = state.playing;
+      final matches = audioCenter.current.isCurrentSurah(currentSurah.number);
+      if (!matches) return;
 
       if (state.playing && state.processingState == ProcessingState.ready) {
         AnalyticsService.trackAudioStart(
@@ -169,7 +151,6 @@ class QuranViewModel {
       }
 
       if (state.processingState == ProcessingState.completed) {
-        isPlayingNotifier.value = false;
         isPlaylist = false;
       }
     });
@@ -178,7 +159,7 @@ class QuranViewModel {
       final currentSurah = surah;
       if (currentSurah == null) return;
 
-      final matches = audioCenter.isCurrentSurah(currentSurah.number);
+      final matches = audioCenter.current.isCurrentSurah(currentSurah.number);
       if (!matches) {
         if (playingIndexNotifier.value != null) {
           playingIndexNotifier.value = null;
@@ -187,7 +168,7 @@ class QuranViewModel {
         return;
       }
 
-      if (audioCenter.isLoading) return;
+      if (audioCenter.current.isLoading) return;
 
       if (index == null) return;
 
@@ -209,26 +190,10 @@ class QuranViewModel {
     });
   }
 
-  Future<void> _togglePlayback() async {
-    final currentSurah = surah;
-    if (currentSurah == null) return;
-
-    if (isPlayingNotifier.value) {
-      await audioPlayer.pause();
-    } else {
-      // Use AudioCenter so global state (dashboard) stays in sync.
-      await audioCenter.toggleSurah(currentSurah);
-    }
-  }
-
   Future<void> togglePlayPause() async {
-    if (!isPlaylist) {
-      await _initializePlaylist();
+    if (!isPlaylist) return _initializePlaylist();
 
-      return;
-    }
-
-    _togglePlayback();
+    if (surah case final surah?) await audioCenter.toggleSurah(surah);
   }
 
   Future<void> _initializePlaylist() async {
@@ -278,18 +243,15 @@ class QuranViewModel {
     }
   }
 
-  void onAyahControlPressed(int index) async {
+  Future<void> onAyahControlPressed(int index) async {
     final currentSurah = surah;
     if (currentSurah == null) return;
 
     // If the tapped ayah is already playing, toggle pause/play.
-    if (playingIndexNotifier.value == index && isPlaylist) {
-      if (isPlayingNotifier.value) {
-        await audioPlayer.pause();
-      } else {
-        await audioPlayer.play();
-      }
-      return;
+    if (playingIndexNotifier.value == index &&
+        isPlaylist &&
+        audioCenter.current.isCurrentSurah(currentSurah.number)) {
+      return audioPlayer.playing ? audioPlayer.pause() : audioPlayer.play();
     }
 
     // Card tap should behave like "play from here" (continue to next verse),
@@ -300,10 +262,7 @@ class QuranViewModel {
   }
 
   void dispose() {
-    audioCenter.removeListener(_onAudioCenterChanged);
     _playerStateSub?.cancel();
     _currentIndexSub?.cancel();
   }
-
-  bool get isPlayingPlaylist => isPlaylist && isPlayingNotifier.value;
 }

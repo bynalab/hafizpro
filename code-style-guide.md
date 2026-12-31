@@ -125,9 +125,9 @@ Use these versions and libraries unless a change is explicitly approved.
 
 ### State management
 
-- **Riverpod** (`flutter_riverpod`) — presentation state; pilot and new code under `lib/features/quran/reader/`, then other features incrementally.
+- **Riverpod** (`flutter_riverpod`) — state that more than one screen uses, as a `Notifier` with an unchangeable state object. Widgets watch only the part they show, with `select`.
 - **GetIt** — service locator for long-lived services (audio, storage, network).
-- **Legacy** — `ChangeNotifier` / `ValueNotifier` in existing screens until migrated; do not add new global `ChangeNotifier`s when Riverpod fits.
+- **`ValueNotifier`** — only for something that belongs to one screen, such as the reader's current verse, or a service's own progress, such as downloads. Don't copy shared state into one. No `ChangeNotifier`.
 
 ### Storage & data
 

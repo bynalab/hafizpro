@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:hafiz_test/core/di/locator.dart';
-import 'package:hafiz_test/services/storage/abstract_storage_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hafiz_test/features/settings/data/settings_repository.dart';
+import 'package:hafiz_test/services/analytics_service.dart';
 
-class ThemeController extends ChangeNotifier {
-  String _mode;
+final themeProvider =
+    NotifierProvider<ThemeController, ThemeMode>(ThemeController.new);
 
-  ThemeController() : _mode = getIt<IStorageService>().getThemeMode();
+class ThemeController extends Notifier<ThemeMode> {
+  @override
+  ThemeMode build() => ref.watch(settingsRepositoryProvider).themeMode;
 
-  String get mode => _mode;
-
-  Future<void> setMode(String mode) async {
-    if (_mode == mode) return;
-    _mode = mode;
-    await getIt<IStorageService>().setThemeMode(mode);
-    notifyListeners();
+  Future<void> choose(ThemeMode mode) async {
+    AnalyticsService.trackSettingsChanged('theme', state.name, mode.name);
+    state = mode;
+    await ref.read(settingsRepositoryProvider).setThemeMode(mode);
   }
 }

@@ -74,11 +74,7 @@ class QuranRepository {
       // If we don't have all local files, we MUST ping the network to find the best mirror for streaming.
       if (!isDownloaded) {
         if (forPlayback) {
-          final hasNet = await hasInternetConnection();
-          if (!hasNet) {
-            throw Exception(
-                'Internet connection is required to stream this Surah.');
-          }
+          if (!await hasInternetConnection()) throw NoInternetException();
         }
 
         tarteel = await TarteelAudioResolver.resolve(
