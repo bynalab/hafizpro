@@ -173,7 +173,7 @@ final _reciters = [
     name: "Fooladvand - Hedayatfar",
     englishName: "Fooladvand - Hedayatfar",
     format: "audio",
-    type: "translation",
+    type: "versebyverse",
   ),
   Reciter(
     identifier: "ar.parhizgar",

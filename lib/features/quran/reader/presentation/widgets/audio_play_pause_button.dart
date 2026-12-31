@@ -27,6 +27,8 @@ class AudioPlayPauseButton extends StatelessWidget {
         final isActuallyPlaying = snap.data?.playing ?? false;
         final playing = isContextActive && isActuallyPlaying;
         final isLoading = isContextActive && audioCenter.isLoading;
+        // Pausing still works while it waits for the internet.
+        final showLoader = isLoading || (playing && audioCenter.isStalled);
 
         if (isCollapsed) {
           return GestureDetector(
@@ -38,7 +40,7 @@ class AudioPlayPauseButton extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: onBar, width: 1.5),
               ),
-              child: isLoading
+              child: showLoader
                   ? Padding(
                       padding: const EdgeInsets.all(6),
                       child: CircularProgressIndicator(
@@ -68,7 +70,7 @@ class AudioPlayPauseButton extends StatelessWidget {
             onPressed: isLoading ? null : () => onTogglePlayPause(),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints.expand(),
-            icon: isLoading
+            icon: showLoader
                 ? const SizedBox(
                     width: 22,
                     height: 22,

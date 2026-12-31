@@ -2,6 +2,13 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
+/// Google is blocked in some countries, so the host of most reciters counts
+/// too.
+const _hosts = [
+  'https://www.google.com/generate_204',
+  'https://audio-cdn.tarteel.ai/quran/alafasy/001001.mp3',
+];
+
 Future<bool> hasInternetConnection() async {
   try {
     final result = await Connectivity().checkConnectivity();
@@ -14,28 +21,31 @@ Future<bool> hasInternetConnection() async {
     // CORS, captive portals, etc. If a network is present, allow the attempt.
     if (kIsWeb) return true;
 
-    // Secondary check (mobile/desktop): confirm we can reach the internet.
-    // Use Google's lightweight endpoint.
-    final dio = Dio(
-      BaseOptions(
-        connectTimeout: const Duration(seconds: 3),
-        receiveTimeout: const Duration(seconds: 3),
-        sendTimeout: const Duration(seconds: 3),
-      ),
-    );
-
-    final res = await dio.get(
-      'https://www.google.com/generate_204',
-      options: Options(
-        responseType: ResponseType.plain,
-        followRedirects: true,
-        validateStatus: (status) => status != null,
-      ),
-    );
-
-    final code = res.statusCode;
-    return code != null && code >= 200 && code < 400;
+    return await isAnyReachable(_hosts);
   } catch (_) {
     return false;
+  }
+}
+
+/// Whether any of [urls] answers. Being offline usually fails at once, so the
+/// long [timeout] is for slow connections.
+Future<bool> isAnyReachable(
+  List<String> urls, {
+  Duration timeout = const Duration(seconds: 10),
+}) async {
+  final dio = Dio(
+    BaseOptions(responseType: ResponseType.plain, validateStatus: (_) => true),
+  );
+  final answers = Stream.fromFutures([
+    for (final url in urls)
+      dio.head<void>(url).then((_) => true, onError: (_) => false),
+  ]);
+
+  try {
+    return await answers
+        .firstWhere((answered) => answered, orElse: () => false)
+        .timeout(timeout, onTimeout: () => false);
+  } finally {
+    dio.close(force: true);
   }
 }

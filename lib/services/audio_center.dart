@@ -32,6 +32,7 @@ class AudioCenter extends ChangeNotifier {
   final AudioServices _audioServices;
   final QuranRepository _quran;
   StreamSubscription<PlayerState>? _playerStateSub;
+  StreamSubscription<PlayerException>? _errorSub;
   StreamSubscription<int?>? _indexSub;
   bool _isAutoAdvancing = false;
   bool _readingWasPlaylist = false;
@@ -296,6 +297,7 @@ class AudioCenter extends ChangeNotifier {
         _quran = quran {
     _playerStateSub =
         _audioServices.audioPlayer.playerStateStream.listen((state) {
+      _watchForStall(state);
       if (_playbackOwner == PlaybackOwner.test) return;
 
       // When playback finishes, just_audio reports `processingState == completed`
@@ -320,6 +322,21 @@ class AudioCenter extends ChangeNotifier {
       isPlaying = newPlaying;
       notifyListeners();
     });
+    _errorSub = _audioServices.audioPlayer.errorStream
+        .listen((_) => _handlePlaybackFailed());
+  }
+
+  /// The player gives up after a while without internet, but still says it is
+  /// playing. Pausing lets people start it again.
+  Future<void> _handlePlaybackFailed() async {
+    if (_playbackOwner == PlaybackOwner.test || !audioPlayer.playing) return;
+    await _audioServices.pause(audioName: currentSurahName);
+    await _explainIfOffline();
+  }
+
+  Future<void> _explainIfOffline() async {
+    if (await hasInternetConnection()) return;
+    AppMessenger.showOfflineAudioDialog();
   }
 
   int? currentSurahNumber;
@@ -327,6 +344,31 @@ class AudioCenter extends ChangeNotifier {
   int? currentJuzNumber;
   bool isPlaying = false;
   bool isLoading = false;
+
+  /// Whether playing audio has stopped to wait for the internet.
+  bool isStalled = false;
+  Timer? _stallTimer;
+
+  /// The short wait between two verses doesn't count, or the loader would
+  /// flash at each verse.
+  void _watchForStall(PlayerState state) {
+    final isWaiting = state.playing &&
+        (state.processingState == ProcessingState.loading ||
+            state.processingState == ProcessingState.buffering);
+    if (isWaiting) {
+      _stallTimer ??= Timer(const Duration(milliseconds: 500), () {
+        isStalled = true;
+        notifyListeners();
+      });
+      return;
+    }
+
+    _stallTimer?.cancel();
+    _stallTimer = null;
+    if (!isStalled) return;
+    isStalled = false;
+    notifyListeners();
+  }
 
   AudioPlayer get audioPlayer => _audioServices.audioPlayer;
 
@@ -414,13 +456,8 @@ class AudioCenter extends ChangeNotifier {
         Surah(number: n, englishName: currentSurahName ?? fallbackName),
         startIndex: startIndex,
         forceReload: true,
+        startPlaying: wasPlaying,
       );
-
-      if (!wasPlaying) {
-        await audioPlayer.pause();
-        isPlaying = false;
-        notifyListeners();
-      }
 
       return;
     }
@@ -432,13 +469,8 @@ class AudioCenter extends ChangeNotifier {
         findJuzByNumber(j),
         startIndex: startIndex,
         forceReload: true,
+        startPlaying: wasPlaying,
       );
-
-      if (!wasPlaying) {
-        await audioPlayer.pause();
-        isPlaying = false;
-        notifyListeners();
-      }
     }
   }
 
@@ -497,10 +529,7 @@ class AudioCenter extends ChangeNotifier {
       isPlaying = true;
       unawaited(_audioServices.play(audioName: currentSurahName));
     } catch (e) {
-      final hasInternet = await hasInternetConnection();
-      if (!hasInternet) {
-        AppMessenger.showOfflineAudioDialog();
-      }
+      await _explainIfOffline();
     } finally {
       isLoading = false;
       notifyListeners();
@@ -511,6 +540,7 @@ class AudioCenter extends ChangeNotifier {
     Surah surah, {
     int startIndex = 0,
     bool forceReload = false,
+    bool startPlaying = true,
   }) async {
     if (isLoading) return;
 
@@ -602,17 +632,16 @@ class AudioCenter extends ChangeNotifier {
             (_readingPlaylistIndexOffset == 1) ? 0 : startIndex;
         await audioPlayer.seek(Duration.zero, index: initialIndex);
       }
-      unawaited(_audioServices.play(audioName: fullSurah.englishName));
+      if (startPlaying) {
+        unawaited(_audioServices.play(audioName: fullSurah.englishName));
+      }
 
-      isPlaying = true;
+      isPlaying = startPlaying;
     } catch (e) {
       isPlaying = audioPlayer.playing;
       currentSurahNumber = null;
       currentSurahName = null;
-      final hasInternet = await hasInternetConnection();
-      if (!hasInternet) {
-        AppMessenger.showOfflineAudioDialog();
-      }
+      await _explainIfOffline();
     } finally {
       isLoading = false;
       notifyListeners();
@@ -682,6 +711,7 @@ class AudioCenter extends ChangeNotifier {
     JuzModel juz, {
     int startIndex = 0,
     bool forceReload = false,
+    bool startPlaying = true,
   }) async {
     if (isLoading) return;
 
@@ -790,17 +820,16 @@ class AudioCenter extends ChangeNotifier {
             idx == null ? null : _juzTracks.elementAtOrNull(idx);
       });
 
-      unawaited(_audioServices.play(audioName: currentSurahName));
+      if (startPlaying) {
+        unawaited(_audioServices.play(audioName: currentSurahName));
+      }
 
-      isPlaying = true;
+      isPlaying = startPlaying;
     } catch (e) {
       isPlaying = audioPlayer.playing;
       currentJuzNumber = null;
       currentSurahName = null;
-      final hasInternet = await hasInternetConnection();
-      if (!hasInternet) {
-        AppMessenger.showOfflineAudioDialog();
-      }
+      await _explainIfOffline();
     } finally {
       isLoading = false;
       notifyListeners();
@@ -820,6 +849,8 @@ class AudioCenter extends ChangeNotifier {
   @override
   void dispose() {
     _playerStateSub?.cancel();
+    _errorSub?.cancel();
+    _stallTimer?.cancel();
     _indexSub?.cancel();
     juzPositionNotifier.dispose();
 
