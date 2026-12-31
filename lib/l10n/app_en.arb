@@ -1348,6 +1348,10 @@
       "total": {"type": "String"}
     }
   },
+  "playFromHere": "Play from here",
+  "@playFromHere": {
+    "description": "In the menu on selected words in the Mushaf. Plays from the verse the selection starts in."
+  },
   "shareAsImage": "Share as image",
   "@shareAsImage": {
     "description": "Title of the sheet that shares verses as an image."

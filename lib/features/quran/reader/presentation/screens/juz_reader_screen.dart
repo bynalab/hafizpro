@@ -239,7 +239,10 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
     _viewModel.currentBismillahNotifier
         .addListener(_onPlayingIndexChangedForReader);
     ref.listenManual(
-      audioCenterProvider.select((audio) => audio.juzPosition),
+      audioCenterProvider.select(
+        (audio) =>
+            audio.isCurrentJuz(widget.juz.number) ? audio.juzPosition : null,
+      ),
       (_, position) => _onJuzAudioMoved(position),
     );
     _load();
@@ -290,7 +293,9 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
 
   void _onJuzAudioMoved(JuzPosition? position) {
     if (!mounted) return;
-    if (!_audioCenter.current.isCurrentJuz(widget.juz.number)) return;
+    final isReloading = position == null &&
+        _audioCenter.current.isCurrentJuz(widget.juz.number);
+    if (isReloading) return;
 
     _showPosition(position, animated: true);
   }
@@ -355,8 +360,6 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
 
   @override
   Widget build(BuildContext context) {
-    final audioUiState =
-        ref.watch(audioCenterProvider.select((audio) => audio.uiState));
     final isCurrentJuz = ref.watch(
       audioCenterProvider
           .select((audio) => audio.isCurrentJuz(widget.juz.number)),
@@ -364,6 +367,10 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final prefs = ReadingPreferences.fromStorage(_storage);
+    final audioUiState = BottomAudioControls.stateIn(
+      prefs.readerViewMode,
+      ref.watch(audioCenterProvider.select((audio) => audio.uiState)),
+    );
 
     final juzNumber = widget.juz.number;
 
@@ -427,6 +434,8 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
                         audioUiState: audioUiState,
                         progressController: _progressController,
                         onPlayPressed: _onPlayPressed,
+                        onPlayFrom: (index) =>
+                            viewModel.playFrom(widget.juz, index),
                         onChanged: () {
                           if (mounted) setState(() {});
                         },
@@ -441,16 +450,12 @@ class _JuzQuranViewState extends ConsumerState<JuzQuranView> {
                         ReaderPinnedSurahHeader(
                             title: _currentStickySurahTitle),
                       BottomAudioControls(
+                        uiState: audioUiState,
                         playingIndexListenable: viewModel.playingIndexNotifier,
                         titleBuilder: _titleForGlobalIndex,
                         isContextActive: isCurrentJuz,
-                        onTogglePlayPause: () async {
-                          await _audioCenter.toggleJuz(
-                            widget.juz,
-                            startIndex:
-                                viewModel.playingIndexNotifier.value ?? 0,
-                          );
-                        },
+                        onTogglePlayPause: () =>
+                            viewModel.togglePlayPause(widget.juz),
                       ),
                     ],
                   ),

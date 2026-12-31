@@ -71,6 +71,7 @@ class SurahReaderBody extends StatelessWidget {
           },
           playingIndexNotifier: viewModel.playingIndexNotifier,
           currentBismillah: viewModel.currentBismillahNotifier,
+          onPlayFrom: viewModel.playFrom,
           dark: isDark,
           contentBottomInset: BottomAudioControls.readerBottomClearance(
             context,

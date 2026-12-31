@@ -27,6 +27,7 @@ class JuzReaderBody extends StatelessWidget {
     required this.audioUiState,
     required this.progressController,
     required this.onPlayPressed,
+    required this.onPlayFrom,
     required this.onChanged,
     this.onPreviousJuz,
     this.onNextJuz,
@@ -40,6 +41,9 @@ class JuzReaderBody extends StatelessWidget {
   final AudioPlayerUiState audioUiState;
   final ReadingProgressController? progressController;
   final void Function(int index) onPlayPressed;
+
+  /// Always plays, even when the verse is already playing.
+  final void Function(int index) onPlayFrom;
 
   /// Called after turning a page or changing a bookmark.
   final VoidCallback onChanged;
@@ -85,6 +89,7 @@ class JuzReaderBody extends StatelessWidget {
           },
           playingIndexNotifier: viewModel.playingIndexNotifier,
           currentBismillah: viewModel.currentBismillahNotifier,
+          onPlayFrom: onPlayFrom,
           dark: isDark,
           contentBottomInset: BottomAudioControls.readerBottomClearance(
             context,

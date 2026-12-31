@@ -1,12 +1,12 @@
+import 'package:hafiz_test/util/reading_preferences.dart';
 import 'package:hafiz_test/services/audio_state.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/audio_bar_collapsed.dart';
 import 'package:hafiz_test/features/quran/reader/presentation/widgets/audio_bar_expanded.dart';
-import 'package:hafiz_test/services/audio_center.dart';
 
-class BottomAudioControls extends ConsumerWidget {
+class BottomAudioControls extends StatelessWidget {
+  final AudioPlayerUiState uiState;
   final ValueListenable<int?> playingIndexListenable;
   final String Function(int? index) titleBuilder;
 
@@ -21,12 +21,24 @@ class BottomAudioControls extends ConsumerWidget {
 
   const BottomAudioControls({
     super.key,
+    required this.uiState,
     required this.playingIndexListenable,
     required this.titleBuilder,
     required this.isContextActive,
     required this.onTogglePlayPause,
     this.onRepeatSelectedVerses,
   });
+
+  /// The Mushaf has no play button on each verse, so it always shows a bar to
+  /// start the audio from.
+  static AudioPlayerUiState stateIn(
+    QuranReaderViewMode layout,
+    AudioPlayerUiState uiState,
+  ) =>
+      layout == QuranReaderViewMode.mushaf &&
+              uiState == AudioPlayerUiState.hidden
+          ? AudioPlayerUiState.collapsed
+          : uiState;
 
   /// Fixed bottom inset for reader UIs when the bar is expanded.
   /// Tune here if [AudioBarExpanded] height changes.
@@ -68,10 +80,7 @@ class BottomAudioControls extends ConsumerWidget {
       };
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final uiState =
-        ref.watch(audioCenterProvider.select((audio) => audio.uiState));
-
+  Widget build(BuildContext context) {
     if (uiState == AudioPlayerUiState.hidden) {
       return const SizedBox.shrink();
     }

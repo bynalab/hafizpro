@@ -121,17 +121,35 @@ class QuranViewModel {
     final number = surah?.number;
     if (number == null || !audio.isCurrentSurah(number)) {
       currentBismillahNotifier.value = null;
+      if (number != null && previous?.isCurrentSurah(number) == true) {
+        isPlaylist = false;
+        // Keep the verse when it only failed to load, to try again from there.
+        if (!previous!.isLoading) playingIndexNotifier.value = null;
+      }
       return;
     }
 
-    // Track changes are ignored while loading, so catch up once it is done.
+    // Track changes are ignored while loading, so catch up once it is done:
+    // after going back to this surah, or when a bismillah was added or missing.
     if (previous?.isLoading != true || audio.isLoading) return;
-    if (audioCenter.isAtBismillah) {
-      _showBismillah();
-    } else if (currentBismillahNotifier.value != null) {
-      // The bismillah audio wasn't available.
-      playingIndexNotifier.value = 0;
+    final track = audioPlayer.currentIndex ?? 0;
+    final isAtBismillah = track < audioCenter.readingPlaylistIndexOffset;
+    if (!isPlaylist ||
+        isAtBismillah ||
+        currentBismillahNotifier.value != null) {
+      _showTrack(track);
     }
+  }
+
+  void _showTrack(int track) {
+    isPlaylist = audioPlayer.sequence.length > 1;
+    if (!isPlaylist) return;
+
+    final verse = track - audioCenter.readingPlaylistIndexOffset;
+    if (verse < 0) return _showBismillah();
+
+    playingIndexNotifier.value = verse;
+    scrollToVerse(verse);
   }
 
   void initiateListeners() {
@@ -160,43 +178,33 @@ class QuranViewModel {
       if (currentSurah == null) return;
 
       final matches = audioCenter.current.isCurrentSurah(currentSurah.number);
-      if (!matches) {
-        if (playingIndexNotifier.value != null) {
-          playingIndexNotifier.value = null;
-        }
-        currentBismillahNotifier.value = null;
-        return;
-      }
-
-      if (audioCenter.current.isLoading) return;
-
-      if (index == null) return;
+      if (!matches || audioCenter.current.isLoading || index == null) return;
 
       // When this view is opened via auto-advance, `initialize()` may run
       // before the playlist is set on the AudioPlayer. In that case `isPlaylist`
       // would be false and we'd miss the first index emission (typically 0).
       // Derive playlist state from the current sequence length.
-      isPlaylist = audioPlayer.sequence.length > 1;
-
-      if (isPlaylist) {
-        final mapped = index - audioCenter.readingPlaylistIndexOffset;
-        if (mapped < 0) {
-          _showBismillah();
-          return;
-        }
-        playingIndexNotifier.value = mapped;
-        scrollToVerse(mapped);
-      }
+      _showTrack(index);
     });
   }
 
+  /// Starts at the highlighted verse if there is one, otherwise at the start of
+  /// the surah.
   Future<void> togglePlayPause() async {
-    if (!isPlaylist) return _initializePlaylist();
+    final verse = playingIndexNotifier.value;
+    if (!isPlaylist) return _initializePlaylist(verse ?? 0);
+
+    // Paused at one verse, then opened at another.
+    final playerVerse = (audioPlayer.currentIndex ?? 0) -
+        audioCenter.readingPlaylistIndexOffset;
+    if (!audioPlayer.playing && verse != null && verse != playerVerse) {
+      return playFrom(verse);
+    }
 
     if (surah case final surah?) await audioCenter.toggleSurah(surah);
   }
 
-  Future<void> _initializePlaylist() async {
+  Future<void> _initializePlaylist(int startIndex) async {
     final currentSurah = surah;
     if (currentSurah == null) return;
 
@@ -207,9 +215,13 @@ class QuranViewModel {
     );
 
     isPlaylist = true;
-    _showSurahStart();
+    if (startIndex == 0 || currentSurah.isSurahLevelAudio) {
+      _showSurahStart();
+    } else {
+      playingIndexNotifier.value = startIndex;
+    }
 
-    await audioCenter.toggleSurah(currentSurah, startIndex: 0);
+    await audioCenter.toggleSurah(currentSurah, startIndex: startIndex);
   }
 
   void scrollToVerse(int? index, {bool isAnimated = true}) {
@@ -254,8 +266,14 @@ class QuranViewModel {
       return audioPlayer.playing ? audioPlayer.pause() : audioPlayer.play();
     }
 
-    // Card tap should behave like "play from here" (continue to next verse),
-    // not "play one verse then stop/auto-advance".
+    await playFrom(index);
+  }
+
+  /// Plays a verse and carries on to the next ones.
+  Future<void> playFrom(int index) async {
+    final currentSurah = surah;
+    if (currentSurah == null) return;
+
     isPlaylist = true;
     playingIndexNotifier.value = index;
     await audioCenter.playFromAyahIndex(currentSurah, index);
