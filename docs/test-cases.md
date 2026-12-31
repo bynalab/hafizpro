@@ -136,17 +136,22 @@ Run in **List, Focus and Mushaf**, for a surah and for a juz.
 - [ ] **9.10 Read entire surah or juz:** opens the reader. Back returns to the test
 - [ ] **9.11 Reciter with whole-surah audio:** explains why, and lets you choose another reciter
 - [ ] **9.12 Recite the next verse:** allow the microphone, recite → a score and the recognised text. Audio stays silent while recording
-- [ ] **9.13 Microphone refused:** no crash, and the test still works
+- [ ] **9.13 Microphone refused:** a message says to allow it in the phone's settings, and the test still works
 - [ ] **9.14 Start a test while a surah plays:** the surah stops. After the test it's ready to resume at the same place
 - [ ] **9.15 Offline:** a clear error with Try Again
+- [ ] **9.16 Recitation sounds right:** the real verse shows. Continue makes it the current verse
+- [ ] **9.17 Recitation didn't match, or almost:** the verse stays hidden, with Try Again and Show verse. After Show verse there is a Continue button
+- [ ] **9.18 Say nothing, then stop:** a message says nothing was heard
+- [ ] **9.19 Recite on the last verse of a surah:** a message says there is no next verse, and it doesn't listen
+- [ ] **9.20 Leave while listening:** the microphone turns off
 
 ## 10. Ayah Finder
 
 - [ ] **10.1 Recite a known verse:** the right verse is near the top, with a match percentage
 - [ ] **10.2 Open in reader:** opens at that verse
 - [ ] **10.3 Silence or other speech:** no crash, "No matches found yet"
-- [ ] **10.4 Microphone refused:** no crash, and listening can be stopped
-- [ ] **10.5 Leave while listening:** the microphone turns off
+- [ ] **10.4 Microphone refused:** a message says to allow it in the phone's settings, and it stops listening
+- [ ] **10.5 Leave, or open a verse, while listening:** the microphone turns off
 
 ## 11. Adhkar
 
@@ -235,4 +240,4 @@ Need the store and website setup first.
 
 ## What the automatic tests already cover
 
-`flutter test` runs 298 checks: opening and moving between readers, links, progress and Undo, bookmarks, saved settings, reader layouts, repeat and finished audio, downloads, rating rules, and the Quran and juz data. They don't cover real audio, the microphone, notifications, or how screens look, so check those by hand.
+`flutter test` runs 348 checks: opening and moving between readers, links, progress and Undo, bookmarks, saved settings, reader layouts, repeat and finished audio, downloads, rating rules, and the Quran and juz data. They don't cover real audio, the microphone, notifications, or how screens look, so check those by hand.

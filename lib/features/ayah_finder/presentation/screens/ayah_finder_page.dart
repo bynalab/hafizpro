@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -10,6 +12,7 @@ import 'package:hafiz_test/services/recitation_verification_service.dart';
 import 'package:hafiz_test/core/constants/app_colors.dart';
 import 'package:hafiz_test/util/arabic_text_normalizer.dart';
 import 'package:hafiz_test/util/l10n_extensions.dart';
+import 'package:hafiz_test/util/util.dart';
 
 @RoutePage()
 class AyahFinderPage extends StatefulWidget {
@@ -56,34 +59,42 @@ class _AyahFinderPageState extends State<AyahFinderPage>
 
   @override
   void dispose() {
+    unawaited(_sttService.stopListening());
     _rippleController.dispose();
     super.dispose();
   }
 
-  void _toggleListening() async {
-    if (_isListening) {
-      await _sttService.stopListening();
-      _rippleController.stop();
-      _rippleController.reset();
-      if (mounted) {
-        setState(() => _isListening = false);
-      }
-    } else {
-      setState(() {
-        _isListening = true;
-        _recognizedText = '';
-        _results = [];
-      });
-      _rippleController.repeat();
+  Future<void> _toggleListening() async {
+    if (_isListening) return _stopListening();
 
-      await _sttService.startListening((text) {
-        if (!mounted) return;
-        setState(() {
-          _recognizedText = text;
-          _results = _searchService.search(text);
-        });
+    setState(() {
+      _isListening = true;
+      _recognizedText = '';
+      _results = [];
+    });
+    _rippleController.repeat();
+
+    final start = await _sttService.startListening((text) {
+      if (!mounted) return;
+      setState(() {
+        _recognizedText = text;
+        _results = _searchService.search(text);
       });
-    }
+    });
+    if (!mounted || start == ListenStart.listening) return;
+
+    _showStopped();
+    showSnackBar(context, start.message(context.l10n));
+  }
+
+  Future<void> _stopListening() async {
+    await _sttService.stopListening();
+    if (mounted) _showStopped();
+  }
+
+  void _showStopped() {
+    _rippleController.reset();
+    setState(() => _isListening = false);
   }
 
   void _openMatchInReader(QuranSearchResult res) {
@@ -97,6 +108,7 @@ class _AyahFinderPageState extends State<AyahFinderPage>
 
     final ayah = res.ayahNumber.clamp(1, surah.numberOfAyahs);
 
+    if (_isListening) unawaited(_stopListening());
     context.pushSurahReader(surah, initialAyahNumber: ayah);
   }
 

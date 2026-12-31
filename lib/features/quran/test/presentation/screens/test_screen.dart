@@ -10,6 +10,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hafiz_test/extension/quran_extension.dart';
 import 'package:hafiz_test/core/di/locator.dart';
+import 'package:hafiz_test/l10n/app_localizations.dart';
 import 'package:hafiz_test/model/ayah.model.dart';
 import 'package:hafiz_test/model/surah.model.dart';
 import 'package:hafiz_test/services/audio_services.dart';
@@ -102,6 +103,8 @@ class _TestPage extends ConsumerState<TestScreen> {
     }
 
     currentAyah = widget.currentAyah;
+    _recitationResult = null;
+    _recognizedText = '';
     unawaited(handleAudioPlay());
   }
 
@@ -275,6 +278,7 @@ class _TestPage extends ConsumerState<TestScreen> {
 
   @override
   dispose() {
+    unawaited(recitationService.stopListening());
     unawaited(audioServices.stop(trackEvent: false));
     audioServices.isPlaybackBlocked = false;
     _playerStateSub?.cancel();
@@ -300,9 +304,15 @@ class _TestPage extends ConsumerState<TestScreen> {
   }
 
   Future<void> _startRecording() async {
+    if (currentAyah.numberInSurah >= ayahs.length) {
+      showSnackBar(context, context.l10n.testNoNextVerseInSurah);
+      return;
+    }
+
     audioServices.isPlaybackBlocked = true;
     if (isPlaying || audioPlayer.playing) {
       await audioServices.stop(trackEvent: false);
+      if (!mounted) return;
     }
 
     setState(() {
@@ -311,16 +321,16 @@ class _TestPage extends ConsumerState<TestScreen> {
       _recitationResult = null;
     });
 
-    try {
-      await recitationService.startListening((text) {
-        setState(() {
-          _recognizedText = text;
-        });
+    final start = await recitationService.startListening((text) {
+      setState(() {
+        _recognizedText = text;
       });
-    } catch (e) {
-      debugPrint('Error starting recording: $e');
-      setState(() => _isRecording = false);
-    }
+    });
+    if (!mounted || start == ListenStart.listening) return;
+
+    audioServices.isPlaybackBlocked = false;
+    setState(() => _isRecording = false);
+    showSnackBar(context, start.message(context.l10n));
   }
 
   Future<void> _stopRecording() async {
@@ -336,32 +346,18 @@ class _TestPage extends ConsumerState<TestScreen> {
       // If we have some recognized text, verify it
       if (_recognizedText.isNotEmpty) {
         // Verify against the NEXT verse
-        final nextIndex = currentAyah.numberInSurah;
-        if (nextIndex < ayahs.length) {
-          final targetAyah = ayahs[nextIndex];
-          final result = recitationService.verify(
-            targetAyah.text,
-            _recognizedText,
-          );
-          setState(() {
-            _recitationResult = result;
-            _isAnalyzing = false;
-          });
-        } else {
-          // No next verse in this surah
-          debugPrint('End of surah reached, no next verse to verify');
-          setState(() {
-            _isAnalyzing = false;
-            _recitationResult = null;
-          });
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(context.l10n.testNoNextVerseInSurah)),
-            );
-          }
-        }
+        final targetAyah = ayahs[currentAyah.numberInSurah];
+        final result = recitationService.verify(
+          targetAyah.text,
+          _recognizedText,
+        );
+        setState(() {
+          _recitationResult = result;
+          _isAnalyzing = false;
+        });
       } else {
         setState(() => _isAnalyzing = false);
+        if (mounted) showSnackBar(context, context.l10n.recitationNothingHeard);
       }
     } catch (e) {
       debugPrint('Error stopping recording: $e');
@@ -613,6 +609,7 @@ class _TestPage extends ConsumerState<TestScreen> {
                             targetVerseNumber: currentAyah.numberInSurah + 1,
                             onStop: _stopRecording,
                             onRetry: _startRecording,
+                            onContinue: playNextAyah,
                             onClose: () {
                               setState(() {
                                 _recitationResult = null;
@@ -682,7 +679,8 @@ class _TestPage extends ConsumerState<TestScreen> {
                                   Text(
                                     _isRecording
                                         ? context.l10n.ayahFinderListeningStatus
-                                        : context.l10n.ayahFinderTapToIdentify,
+                                        : context
+                                            .l10n.recitationReadyListenHint,
                                     textAlign: TextAlign.center,
                                     style: GoogleFonts.montserrat(
                                       fontSize: 13,
@@ -1048,8 +1046,9 @@ class _RecitationStatusCard extends StatelessWidget {
   final RecitationResult? result;
   final int targetVerseNumber;
   final VoidCallback onClose;
-  final VoidCallback? onStop;
-  final VoidCallback? onRetry;
+  final VoidCallback onStop;
+  final VoidCallback onRetry;
+  final VoidCallback onContinue;
 
   const _RecitationStatusCard({
     required this.isRecording,
@@ -1058,8 +1057,9 @@ class _RecitationStatusCard extends StatelessWidget {
     required this.result,
     required this.targetVerseNumber,
     required this.onClose,
-    this.onStop,
-    this.onRetry,
+    required this.onStop,
+    required this.onRetry,
+    required this.onContinue,
   });
 
   @override
@@ -1074,7 +1074,7 @@ class _RecitationStatusCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: result != null
-              ? _getResultColor(result!.type).withValues(alpha: 0.3)
+              ? result!.type.color.withValues(alpha: 0.3)
               : isRecording
                   ? Colors.red.withValues(alpha: 0.3)
                   : primary.withValues(alpha: 0.1),
@@ -1150,10 +1150,10 @@ class _RecitationStatusCard extends StatelessWidget {
                   ? context.l10n.recitationStartNow
                   : recognizedText,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Kitab',
                 fontSize: 18,
-                color: Colors.black54,
+                color: isDark ? Colors.white70 : Colors.black54,
               ),
             ),
             if (isAnalyzing)
@@ -1167,98 +1167,193 @@ class _RecitationStatusCard extends StatelessWidget {
                   ),
                 ),
               ),
-          ] else if (result != null) ...[
-            _ResultItem(
-              label: context.l10n.recitationSimilarityScore,
-              value: '${(result!.similarity * 100).toStringAsFixed(1)}%',
-              color: _getResultColor(result!.type),
-              isBold: true,
+          ] else if (result != null)
+            _RecitationResultDetails(
+              result: result!,
+              verseNumber: targetVerseNumber,
+              onRetry: onRetry,
+              onContinue: onContinue,
             ),
-            const Divider(height: 24),
-            Text(
-              context.l10n.recitationYourRecitation,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              result!.recognizedText,
-              style: const TextStyle(
-                fontFamily: 'Kitab',
-                fontSize: 18,
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: _getResultColor(result!.type).withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                _getResultLabel(context, result!.type),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: _getResultColor(result!.type),
-                ),
-              ),
-            ),
-            if (onRetry != null) ...[
-              const SizedBox(height: 16),
-              Center(
-                child: Button(
-                  onPressed: onRetry,
-                  height: 34,
-                  width: 140,
-                  color: _getResultColor(result!.type).withValues(alpha: 0.1),
-                  radius: BorderRadius.circular(10),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.refresh_rounded,
-                          size: 16, color: _getResultColor(result!.type)),
-                      const SizedBox(width: 8),
-                      Text(
-                        context.l10n.errorRetryButton,
-                        style: GoogleFonts.montserrat(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                          color: _getResultColor(result!.type),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ],
         ],
       ),
     );
   }
+}
 
-  Color _getResultColor(RecitationResultType type) {
-    switch (type) {
-      case RecitationResultType.correct:
-        return Colors.green.shade600;
-      case RecitationResultType.almostCorrect:
-        return Colors.orange.shade700;
-      case RecitationResultType.incorrect:
-        return Colors.red.shade600;
-    }
+/// How the recitation went. The verse itself stays hidden until it sounds
+/// right or they ask for it, so trying again is still a test.
+class _RecitationResultDetails extends StatefulWidget {
+  final RecitationResult result;
+  final int verseNumber;
+  final VoidCallback onRetry;
+  final VoidCallback onContinue;
+
+  const _RecitationResultDetails({
+    required this.result,
+    required this.verseNumber,
+    required this.onRetry,
+    required this.onContinue,
+  });
+
+  @override
+  State<_RecitationResultDetails> createState() =>
+      _RecitationResultDetailsState();
+}
+
+class _RecitationResultDetailsState extends State<_RecitationResultDetails> {
+  late bool _isVerseShown = widget.result.type == RecitationResultType.correct;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollToButtons();
   }
 
-  String _getResultLabel(BuildContext context, RecitationResultType type) {
-    final l = context.l10n;
-    switch (type) {
-      case RecitationResultType.correct:
-        return l.recitationResultPerfect;
-      case RecitationResultType.almostCorrect:
-        return l.recitationResultAlmost;
-      case RecitationResultType.incorrect:
-        return l.recitationResultIncorrect;
-    }
+  /// The player can cover the buttons, because the card grows with the verse.
+  void _scrollToButtons() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Scrollable.ensureVisible(
+        context,
+        duration: const Duration(milliseconds: 300),
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    });
   }
+
+  void _showVerse() {
+    setState(() => _isVerseShown = true);
+    _scrollToButtons();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final result = widget.result;
+    final color = result.type.color;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _ResultItem(
+          label: context.l10n.recitationSimilarityScore,
+          value: '${(result.similarity * 100).toStringAsFixed(1)}%',
+          color: color,
+          isBold: true,
+        ),
+        const Divider(height: 24),
+        Text(
+          context.l10n.recitationYourRecitation,
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          result.recognizedText,
+          textDirection: TextDirection.rtl,
+          style: const TextStyle(fontFamily: 'Kitab', fontSize: 18),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Text(
+            result.type.label(context.l10n),
+            textAlign: TextAlign.center,
+            style: TextStyle(fontWeight: FontWeight.bold, color: color),
+          ),
+        ),
+        if (_isVerseShown) ...[
+          const SizedBox(height: 16),
+          Text(
+            context.l10n.verseNumberLabel(widget.verseNumber),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+          ),
+          Text(
+            result.expectedText,
+            textDirection: TextDirection.rtl,
+            style: GoogleFonts.amiri(fontSize: 22, height: 2),
+          ),
+        ],
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: _ResultButton(
+                label: context.l10n.errorRetryButton,
+                onPressed: widget.onRetry,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _isVerseShown
+                  ? _ResultButton(
+                      label: context.l10n.customSurahSelectContinue,
+                      isMain: true,
+                      onPressed: widget.onContinue,
+                    )
+                  : _ResultButton(
+                      label: context.l10n.recitationShowVerse,
+                      onPressed: _showVerse,
+                    ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+      ],
+    );
+  }
+}
+
+class _ResultButton extends StatelessWidget {
+  final String label;
+  final bool isMain;
+  final VoidCallback onPressed;
+
+  const _ResultButton({
+    required this.label,
+    required this.onPressed,
+    this.isMain = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primary = isDark ? const Color(0xFF2A6B6F) : const Color(0xFF004B40);
+    final textColor = isDark ? Colors.white : primary;
+
+    return Button(
+      onPressed: onPressed,
+      height: 40,
+      color: isMain ? primary : primary.withValues(alpha: 0.12),
+      radius: BorderRadius.circular(10),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: GoogleFonts.montserrat(
+          fontWeight: FontWeight.bold,
+          fontSize: 13,
+          color: isMain ? Colors.white : textColor,
+        ),
+      ),
+    );
+  }
+}
+
+extension on RecitationResultType {
+  Color get color => switch (this) {
+        RecitationResultType.correct => Colors.green.shade600,
+        RecitationResultType.almostCorrect => Colors.orange.shade700,
+        RecitationResultType.incorrect => Colors.red.shade600,
+      };
+
+  String label(AppLocalizations l10n) => switch (this) {
+        RecitationResultType.correct => l10n.recitationResultPerfect,
+        RecitationResultType.almostCorrect => l10n.recitationResultAlmost,
+        RecitationResultType.incorrect => l10n.recitationResultIncorrect,
+      };
 }
 
 class _ResultItem extends StatelessWidget {
@@ -1276,12 +1371,17 @@ class _ResultItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 13, color: Colors.black54),
+          style: TextStyle(
+            fontSize: 13,
+            color: isDark ? Colors.white70 : Colors.black54,
+          ),
         ),
         Text(
           value,

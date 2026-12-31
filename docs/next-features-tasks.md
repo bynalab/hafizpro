@@ -16,7 +16,7 @@ What to build next, in order, with what each idea needs and what we leave out.
 | 8. Better Ayah Finder | Do, in two parts | Planned |
 | 9. Better recitation check in tests | Do, before step 8's download | Planned |
 
-Order for the new ones: the small fixes in 8 and 9 now, then the release, then 9, 7, and the on-phone recognition in 8 last.
+Order for the new ones: the small fixes in 8 and 9, then the release, then 9, 7, and the on-phone recognition in 8 last.
 
 Test list for the whole app: [test-cases.md](test-cases.md). Small PRs, one per box group below.
 
@@ -260,11 +260,11 @@ The letters won't be shaped exactly like the printed copy. That needs 604 extra 
 
 It listens with the phone's own speech recognition, which is made for everyday Arabic, then compares the text with every verse.
 
-### Small fixes, now
+### Small fixes
 
-- [ ] Leaving the screen while listening turns the microphone off. Nothing in the code does this today
-- [ ] If the microphone is refused, or the phone has no speech recognition, say so. It keeps showing that it's listening
-- [ ] Remove the recording code nothing uses
+- [x] Leaving the screen while listening turns the microphone off, and so does opening a verse in the reader
+- [x] If the microphone is refused, or the phone has no speech recognition, say so. It used to keep showing that it's listening
+- [x] Remove the recording code nothing uses
 
 ### Better matching
 
@@ -304,14 +304,15 @@ The same branch runs a speech model made for Arabic with full vowel marks. It wo
 | 10 to 19 words | 98% | 72% |
 | 20 words or more | 100% | 100% |
 
-### Small fixes, now
+### Small fixes
 
-- [ ] Replace "Perfectly Correct" and "Incorrect" with wording that doesn't promise more than it knows, such as "Sounds right" and "Didn't match. Try again?"
-- [ ] Turn the microphone off when leaving, and say so when it's refused, as in step 8
-- [ ] When nothing was heard, say so. Nothing is shown today
-- [ ] The hint says "Tap to identify Ayah", which belongs to the finder
-- [ ] The live text is hard to read in dark mode
-- [ ] On the last verse of a surah, say there is no next verse before recording, not after
+- [x] Replace "Perfectly Correct" and "Incorrect" with wording that doesn't promise more than it knows, such as "Sounds right" and "Didn't match. Try again?"
+- [x] Turn the microphone off when leaving, and say so when it's refused, as in step 8
+- [x] When nothing was heard, say so. Nothing was shown before
+- [x] The hint said "Tap to identify Ayah", which belongs to the finder
+- [x] The live text and the score label can be read in dark mode
+- [x] On the last verse of a surah, say there is no next verse before recording, not after
+- [x] Show the real verse when it sounds right, with Continue to go on from it. Otherwise it stays hidden, with Try Again and Show verse
 
 ### Word by word
 
@@ -321,6 +322,6 @@ The same branch runs a speech model made for Arabic with full vowel marks. It wo
 - [ ] The bismillah and "A'udhu billah" before the verse are ignored
 - [ ] If a different verse was recited, say which one
 - [ ] If most of it wasn't understood, say "We couldn't hear that clearly", not that it was wrong
-- [ ] Buttons for Try again, Listen to the verse and Next
+- [ ] A button to listen to the verse
 
 It can only check words. It can't judge tajweed or vowel marks, and the screen says so. It stays "experimental" until it has been measured on the recordings from step 8. The results don't count towards scores or badges.
